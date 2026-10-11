@@ -66,7 +66,7 @@ Markup.
 **Gate:** Jeder Platzhalter aus dem Register in `CLAUDE.md` hat eine entsprechende
 `TODO(content):`-Markierung in `src/data/`.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-11, 1. Prüfrunde), Commit 5452202
 
 ---
 

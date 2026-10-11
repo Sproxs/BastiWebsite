@@ -5,7 +5,10 @@ Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
 
 ## Aktueller Stand
 
-Schritt 01 und Schritt 02 sind fertig, abgenommen und committet (`957cb5f`, `a5d0708`).
+**Autonomer Nachtlauf aktiv.** Schritt 01–03 sind fertig, abgenommen und committet
+(`957cb5f`, `a5d0708`, `5452202`). Schritt 03 lief komplett autonom inkl. einer
+Entscheidungs-Agent-Konsultation (siehe „Autonome Entscheidungen") und bestand die
+Abnahme auf Anhieb. Weiter mit Schritt 04.
 Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
 Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
 Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
@@ -30,8 +33,9 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 03 — Inhaltsmodell & Platzhalterdaten in `src/data/`. Gate: jeder Platzhalter aus
-dem Register in `CLAUDE.md` hat eine `TODO(content):`-Markierung in `src/data/`.
+Schritt 04 — Layout-Hülle + typografischer Hero. Gate: Hero enthält kein Bild, ist
+nachweislich nicht zentriert/symmetrisch, nutzt mindestens zwei stark unterschiedliche
+Schriftgewichte.
 
 ## Abgeschlossene Schritte
 
@@ -39,6 +43,7 @@ dem Register in `CLAUDE.md` hat eine `TODO(content):`-Markierung in `src/data/`.
 |---|---|---|---|
 | 01 — Projektgerüst | 2026-10-11 | Bestanden (2. Prüfrunde, siehe unten) | `957cb5f` |
 | 02 — Design-Tokens & Schriften, Theme-Umschalter | 2026-10-11 | Bestanden (4. Prüfrunde, siehe unten) | `a5d0708` |
+| 03 — Inhaltsmodell & Platzhalterdaten | 2026-10-11 | Bestanden (1. Prüfrunde) | `5452202` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -77,7 +82,9 @@ dem Register in `CLAUDE.md` hat eine `TODO(content):`-Markierung in `src/data/`.
 - 2026-10-11 23:25 — Schritt 03 implementiert: `src/data/{site,about,projects,timeline,
   contact,legal}.ts`. Entscheidungs-Agent zum Register-Scope befragt (siehe „Autonome
   Entscheidungen"), Ergebnis umgesetzt. `npx astro check` + Build + Prettier sauber.
-  Unabhängige Abnahmeprüfung wird jetzt beauftragt.
+- 2026-10-11 23:31 — Schritt 03: Abnahmeprüfung bestanden (1. Runde, keine Befunde,
+  Entscheidung des Entscheidungs-Agenten fachlich bestätigt). Committet als `5452202`.
+  Weiter mit Schritt 04 — Layout-Hülle + typografischer Hero.
 
 ## Erkenntnisse für spätere Sitzungen
 
@@ -108,6 +115,14 @@ dem Register in `CLAUDE.md` hat eine `TODO(content):`-Markierung in `src/data/`.
   Projekts, `npx playwright install chromium`, dann ein kleines Skript gegen
   `astro preview` (Port 4321) — prüft externe Requests, Konsolenfehler, Theme-Persistenz
   über Reload, Screenshots. Playwright wurde nicht ins Projekt installiert.
+- **`npx astro check`** braucht `@astrojs/check` + `typescript` (seit Schritt 03 als
+  `devDependencies` installiert) — der interaktive Erst-Installations-Prompt von Astro
+  hängt in einer nicht-interaktiven Shell; stattdessen direkt
+  `npm install --save-dev @astrojs/check typescript --save-exact`.
+- Datenmodell in `src/data/` ist bewusst noch nirgends importiert (Schritt 03 baut nur
+  die Struktur, Schritt 04+ rendert sie). `projects.ts`/`timeline.ts` haben je 3
+  Platzhalter-Einträge (Minimum der 3–6-Spanne aus Schritt 06) — bei Bedarf einfach
+  weitere Einträge nach demselben Muster ergänzen.
 
 ## Letzte Abnahmeprüfung
 

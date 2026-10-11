@@ -55,6 +55,7 @@ src/
   sections/               # je eine Datei pro Seitenabschnitt (Hero, UeberMich, ...)
   components/             # wiederverwendbare Bausteine (Card, ThemeToggle, VideoEmbed, ...)
   data/                   # alle Inhalte: Projekte, Timeline, Kontakt-Links, Texte
+  assets/                 # Bilddateien für astro:assets (Image/getImage) — nie public/
   styles/
     tokens.css            # alle Design-Variablen (Farbe, Abstand, Typografie, Motion)
     base.css              # Reset, globale Grundformate

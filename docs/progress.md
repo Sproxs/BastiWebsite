@@ -68,6 +68,18 @@ Muster.
 
 ## Autonome Entscheidungen
 
+- **2026-10-12 00:00, Schritt 06:** `astro:assets` verlangt echte Bilddateien, aber
+  jedes `projects[].poster` ist nur ein `TODO(content)`-String. **Entscheidung:** eine
+  einzige, unmissverständlich generische Platzhaltergrafik (`src/assets/
+  poster-placeholder.png`, flächig in Arbeitsindigo-Tönen, „PLATZHALTER"-Beschriftung,
+  diagonales Streifenmuster — kein Mock-Still) wird echt über `astro:assets`
+  (`<Image>`) eingebunden, solange `poster` mit `TODO(content)` beginnt; die
+  Projektdaten selbst bleiben unverändert Platzhalter. Begründung: Der Gate-Satz
+  verlangt wörtlich eine funktionierende `astro:assets`-Pipeline, keine nur simulierte;
+  eine erkennbar generische technische Platzhaltergrafik ist kein „erfundener Inhalt"
+  im Sinne der harten Regel (die sich auf Personen-/Projekt-/Rechtsdaten bezieht).
+  Reversibel: eine Datei + ein Import, sobald echte Poster vorliegen.
+
 - **2026-10-11 23:25, Schritt 03:** Gilt das Gate „jeder Platzhalter aus dem Register
   hat eine `TODO(content):`-Markierung in `src/data/`" auch für die zwei
   „Meta"-Einträge (OG-Bild, Favicon), obwohl deren Dateien laut Schritt 12 erst später
@@ -126,6 +138,14 @@ Muster.
   nächsten Sektionen (Werkschau, Timeline) bewusst mehr Variation anstreben, damit die
   Seite nach mehreren Schritten nicht gleichförmig wirkt. Committet als `553876f`.
   Weiter mit Schritt 06 — Werkschau.
+- 2026-10-12 00:00 — Schritt 06 implementiert: `src/assets/poster-placeholder.png`
+  (generiert via Scratch-Playwright-Screenshot einer HTML-Fläche, keine echte
+  Projektgrafik), `src/sections/Werkschau.astro` (gestaffeltes 12-Spalten-Raster,
+  bewusst nicht drei gleiche Karten in einer Reihe), `CLAUDE.md`-Projektstruktur um
+  `src/assets/` ergänzt. `astro:assets` läuft nachweislich echt (Build optimiert PNG
+  55kB zu WebP 8kB). Selbst geprüft: kein Overflow bei 320/360/1280px, keine externen
+  Requests, beide Themes. `astro check`/Build/Prettier sauber. Unabhängige
+  Abnahmeprüfung wird beauftragt.
 
 ## Erkenntnisse für spätere Sitzungen
 

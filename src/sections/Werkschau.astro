@@ -1,0 +1,123 @@
+---
+// Werkschau: Projektraster mit Poster-Frames. Noch keine Video-Interaktion
+// (folgt in Schritt 07). Poster-Bild läuft echt über astro:assets — da
+// jedes Projekt in src/data/projects.ts aktuell nur einen TODO(content)-
+// Platzhalterpfad hat, dient ein einziges, unmissverständlich generisches
+// Platzhalterbild (src/assets/poster-placeholder.png) als Fallback, bis
+// echte Poster vorliegen (siehe docs/progress.md "Autonome Entscheidungen").
+// Raster bewusst gestaffelt statt drei gleich breiter Karten in einer
+// Reihe (CLAUDE.md "So nicht", Punkt 2) — und bewusst anders als Hero/
+// Über-mich (siehe Nachtlauf-Protokoll).
+import { Image } from "astro:assets";
+import { projects } from "../data/projects";
+import placeholderPoster from "../assets/poster-placeholder.png";
+
+const isPlaceholder = (poster: string) => poster.startsWith("TODO(content)");
+---
+
+<section class="works">
+  <h2 class="works__heading">Werkschau</h2>
+  <div class="works__grid">
+    {projects.map((project) => (
+      <article class="work">
+        {isPlaceholder(project.poster) ? (
+          <Image
+            class="work__poster"
+            src={placeholderPoster}
+            alt={project.title}
+            width={800}
+            height={450}
+          />
+        ) : (
+          <Image
+            class="work__poster"
+            src={project.poster}
+            alt={project.title}
+            width={800}
+            height={450}
+          />
+        )}
+        <h3 class="work__title">{project.title}</h3>
+        <p class="work__meta">
+          {project.year} · {project.role}
+        </p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .works {
+    padding-block: var(--space-7);
+  }
+
+  .works__heading {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--font-size-lg);
+    margin: 0 0 var(--space-6);
+  }
+
+  .works__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .work {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .work__poster {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    display: block;
+  }
+
+  .work__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--font-size-base);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .work__meta {
+    font-size: var(--font-size-sm);
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  /* Gestaffeltes Raster: unterschiedliche Spaltenbreiten und vertikaler
+     Versatz statt dreier gleicher Karten in einer Reihe. */
+  .work:nth-child(1) {
+    grid-column: 1 / 8;
+  }
+
+  .work:nth-child(2) {
+    grid-column: 8 / 13;
+    margin-top: var(--space-6);
+  }
+
+  .work:nth-child(3) {
+    grid-column: 2 / 9;
+    margin-top: var(--space-7);
+  }
+
+  @media (max-width: 40rem) {
+    .works__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .work:nth-child(1),
+    .work:nth-child(2),
+    .work:nth-child(3) {
+      grid-column: 1;
+      margin-top: 0;
+    }
+  }
+</style>

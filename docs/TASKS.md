@@ -112,7 +112,7 @@ Video-Interaktion (die folgt in Schritt 07).
 **Gate:** 3–6 Projekte werden aus der Datendatei gerendert, alle Bilder laufen über
 `astro:assets` (kein rohes `<img src="/...">`).
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-12, 1. Prüfrunde), Commit c2d8902
 
 ---
 

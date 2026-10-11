@@ -5,11 +5,11 @@ Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
 
 ## Aktueller Stand
 
-**Autonomer Nachtlauf aktiv.** Schritt 01–05 sind fertig, abgenommen und committet
-(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`). Schritt 04 brauchte zwei
-Prüfrunden (echter 360px-Overflow-Bug, behoben, siehe Erkenntnisse); Schritt 05 bestand
-auf Anhieb. Weiter mit Schritt 06 — hier kommt zum ersten Mal `astro:assets` zum
-Einsatz (Poster-Bilder für Projekte).
+**Autonomer Nachtlauf aktiv.** Schritt 01–06 sind fertig, abgenommen und committet
+(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`, `c2d8902`). Schritt 06 brauchte
+eine Entscheidungs-Agent-Konsultation zum Platzhalter-Poster-Problem (siehe „Autonome
+Entscheidungen") und bestand die Abnahme danach auf Anhieb. Weiter mit Schritt 07 —
+erste echte interaktive Komponente (Video-Embed).
 Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
 Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
 Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
@@ -34,11 +34,10 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 06 — Werkschau: Projektraster mit Poster-Frames. Gate: 3–6 Projekte aus
-`src/data/projects.ts` gerendert, Bilder über `astro:assets` (kein rohes `<img
-src="/...">`). **Designhinweis mitnehmen:** bewusst anderes Raster als Hero/Über-mich,
-siehe „Nachtlauf-Protokoll" 23:56 — nicht noch ein drittes Label-links/Text-rechts-
-Muster.
+Schritt 07 — Zwei-Klick-Video-Embed als Island. Gate: vor dem Klick nachweislich keine
+Anfrage an den externen Video-Anbieter; nach dem Klick lädt der Player. Siehe
+CLAUDE.md „Video-Konzept" für den genauen Ablauf (Poster → Hinweistext → Klick →
+Player, kein Autoplay/Ton).
 
 ## Abgeschlossene Schritte
 
@@ -49,6 +48,7 @@ Muster.
 | 03 — Inhaltsmodell & Platzhalterdaten | 2026-10-11 | Bestanden (1. Prüfrunde) | `5452202` |
 | 04 — Layout-Hülle + typografischer Hero | 2026-10-11 | Bestanden (2. Prüfrunde) | `618add7` |
 | 05 — Sektion „Über mich" | 2026-10-11 | Bestanden (1. Prüfrunde) | `553876f` |
+| 06 — Werkschau | 2026-10-12 | Bestanden (1. Prüfrunde) | `c2d8902` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -146,6 +146,13 @@ Muster.
   55kB zu WebP 8kB). Selbst geprüft: kein Overflow bei 320/360/1280px, keine externen
   Requests, beide Themes. `astro check`/Build/Prettier sauber. Unabhängige
   Abnahmeprüfung wird beauftragt.
+- 2026-10-12 00:07 — Schritt 06: Abnahme BESTANDEN (1. Runde, keine Regelverletzung,
+  Entscheidung zum Platzhalter-Poster fachlich bestätigt). Nicht-blockierend notiert:
+  der `else`-Zweig in Werkschau.astro, der `project.poster` als rohen String direkt an
+  `<Image>` übergibt, ist aktuell toter Code — wird relevant, sobald ein echter
+  Poster-Pfad eingetragen wird (dann ggf. auf echten Asset-Import umstellen statt
+  rohem String). Committet als `c2d8902`. Weiter mit Schritt 07 — Zwei-Klick-Video-
+  Embed.
 
 ## Erkenntnisse für spätere Sitzungen
 

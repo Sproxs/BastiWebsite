@@ -83,7 +83,7 @@ Eindruck: ein Hero, der die „So nicht"-Liste in `CLAUDE.md` sichtbar vermeidet
 **Gate:** Hero enthält kein Bild, ist nachweislich nicht zentriert/symmetrisch
 aufgebaut, nutzt mindestens zwei stark unterschiedliche Schriftgewichte.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-11, 2. Prüfrunde), Commit 618add7
 
 ---
 

@@ -5,10 +5,10 @@ Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
 
 ## Aktueller Stand
 
-**Autonomer Nachtlauf aktiv.** Schritt 01–03 sind fertig, abgenommen und committet
-(`957cb5f`, `a5d0708`, `5452202`). Schritt 03 lief komplett autonom inkl. einer
-Entscheidungs-Agent-Konsultation (siehe „Autonome Entscheidungen") und bestand die
-Abnahme auf Anhieb. Weiter mit Schritt 04.
+**Autonomer Nachtlauf aktiv.** Schritt 01–04 sind fertig, abgenommen und committet
+(`957cb5f`, `a5d0708`, `5452202`, `618add7`). Schritt 04 brauchte zwei Prüfrunden — ein
+echter 360px-Overflow-Bug wurde in Runde 1 gefunden und behoben (siehe Erkenntnisse).
+Weiter mit Schritt 05.
 Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
 Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
 Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
@@ -33,9 +33,9 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 04 — Layout-Hülle + typografischer Hero. Gate: Hero enthält kein Bild, ist
-nachweislich nicht zentriert/symmetrisch, nutzt mindestens zwei stark unterschiedliche
-Schriftgewichte.
+Schritt 05 — Sektion „Über mich". Gate: Darstellung bricht nicht bei 360 px Breite,
+kein horizontaler Scroll (siehe Erkenntnis zu `min-width:0`/`overflow-wrap` unten —
+dieselbe Vorsicht gilt für jede neue Sektion mit langen Wörtern/Platzhaltertexten).
 
 ## Abgeschlossene Schritte
 
@@ -44,6 +44,7 @@ Schriftgewichte.
 | 01 — Projektgerüst | 2026-10-11 | Bestanden (2. Prüfrunde, siehe unten) | `957cb5f` |
 | 02 — Design-Tokens & Schriften, Theme-Umschalter | 2026-10-11 | Bestanden (4. Prüfrunde, siehe unten) | `a5d0708` |
 | 03 — Inhaltsmodell & Platzhalterdaten | 2026-10-11 | Bestanden (1. Prüfrunde) | `5452202` |
+| 04 — Layout-Hülle + typografischer Hero | 2026-10-11 | Bestanden (2. Prüfrunde) | `618add7` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -104,6 +105,11 @@ Schriftgewichte.
   Blocker: `docs/progress.md`-Prettier-Warnung ist vorbestehend/CRLF-bedingt (siehe
   frühere Runden), Grid-fr-Werte/`100dvh` wurden als strukturell eingestuft (Präzedenz
   aus Schritt 02). 2. Prüfrunde wird jetzt beauftragt.
+- 2026-10-11 23:50 — Schritt 04: 2. Prüfrunde BESTANDEN (eigenständig an 320/360/768/
+  1280px in beiden Themes nachgemessen, kein Overflow mehr). Ein nicht-blockierender
+  Hinweis bestätigt: Grid-fr-Verhältnis (7:5) in Hero.astro bleibt strukturell/
+  ungetokent, mit Vorbehalt geteilt, aber nicht als neue Regelverletzung gewertet.
+  Committet als `618add7`. Weiter mit Schritt 05 — Sektion „Über mich".
 
 ## Erkenntnisse für spätere Sitzungen
 
@@ -142,6 +148,14 @@ Schriftgewichte.
   die Struktur, Schritt 04+ rendert sie). `projects.ts`/`timeline.ts` haben je 3
   Platzhalter-Einträge (Minimum der 3–6-Spanne aus Schritt 06) — bei Bedarf einfach
   weitere Einträge nach demselben Muster ergänzen.
+- **Flex-/Grid-Kinder schrumpfen per Default nicht unter ihre Inhaltsbreite**
+  (`min-width: auto`). `body` ist seit Schritt 04 `display:flex; flex-direction:column`
+  (für den Sticky-Footer-Effekt) — jedes direkte Flex-Kind (aktuell nur `main`, via
+  `base.css`) und jede Grid-Spur mit bloßem `1fr` (statt `minmax(0, 1fr)`) braucht
+  `min-width: 0`, sobald darin ein langes Wort/ein langer `TODO(content)`-Platzhalter
+  bei kleiner Viewport-Breite stehen kann — sonst 360px-Overflow (so in Schritt 04
+  passiert, in Runde 1 der Abnahme gefunden). Bei neuen Sektionen mit eigenen
+  Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
 ## Letzte Abnahmeprüfung
 

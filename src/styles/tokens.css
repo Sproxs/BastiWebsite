@@ -1,0 +1,97 @@
+/*
+ * Design tokens — every design value used anywhere in this project lives here.
+ * Hard rule (CLAUDE.md): no hex codes, no raw px/ms/s literals in component or
+ * section CSS — always var(--token-name). Both themes are always kept complete
+ * together; a token missing from one theme is a bug, not a later task.
+ *
+ * Theme resolution (three states, not two):
+ * - :root            → light theme (default, also the un-stamped "system" state
+ *                       when the OS/browser prefers light).
+ * - prefers-color-scheme: dark, unless [data-theme="light"] → system prefers dark.
+ * - [data-theme="dark"] / [data-theme="light"] → explicit user choice, wins either way.
+ */
+
+:root {
+  /* Color — "Arbeitsindigo": warm stone ground, warm near-black ink, denim-navy accent. */
+  --color-bg: #e6e2d8;
+  --color-ink: #201c14;
+  --color-muted: #6f6a5c;
+  --color-line: #d4cfc1;
+  --color-accent: #2e4559;
+  --color-accent-ink: #e6e2d8;
+
+  /* Spacing scale (rem, 1rem = 16px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  /* Border & focus ring */
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Component sizing (small, fixed-size UI elements) */
+  --size-indicator: 0.6rem;
+
+  /* Measure — max-width constraints for readable content blocks */
+  --measure-md: 40rem;
+
+  /* Font families */
+  --font-display:
+    "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
+  --font-body: "Archivo Variable", "Archivo", sans-serif;
+
+  /* Font weights — extreme jumps on purpose, never the stops between */
+  --weight-thin: 200;
+  --weight-regular: 400;
+  --weight-medium: 600;
+  --weight-bold: 800;
+
+  /* Font sizes (fluid, clamp between mobile and desktop) */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --font-size-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  --font-size-display: clamp(2.25rem, 1.6rem + 4vw, 4rem);
+  --font-size-hero: clamp(2.75rem, 1.8rem + 6vw, 5.5rem);
+  --line-height-base: 1.5;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 600ms;
+  --duration-reduced: 0.001ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #171510;
+    --color-ink: #eee9dc;
+    --color-muted: #a39d8c;
+    --color-line: #332e24;
+    --color-accent: #6e8fa8;
+    --color-accent-ink: #171510;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #171510;
+  --color-ink: #eee9dc;
+  --color-muted: #a39d8c;
+  --color-line: #332e24;
+  --color-accent: #6e8fa8;
+  --color-accent-ink: #171510;
+}

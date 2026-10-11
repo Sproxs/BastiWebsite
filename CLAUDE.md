@@ -123,8 +123,10 @@ Konkretisierung für dieses Projekt:
 - **Theme:** zwei vollständige Token-Sätze (hell/dunkel) in `tokens.css`, Start richtet
   sich nach `prefers-color-scheme`, manueller Umschalter überschreibt und merkt sich die
   Wahl. Jeweils eine dominante Grundfarbe plus ein einziger scharfer Akzent — kein
-  zweiter oder dritter Akzentton. Die konkrete Akzentfarbe ist offen (siehe
-  Platzhalter-Register) und wird in Schritt 02 dem Nutzer zur Abnahme vorgelegt.
+  zweiter oder dritter Akzentton. Entschieden: **„Arbeitsindigo"** — ein warmer,
+  verwaschener Denim-Navy als Akzent auf einer warmen Stein-Fläche (hell) bzw. einem
+  warmen Lehm-Schwarz (dunkel). Werte siehe `docs/progress.md`, endgültig definiert in
+  `src/styles/tokens.css`.
 - **Layout:** Raster wird bewusst gebrochen — versetzte Spalten, überlappende Elemente,
   unterschiedliche Spaltenbreiten zwischen Sektionen. Kein Abschnitt sieht aus wie der
   vorherige nur mit anderem Text.
@@ -308,7 +310,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Identität | Vollständiger Name / Künstlername | Hero, `Person`-Metadaten, Footer |
 | Identität | Claim/Einzeiler für den Hero | Hero |
 | Identität | Domain | Meta-Tags, Open-Graph-URLs, Sitemap-Basis |
-| Design | Konkrete Akzentfarbe (hell + dunkel) | `tokens.css`, zur Abnahme in Schritt 02 |
+| Design | ~~Konkrete Akzentfarbe~~ — entschieden: Arbeitsindigo, siehe `docs/progress.md` | `tokens.css` |
 | Über mich | Biografietext | Sektion „Über mich" |
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
 | Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Link zum Video | Werkschau |

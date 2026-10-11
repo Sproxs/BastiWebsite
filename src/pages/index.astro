@@ -1,18 +1,68 @@
 ---
-// Platzhalter-Seite für Schritt 01 (Projektgerüst).
-// Hero, Sektionen und Styles kommen in den folgenden Schritten von docs/TASKS.md.
+// Platzhalter-Seite für Schritt 02 (Design-Tokens & Schriften, Theme-Umschalter).
+// Hero und Sektionen kommen erst in Schritt 04+ von docs/TASKS.md.
+import "../styles/tokens.css";
+import "../styles/base.css";
+import ThemeToggle from "../components/ThemeToggle.astro";
 ---
 
 <!doctype html>
 <html lang="de">
   <head>
+    <script is:inline>
+      // Anti-FOUC: eine evtl. gespeicherte Theme-Wahl muss vor dem ersten
+      // Paint stehen, sonst blitzt kurz das falsche Theme auf.
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") {
+            document.documentElement.setAttribute("data-theme", stored);
+          }
+        } catch (e) {
+          /* localStorage blockiert — Systemeinstellung greift per CSS */
+        }
+      })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Basti — Baustelle</title>
   </head>
   <body>
-    <main>
-      <p>Projektgerüst steht. Inhalt folgt gemäß docs/TASKS.md.</p>
+    <main class="scaffold">
+      <ThemeToggle />
+      <p class="scaffold__status">
+        Projektgerüst steht. Inhalt folgt gemäß docs/TASKS.md.
+      </p>
+      <p class="scaffold__sample">
+        <span class="scaffold__sample-thin">Schriftprobe</span>
+        <span class="scaffold__sample-bold">200 / 800</span>
+      </p>
     </main>
   </body>
 </html>
+
+<style>
+  .scaffold {
+    padding: var(--space-6);
+    max-width: var(--measure-md);
+  }
+
+  .scaffold__status {
+    margin-top: var(--space-6);
+    font-size: var(--font-size-base);
+  }
+
+  .scaffold__sample {
+    margin: var(--space-4) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+  }
+
+  .scaffold__sample-thin {
+    font-weight: var(--weight-thin);
+  }
+
+  .scaffold__sample-bold {
+    font-weight: var(--weight-bold);
+  }
+</style>

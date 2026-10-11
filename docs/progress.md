@@ -1,6 +1,7 @@
 # progress.md — Stand des Projekts
 
 Letzte Aktualisierung: 2026-10-11
+Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
 
 ## Aktueller Stand
 
@@ -54,6 +55,16 @@ dem Register in `CLAUDE.md` hat eine `TODO(content):`-Markierung in `src/data/`.
 - Alle übrigen Platzhalter aus dem Platzhalter-Register in `CLAUDE.md` (Name, Claim,
   Domain, Projekte, Timeline, Kontakt, Impressum, OG-Bild, Favicon) sind offen, blockieren
   aber keinen der nächsten Schritte — sie werden dort als `TODO(content):` eingesetzt.
+
+## Autonome Entscheidungen
+
+*(noch keine — wird während des Nachtlaufs vom Entscheidungs-Agenten befüllt)*
+
+## Nachtlauf-Protokoll
+
+- 2026-10-11 23:10 — Nachtlauf gestartet. Arbeitsablauf-Erweiterung („Autonomer
+  Nachtlauf" in `CLAUDE.md`, neue `progress.md`-Abschnitte) committet. Nächster Schritt:
+  03 — Inhaltsmodell & Platzhalterdaten.
 
 ## Erkenntnisse für spätere Sitzungen
 

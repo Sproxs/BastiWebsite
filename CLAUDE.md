@@ -18,7 +18,8 @@ Gilt für jeden Schritt aus `docs/TASKS.md`, in jeder Sitzung, ohne Ausnahme:
    Erkenntnisse früherer Sitzungen.
 2. **`docs/TASKS.md` lesen.** Den anstehenden Schritt mit Zweck, Umfang, Gate.
 3. **Relevante Abschnitte dieser Datei lesen.** Design-System bei UI-Arbeit, harte
-   Regeln immer. Wenn etwas unklar ist: **fragen, nicht annehmen.**
+   Regeln immer. Wenn etwas unklar ist: **fragen, nicht annehmen** — außer im
+   „Autonomer Nachtlauf"-Modus (siehe unten), dort gilt eine klar umrissene Ausnahme.
 4. **Implementieren.**
 5. **Gate selbst prüfen.** Die im Schritt genannten Befehle ausführen und die Ausgabe
    ansehen. Nicht behaupten, sondern ausführen.
@@ -251,6 +252,7 @@ erschließen zu müssen. Feste Abschnitte, in dieser Reihenfolge:
 # progress.md — Stand des Projekts
 
 Letzte Aktualisierung: YYYY-MM-DD
+Modus: Interaktiv | Autonomer Nachtlauf aktiv seit <Zeitstempel>
 
 ## Aktueller Stand
 Zwei bis vier Sätze: was fertig ist, was gerade läuft, was als Nächstes dran ist.
@@ -262,7 +264,18 @@ Schritt NN — Name. Gate: … . Erster konkreter Handgriff: … .
 | Schritt | Datum | Abnahme | Commit |
 
 ## Offene Entscheidungen des Nutzers
-Blockierende Punkte, die nur der Auftraggeber beantworten kann (z. B. Akzentfarbe).
+Blockierende Punkte, die nur der Auftraggeber beantworten kann (z. B. Akzentfarbe),
+inklusive Fragen, die der Entscheidungs-Agent im Nachtlauf nicht sicher entscheiden
+konnte (siehe „Autonomer Nachtlauf").
+
+## Autonome Entscheidungen
+Log der vom Entscheidungs-Agenten getroffenen Entscheidungen: Schritt, Zeitstempel,
+Entscheidung, Begründung. Nur im Nachtlauf relevant, bleibt als Nachvollzug stehen.
+
+## Nachtlauf-Protokoll
+Fortlaufendes, zeitgestempeltes Log eines Nachtlaufs (ergänzen, nicht überschreiben):
+ein bis zwei Zeilen pro Ereignis — Schritt begonnen, Abnahmerunde X: Ergebnis,
+Entscheidung getroffen, Schritt committet, Nachtlauf beendet (Grund).
 
 ## Erkenntnisse für spätere Sitzungen
 Was nicht aus dem Code hervorgeht: Paketversionen, Fallstricke, bewusst verworfene Wege.
@@ -275,6 +288,83 @@ Fortschreiben: nach jedem abgeschlossenen Teilschritt aus der „Umfang"-Liste e
 Schritts, und zwingend bevor eine Sitzung endet — auch mitten in einem Schritt. Ein
 Abbruch mitten in der Arbeit darf nie dazu führen, dass diese Datei den letzten Stand
 nicht mehr zeigt.
+
+## Autonomer Nachtlauf
+
+Ein vom Nutzer explizit aktivierter Modus, in dem mehrere Schritte aus `docs/TASKS.md`
+hintereinander ohne Zwischen-Rückfrage durchlaufen werden. Aktiviert durch eine klare
+Aufforderung des Nutzers (z. B. „lass die Schritte automatisch durchlaufen"), nicht von
+selbst. Solange aktiv, trägt `docs/progress.md` oben
+`Modus: Autonomer Nachtlauf aktiv seit <Zeitstempel>`. Jede neue Nutzer-Nachricht beendet
+den Modus sofort — zurück zu „fragen, nicht annehmen", mit einer Zusammenfassung dessen,
+was in der Zwischenzeit passiert ist.
+
+**Was sich ändert:**
+
+- **Kein Stopp zwischen Schritten.** Nach einem committeten, abgenommenen Schritt wird
+  sofort mit dem nächsten offenen Schritt aus `docs/TASKS.md` weitergemacht — derselbe
+  zehnstufige Arbeitsablauf, unverändert.
+- **Unklarheiten gehen zuerst an den Entscheidungs-Agenten**, nicht an den Nutzer.
+  Beauftragt beim Implementieren (Schritt 4), sobald eine echte
+  Interpretations-/Gestaltungsfrage auftritt, die weder durch die
+  Platzhalter/`TODO(content)`-Regel noch durch eine bestehende Vorgabe in dieser Datei
+  schon entschieden ist. `general-purpose`, `model: "opus"`:
+
+  ```
+  Du triffst eine Projektentscheidung für D:\Projects\BastiWebsite im Rahmen eines
+  autonomen Nachtlaufs. Kein Mensch ist gerade erreichbar.
+
+  Lies zuerst vollständig:
+  - D:\Projects\BastiWebsite\CLAUDE.md
+  - D:\Projects\BastiWebsite\docs\TASKS.md, Abschnitt "<NN> — <Name>"
+  - D:\Projects\BastiWebsite\docs\progress.md
+
+  Die konkrete Unklarheit:
+  <präzise Beschreibung der Gabelung + die erwogenen Lesarten/Optionen>
+
+  Entscheide, wenn möglich, im Sinne des Projektziels aus CLAUDE.md (Design-System,
+  harte Regeln, bisherige Entscheidungen wie "Arbeitsindigo"). Bevorzuge die Option,
+  die sich am leichtesten wieder ändern lässt, falls beide gleich gut vertretbar sind.
+
+  Entscheide NICHT, sondern sag das klar, wenn:
+  - echte Nutzerpräferenz nötig ist, die sich nicht aus CLAUDE.md ableiten lässt (reine
+    Geschmacksfrage ohne Richtungsvorgabe im Dokument), UND
+  - eine falsche Entscheidung teuer rückgängig zu machen wäre.
+
+  Antworte in GENAU einer dieser beiden Formen:
+
+  ENTSCHEIDUNG: <gewählte Option in einem Satz>
+  BEGRÜNDUNG: <woraus aus CLAUDE.md/progress.md sich das ableitet>
+
+  oder
+
+  FRAGE AN NUTZER: <präzise, mit den konkreten Optionen>
+  BEGRÜNDUNG: <warum hier keine sichere Projektziel-Ableitung möglich ist>
+  VORLÄUFIGER DEFAULT: <was die Session bis zur Antwort trotzdem bauen soll, und warum
+  das die sicherste/reversibelste Wahl ist>
+  ```
+
+  Bei „ENTSCHEIDUNG": damit weiterbauen, Eintrag unter „Autonome Entscheidungen" in
+  `docs/progress.md`. Bei „FRAGE AN NUTZER": Frage wortwörtlich unter „Offene
+  Entscheidungen des Nutzers" in `docs/progress.md` festhalten, **trotzdem** mit dem
+  genannten vorläufigen Default weiterbauen, als „vorläufig, siehe offene Frage"
+  markiert — die Pipeline blockiert nicht wegen einer einzelnen Frage.
+- **Prüf-Limit: 5 Runden.** Erreicht ein Schritt 5 erfolglose Abnahmerunden
+  („nicht bestanden" trotz Behebung der genannten Befunde), wird er nicht weiter
+  versucht. Letzter Prüfbericht wortwörtlich unter „Blockierter Schritt" in
+  `docs/progress.md`, Nachtlauf endet dort vollständig (spätere Schritte hängen vom
+  blockierten ab — ein Überspringen wäre Qualitätsverlust).
+- **Budget-Sicherung.** Vor jedem neuen Schritt: verbleibendes Token-Budget aus der
+  Systemmeldung prüfen. Unter ~1,5 Mio. verbleibend: Nachtlauf sauber beenden statt
+  einen Schritt zu beginnen, der nicht mehr fertig werden könnte.
+- **Stopp-Bedingungen** (jede beendet den Nachtlauf, mit Notiz in `docs/progress.md`):
+  alle Schritte bis 14 fertig · Prüf-Limit erreicht · Budget-Sicherung greift · neue
+  Nutzer-Nachricht.
+
+**Was sich NICHT ändert:** die unabhängige Abnahmeprüfung bleibt ein hartes Gate mit
+frischem Agenten pro Runde; es werden weiterhin nie Inhalte erfunden (Platzhalter/
+`TODO(content)` wie immer); Design-System, harte Regeln und „Nicht tun" gelten
+unverändert; ein Schritt = ein Commit.
 
 ## Definition „fertig"
 

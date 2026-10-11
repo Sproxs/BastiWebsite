@@ -1,0 +1,53 @@
+---
+// "Über mich": bewusst anderes Raster als der Hero (CLAUDE.md: "Kein
+// Abschnitt sieht aus wie der vorherige nur mit anderem Text") — schmale
+// Überschrift links, Lesetext rechts in Lesebreite statt vollbreitem
+// Grid mit Gewichtskontrast. Profilbild ist optional und aktuell leer
+// (siehe src/data/about.ts) — kein astro:assets-Rendering für ein Feld,
+// das noch keinen Wert hat.
+import { about } from "../data/about";
+---
+
+<section class="about">
+  <h2 class="about__heading">Über mich</h2>
+  <p class="about__bio">{about.bio}</p>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+  }
+
+  .about__heading {
+    grid-column: 1;
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--font-size-lg);
+    margin: 0;
+  }
+
+  .about__bio {
+    grid-column: 2;
+    max-width: var(--measure-md);
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-base);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Siehe docs/progress.md "Erkenntnisse": minmax(0, …) statt bloßer
+     fr-Werte, sonst schrumpft die Spur nicht unter ein langes Wort. */
+  @media (max-width: 40rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about__bio {
+      grid-column: 1;
+      margin-top: var(--space-3);
+    }
+  }
+</style>

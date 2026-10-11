@@ -1,11 +1,11 @@
 ---
-// Schritt 04: Layout-Hülle + typografischer Hero. Weitere Sektionen
-// (Über mich, Werkschau, Timeline, Kontakt) kommen in den folgenden
-// Schritten von docs/TASKS.md.
+// Sektionen werden Schritt für Schritt aus docs/TASKS.md ergänzt
+// (Werkschau, Timeline, Kontakt folgen noch).
 import "../styles/tokens.css";
 import "../styles/base.css";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Hero from "../sections/Hero.astro";
+import UeberMich from "../sections/UeberMich.astro";
 import { site } from "../data/site";
 
 const year = new Date().getFullYear();
@@ -38,6 +38,7 @@ const year = new Date().getFullYear();
     </header>
     <main class="page">
       <Hero />
+      <UeberMich />
     </main>
     <footer class="site-footer">
       <p>

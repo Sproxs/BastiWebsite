@@ -110,6 +110,12 @@ dieselbe Vorsicht gilt für jede neue Sektion mit langen Wörtern/Platzhaltertex
   Hinweis bestätigt: Grid-fr-Verhältnis (7:5) in Hero.astro bleibt strukturell/
   ungetokent, mit Vorbehalt geteilt, aber nicht als neue Regelverletzung gewertet.
   Committet als `618add7`. Weiter mit Schritt 05 — Sektion „Über mich".
+- 2026-10-11 23:52 — Schritt 05 implementiert: `src/sections/UeberMich.astro`, bewusst
+  anderes Raster als der Hero (schmale Überschrift links, Lesetext rechts in
+  `--measure-md`-Breite statt vollbreitem Gewichtskontrast-Grid), `minmax(0, …)`-Lehre
+  aus Schritt 04 direkt mit eingebaut. In `index.astro` eingebunden. Selbst geprüft:
+  kein Overflow bei 320/360/768/1280px, `astro check`/Build/Prettier sauber.
+  Unabhängige Abnahmeprüfung wird beauftragt.
 
 ## Erkenntnisse für spätere Sitzungen
 

@@ -1,0 +1,217 @@
+# CLAUDE.md — Arbeitsregeln für dieses Repo
+
+Dieses Repo baut die persönliche Single-Page-Website von Basti: eine Visitenkarte für
+einen Video-/Filmschaffenden. Zielgruppe sind potenzielle Auftraggeber und Kontakte, die
+über ihn, seine Arbeiten und seinen Werdegang erfahren und ihn kontaktieren sollen. Die
+Seite ist deutschsprachig, besteht aus einer Seite (keine Unterseiten außer den
+rechtlich nötigen) und wird statisch gehostet (Netlify/Vercel/Pages).
+
+Der Bauplan steht in `docs/TASKS.md`. Diese Datei ist das Regelwerk: Design-System,
+harte Regeln, Projektstruktur. Bei Widerspruch zwischen `docs/TASKS.md` und dieser Datei
+gewinnt diese Datei; bei Unklarheit wird gefragt, nicht angenommen.
+
+## Vor jeder Aufgabe
+
+1. Lies `docs/TASKS.md` und identifiziere den aktuellen Schritt und sein Gate.
+2. Lies die relevanten Abschnitte dieser Datei (Design-System für UI-Arbeit,
+   Platzhalter-Register für Inhalte).
+3. Wenn im Plan oder Design-System etwas unklar ist: **fragen, nicht annehmen.**
+
+## Stack & Werkzeuge
+
+- **Astro** als Framework, statischer Build (`output: "static"`). Kein SSR, kein Backend.
+- **Handgeschriebenes CSS** mit CSS-Variablen. Kein Tailwind, kein CSS-in-JS, keine
+  UI-Komponentenbibliothek (kein Bootstrap, kein MUI, kein shadcn).
+- **Kein jQuery, keine schweren Animations-Frameworks als Laufzeit-CDN.** Wird eine
+  Motion-Bibliothek gebraucht, ist sie eine npm-Abhängigkeit, die der Astro-Build selbst
+  bündelt — niemals ein `<script src="https://...">`-Tag zu einem fremden Host.
+- **npm** für Abhängigkeiten. Keine weiteren Build-Tools nebenher.
+- Formatierung über Prettier mit der offiziellen Astro-Plugin-Konfiguration (wird in
+  Schritt 01 eingerichtet).
+
+## Projektstruktur
+
+```
+src/
+  pages/
+    index.astro          # einzige Seite; Impressum/Datenschutz als eigene Routen
+    impressum.astro
+    datenschutz.astro
+  sections/               # je eine Datei pro Seitenabschnitt (Hero, UeberMich, ...)
+  components/             # wiederverwendbare Bausteine (Card, ThemeToggle, VideoEmbed, ...)
+  data/                   # alle Inhalte: Projekte, Timeline, Kontakt-Links, Texte
+  styles/
+    tokens.css            # alle Design-Variablen (Farbe, Abstand, Typografie, Motion)
+    base.css              # Reset, globale Grundformate
+  fonts/                  # selbst gehostete Variable-Font-Dateien (woff2)
+public/                   # statische Dateien ohne Verarbeitung (Favicon, robots.txt, OG-Bild)
+docs/
+  TASKS.md                # Bauplan mit Schritten und Gates
+```
+
+Inhalte gehören nach `src/data/`, niemals direkt ins Markup der Sektionen.
+
+## Harte Regeln (kein Ermessen)
+
+- **Keine externen Requests zur Laufzeit.** Keine Google Fonts, keine CDNs, keine
+  Analytics/Tracking-Skripte, keine Embeds (Vimeo/YouTube/Spotify o.ä.), die ohne
+  vorherigen Klick des Besuchers laden. Grund: DSGVO-Konformität ohne Cookie-Banner.
+  Jeder Build wird mit geöffnetem Netzwerk-Panel geprüft — es darf vor jeder Interaktion
+  ausschließlich an die eigene Domain gehen.
+- **Jeder Design-Wert ist eine CSS-Variable.** Farben, Abstände, Schriftgrößen, Radien,
+  Animationsdauern, Easing-Kurven stehen in `src/styles/tokens.css`. Kein Hex-Code, kein
+  rohes `px`- oder `ms`-/`s`-Literal in Komponenten- oder Sektions-CSS — immer
+  `var(--token-name)`.
+- **Beide Themes (hell/dunkel) werden immer gemeinsam gepflegt.** Ein Token, das nur in
+  einem Theme definiert ist, ist ein Fehler, keine spätere Aufgabe.
+- **Platzhalter sind markiert, nie erfunden.** Fehlt ein Name, ein Projekttitel, ein
+  Jahr, eine Impressumsangabe: `TODO(content): <was fehlt>` im Code UND Eintrag im
+  Platzhalter-Register unten. Niemals einen plausiblen Wert raten oder einsetzen.
+- **`prefers-reduced-motion: reduce` schaltet Animationen ab**, nicht nur langsamer.
+  Das ist ein A11y-Gate, keine Design-Entscheidung.
+- **Animiert werden ausschließlich `transform`, `opacity`, `filter`.** Niemals `width`,
+  `height`, `top`, `left`, `margin` animieren (Layout-Thrashing, schlecht für CLS).
+- **Bilder laufen über `astro:assets`** (`<Image>` / `getImage`), nie ein rohes `<img>`
+  mit einer Datei direkt aus `public/` für Inhaltsbilder (Poster-Frames, Fotos). Icons
+  und Favicon sind davon ausgenommen.
+- **Code, Dateinamen, CSS-Klassen, Variablennamen und Commit-Messages: Englisch.**
+  Sichtbare Seitentexte, diese Datei und `docs/TASKS.md`: Deutsch.
+- **Videos niemals direkt eingebettet.** Siehe „Video-Konzept" unten — immer
+  Zwei-Klick-Lösung.
+
+## Design-System
+
+Verbindlicher Gestaltungsrahmen, wörtlich wie vom Auftraggeber festgelegt:
+
+> **Forbidden:** No Inter, Roboto, Arial, or default system fonts. No purple-to-blue
+> gradients, no centered default heroes, no three-card icon rows with identical padding.
+>
+> **Typography:** Choose expressive character fonts (e.g., Display-Fonts wie *Fraunces*,
+> *Space Grotesk*, *Bricolage Grotesque* oder *Syne* kombiniert mit einer sauberen
+> Grotesk für den Fließtext). Nutze extreme Gewichtungsunterschiede (z. B. 200 vs. 800).
+>
+> **Color & Theme:** Commit to a single dominant color with one sharp, high-contrast
+> accent. Store everything in CSS variables.
+>
+> **Layout & Spacing:** Avoid strict symmetrical grids everywhere. Emphasize whitespace,
+> asymmetric layouts, overlapping elements, or unexpected editorial flow.
+
+Konkretisierung für dieses Projekt:
+
+- **Display-Font:** Bricolage Grotesque (Variable Font, Gewichtsachse 200–800,
+  optische Größenachse nutzen). Für große Headlines, Claims, Zahlen.
+- **Text-Font:** Archivo (Variable Font). Für Fließtext, Labels, Timeline-Einträge.
+- Beide als `woff2` in `src/fonts/` selbst gehostet, per `@font-face` eingebunden —
+  keine `<link>`-Einbindung von fonts.googleapis.com.
+- Gewichte springen extrem (z. B. Headline 800 neben Subline 200), nie homöopathisch
+  abgestuft (300/400/500 nebeneinander ist zu brav für dieses System).
+- **Theme:** zwei vollständige Token-Sätze (hell/dunkel) in `tokens.css`, Start richtet
+  sich nach `prefers-color-scheme`, manueller Umschalter überschreibt und merkt sich die
+  Wahl. Jeweils eine dominante Grundfarbe plus ein einziger scharfer Akzent — kein
+  zweiter oder dritter Akzentton. Die konkrete Akzentfarbe ist offen (siehe
+  Platzhalter-Register) und wird in Schritt 02 dem Nutzer zur Abnahme vorgelegt.
+- **Layout:** Raster wird bewusst gebrochen — versetzte Spalten, überlappende Elemente,
+  unterschiedliche Spaltenbreiten zwischen Sektionen. Kein Abschnitt sieht aus wie der
+  vorherige nur mit anderem Text.
+
+**So nicht** (konkrete Negativbeispiele, zur Selbstprüfung vor jedem Commit):
+1. Ein zentrierter Hero mit Logo oben, Headline mittig, Subline darunter, Button darunter
+   — das Standardmuster jedes Template-Baukastens.
+2. Drei (oder vier) gleich breite Karten mit Icon oben, Titel, Text, identischem
+   Innenabstand, in einer Reihe.
+3. Ein Verlauf von Violett nach Blau als Hintergrund oder Button-Farbe.
+
+## Animation & Motion
+
+Ausdrucksstarke, ausgeprägte Bewegung ist gewollt und Teil des Produkts. **Bei einem
+echten Konflikt zwischen Optik und Performance-Kennzahl gewinnt die Optik** — Lighthouse
+ist hier Richtwert, kein Gesetz. Das hebt aber die folgenden Grenzen nicht auf, die
+unabhängig vom Performance-Score gelten:
+
+- Keine Layout-Sprünge (CLS) durch Animation — das ist ein Stabilitätsfehler, kein
+  Stilmittel. Siehe Regel „nur `transform`/`opacity`/`filter`" oben.
+- `prefers-reduced-motion: reduce` schaltet ab, siehe harte Regeln.
+- Eine Motion-Bibliothek ist erlaubt (z. B. für Scroll-Choreografie), wird aber immer als
+  npm-Paket gebündelt, nie per CDN geladen — sonst verletzt sie die DSGVO-Regel.
+- Bevorzugte Technik: native CSS Scroll-Driven Animations
+  (`animation-timeline: view()`/`scroll()`), mit `IntersectionObserver` als Fallback für
+  Browser ohne Unterstützung. Erst wenn das nicht reicht, eine Bibliothek erwägen.
+
+## Video-Konzept
+
+Projekte sind Video-/Filmarbeiten. Eingebunden wird ausschließlich als **Zwei-Klick-Embed**:
+
+1. Auf der Seite liegt zunächst nur ein optimiertes Poster-Frame (über `astro:assets`)
+   plus Titel und ein sichtbarer Play-Button.
+2. Ein Hinweistext erklärt, dass ein Klick den Player des externen Anbieters
+   (Vimeo/YouTube) nachlädt und dabei eine Verbindung zu dessen Server herstellt.
+3. Erst der Klick lädt das `<iframe>`/den Player nach. Vor diesem Klick darf im
+   Netzwerk-Panel keine Anfrage an den externen Anbieter sichtbar sein.
+4. Kein Autoplay, nie mit Ton startend.
+5. Der Hero zeigt **kein** bewegtes Showreel — er ist rein typografisch (siehe
+   Design-System). Bewegung im Hero kommt ausschließlich aus CSS/Scroll-Motion, nicht aus
+   Video.
+
+## Barrierefreiheit & Mobil (Gates)
+
+- Semantische Landmarks (`header`, `main`, `nav`, `footer`, Sektionen mit `<section>`
+  und `aria-label`/Heading).
+- Sichtbarer Fokusring auf allen interaktiven Elementen, Tastaturpfad erreicht jedes
+  interaktive Element in sinnvoller Reihenfolge.
+- Kontrast mindestens WCAG AA — **in beiden Themes separat geprüft**.
+- Alt-Texte für alle Inhaltsbilder; dekorative Bilder mit leerem `alt=""`.
+- Fehlerfrei und ohne horizontalen Scroll ab 360 px Breite.
+- Touch-Ziele mindestens 44×44 px.
+
+## SEO & Metadaten
+
+- `<html lang="de">`.
+- Pro Seite: `<title>`, Meta-Description, Open-Graph-Bild (eigen gehostet, kein
+  externer Bildgenerator).
+- Strukturierte Daten vom Typ `Person`.
+- Sitemap wird vom Astro-Build erzeugt.
+- Eine sinnvolle, lineare Überschriftenhierarchie (`h1` einmal, dann `h2` pro Sektion).
+
+## Definition „fertig"
+
+- `npm run build` läuft ohne Fehler und ohne Warnungen durch.
+- Keine Fehler oder Warnungen in der Browser-Konsole.
+- Netzwerk-Panel zeigt vor jeder Nutzerinteraktion ausschließlich Requests an die eigene
+  Domain.
+- Das Gate des bearbeiteten Schritts aus `docs/TASKS.md` ist erfüllt.
+- Kein `TODO` im bearbeiteten Modul außer registrierten `TODO(content)`-Platzhaltern.
+
+## Nicht tun
+
+- Keine Sektion oder Komponente bauen, deren Schritt in `docs/TASKS.md` noch nicht dran
+  ist.
+- Kein Backend, kein Kontaktformular mit Server-Anbindung.
+- Kein Cookie-Banner — wird durch die DSGVO-Regel (keine externen Requests vor Klick)
+  unnötig. Entsteht doch ein Bedarf dafür, ist das ein Zeichen, dass eine andere Regel
+  verletzt wurde, nicht dass ein Banner fehlt.
+- Keine zweite Sprachfassung.
+- Keine Unterseiten außer Impressum und Datenschutz.
+- Keine Inhalte erfinden (siehe harte Regeln) — auch keine „realistischen" Platzhalter
+  wie erfundene Firmennamen oder Telefonnummern.
+
+## Platzhalter-Register
+
+Offene Inhalte, die vor dem Launch von Basti geliefert werden müssen. Jeder Eintrag
+entspricht mindestens einem `TODO(content):` im Code.
+
+| Bereich | Fehlende Angabe | Betrifft |
+|---|---|---|
+| Identität | Vollständiger Name / Künstlername | Hero, `Person`-Metadaten, Footer |
+| Identität | Claim/Einzeiler für den Hero | Hero |
+| Identität | Domain | Meta-Tags, Open-Graph-URLs, Sitemap-Basis |
+| Design | Konkrete Akzentfarbe (hell + dunkel) | `tokens.css`, zur Abnahme in Schritt 02 |
+| Über mich | Biografietext | Sektion „Über mich" |
+| Über mich | Profilbild (optional) | Sektion „Über mich" |
+| Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Link zum Video | Werkschau |
+| Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
+| Kontakt | E-Mail-Adresse | Kontakt-Sektion |
+| Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |
+| Rechtliches | Impressumsangaben (Name, Anschrift, Kontakt nach § 5 TMG) | `impressum.astro` |
+| Rechtliches | Datenschutzerklärungstext | `datenschutz.astro` |
+| Meta | Open-Graph-Bild | `public/`, Meta-Tags |
+| Meta | Favicon | `public/` |

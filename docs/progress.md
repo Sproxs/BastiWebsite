@@ -4,29 +4,40 @@ Letzte Aktualisierung: 2026-10-11
 
 ## Aktueller Stand
 
-Schritt 01 ist fertig und abgenommen. Schritt 02 (Design-Tokens & Schriften,
-Theme-Umschalter) ist implementiert und lokal geprüft, aber **noch nicht durch die
-unabhängige Abnahmeprüfung gelaufen und noch nicht committet** — das ist der nächste
-Handgriff. Gebaut: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
-Farbe, Abstand, Radius, Schriftgrößen, Motion), `src/styles/base.css` (`@font-face` für
-beide selbst gehosteten Variable Fonts + Reset), `src/components/ThemeToggle.astro`
-(Umschalter mit `localStorage`-Persistenz, Anti-FOUC-Inline-Script in `index.astro`).
-Eigene Prüfung per Headless-Chromium (siehe unten) war sauber: keine externen Requests,
-keine Konsolenfehler, Umschalter persistiert über Reload, Schriftgewichte 200/800 laden
-sichtbar unterschiedlich.
+Schritt 01 und Schritt 02 sind fertig, abgenommen und committet (`957cb5f`, `a5d0708`).
+Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
+Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
+Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
++ Reset), `src/components/ThemeToggle.astro` (Umschalter mit `localStorage`-Persistenz).
+Die Abnahme brauchte vier Runden — nicht weil Substanzielles fehlte, sondern weil die
+harte „jeder Design-Wert ist ein Token"-Regel in der Praxis sehr wörtlich gilt: Runde 1
+fand rohe `px`/`ms`-Literale, Runde 2 (bei zu eng gefasster erster Suche) zusätzlich
+`rem`-Literale, Runde 3 ein unitless `line-height: 1.5`. Runde 4 (zeilenweise, mit
+explizitem Auftrag zur Vollständigkeit) fand nichts mehr. **Für künftige Schritte:**
+bei der Selbstprüfung vor der Abnahme nicht nur nach `px`/`ms`/Hex grep-en, sondern nach
+JEDER Einheit (`rem`, `em`, `vw`, `vh`, …) UND nach unitless Werten, die eine bewusste
+Design-Entscheidung kodieren (z. B. `line-height`), bevor der Prüf-Agent beauftragt wird
+— spart Runden. Strukturelle/intrinsische Werte (`margin:0`, `max-width:100%` auf
+`img`, `border-radius:50%` für einen Kreis, Font-Fähigkeitsbereiche wie
+`font-weight:200 800`) sind zurecht von der Tokenpflicht ausgenommen.
+
+**Hinweis aus der 4. Prüfrunde (kein Schritt-02-Befund, aber vormerken):**
+`--color-muted` unterschreitet auf hellem Grund WCAG AA für Fließtext (4.17:1 statt
+4.5:1 nötig) — Token wird aktuell nirgends verwendet, daher kein Blocker, aber vor dem
+ersten echten Einsatz (vermutlich Schritt 05 „Über mich" oder Schritt 13 Audit) den
+Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 02 fertigstellen: unabhängige Abnahmeprüfung (hartes Gate) beauftragen, Befunde
-falls nötig beheben, Status in `docs/TASKS.md` setzen, committen. Danach Schritt 03 —
-Inhaltsmodell & Platzhalterdaten in `src/data/`.
+Schritt 03 — Inhaltsmodell & Platzhalterdaten in `src/data/`. Gate: jeder Platzhalter aus
+dem Register in `CLAUDE.md` hat eine `TODO(content):`-Markierung in `src/data/`.
 
 ## Abgeschlossene Schritte
 
 | Schritt | Datum | Abnahme | Commit |
 |---|---|---|---|
 | 01 — Projektgerüst | 2026-10-11 | Bestanden (2. Prüfrunde, siehe unten) | `957cb5f` |
-| 02 — Design-Tokens & Schriften, Theme-Umschalter | 2026-10-11 | 1. Runde: px/ms (3 Funde); 2. Runde: rem (2 Funde); 3. Runde: unitless line-height (1 Fund) — alle behoben; 4. Runde folgt | *(noch kein Commit)* |
+| 02 — Design-Tokens & Schriften, Theme-Umschalter | 2026-10-11 | Bestanden (4. Prüfrunde, siehe unten) | `a5d0708` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -75,6 +86,28 @@ Inhaltsmodell & Platzhalterdaten in `src/data/`.
   über Reload, Screenshots. Playwright wurde nicht ins Projekt installiert.
 
 ## Letzte Abnahmeprüfung
+
+### Schritt 02 (2026-10-11, vier Runden, jeweils frischer Agent)
+
+Alle vier Runden prüften dieselbe harte Regel „jeder Design-Wert ist ein Token" —
+jede Runde fand eine weitere, bis dahin übersehene Kategorie roher Literale:
+- Runde 1: `px`/`ms` (`border: 1px`, `outline: 2px`/`2px`, `0.001ms` ×2) → behoben mit
+  `--border-width`, `--focus-ring-width`, `--focus-ring-offset`, `--duration-reduced`.
+- Runde 2: `rem` (`0.6rem` Dot-Größe, `40rem` max-width — Runde 1 hatte die Suche auf
+  `px`/`ms` verengt) → behoben mit `--size-indicator`, `--measure-md`.
+- Runde 3: unitless `line-height: 1.5` (bewusste typografische Entscheidung, kein
+  UA-Default) → behoben mit `--line-height-base`.
+- Runde 4 (zeilenweise Prüfung jeder Datei, expliziter Auftrag zur Vollständigkeit):
+  **BESTANDEN**, keine weiteren Funde. Strukturelle Werte (`margin:0`,
+  `max-width:100%` auf `img`, `border-radius:50%`, Font-Fähigkeitsbereiche) wurden
+  einzeln geprüft und zurecht nicht moniert. Zusätzlich verifiziert: Build sauber, keine
+  externen Requests, Fonts byte-identisch self-hosted, beide Themes vollständig,
+  Umschalter funktioniert inkl. Persistenz, Akzentfarb-Werte korrekt. Ein Hinweis ohne
+  Blocker-Charakter: `--color-muted` unterschreitet AA auf hellem Grund, wird aber noch
+  nirgends verwendet (siehe „Aktueller Stand").
+- Committet als `a5d0708`.
+
+### Schritt 01 (2026-10-11, zwei Runden)
 
 **1. Prüfrunde** (2026-10-11, rückwirkend auf Schritt 01, vor Einführung des harten
 Gates): Urteil NICHT BESTANDEN. Alle vier Befunde betrafen ausschließlich die

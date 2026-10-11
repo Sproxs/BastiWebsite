@@ -47,6 +47,8 @@ beide Schriften, Umschalter.
 **Gate:** Beide Themes sind vollständig (keine fehlenden Token in einem der beiden),
 Schriften laden lokal, Netzwerk-Panel zeigt keinen externen Font-Request.
 
+**Status:** fertig — Abnahme bestanden (2026-10-11, 4. Prüfrunde), Commit a5d0708
+
 **Status:** offen
 
 ---

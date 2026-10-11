@@ -4,13 +4,12 @@ Letzte Aktualisierung: 2026-10-11
 
 ## Aktueller Stand
 
-Schritt 01 (Projektgerüst) ist inhaltlich fertig und committet (`957cb5f`). Der
-Arbeitsablauf aus `CLAUDE.md` wird gerade um zwei Dinge ergänzt: diese Datei
+Schritt 01 (Projektgerüst) ist fertig, committet (`957cb5f`) und rückwirkend abgenommen.
+Der Arbeitsablauf aus `CLAUDE.md` wurde um zwei Dinge ergänzt: diese Datei
 (`docs/progress.md`) als laufendes Gedächtnis zwischen Sitzungen, und eine unabhängige
-Abnahmeprüfung als hartes Gate nach jedem Schritt. Eine erste, rückwirkende Prüfung von
-Schritt 01 lief bereits (siehe „Letzte Abnahmeprüfung" unten) und fand keine inhaltlichen
-Mängel am Projektgerüst selbst — nur die hier gerade entstehenden Prozess-Artefakte
-fehlten noch. Eine zweite Prüfrunde gegen den fertig committeten Stand steht aus.
+Abnahmeprüfung als hartes Gate nach jedem Schritt (Commit `b911c57`). Zwei Prüfrunden
+liefen bereits, siehe „Letzte Abnahmeprüfung" unten; die zweite endete mit „bestanden".
+Bereit für Schritt 02.
 
 ## Nächster Schritt
 
@@ -24,7 +23,7 @@ dann `@font-face` in `src/styles/base.css`. **Vorher: Akzentfarbe mit dem Nutzer
 
 | Schritt | Datum | Abnahme | Commit |
 |---|---|---|---|
-| 01 — Projektgerüst | 2026-10-11 | 1. Prüfrunde: inhaltlich clean, Prozess-Artefakte fehlten noch (siehe unten); 2. Prüfrunde folgt gegen committeten Stand | `957cb5f` |
+| 01 — Projektgerüst | 2026-10-11 | Bestanden (2. Prüfrunde, siehe unten) | `957cb5f` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -61,5 +60,10 @@ in Bearbeitung). Inhaltlich zum Projektgerüst selbst fand der Agent **keine** M
 Build lief fehlerfrei, Umfang-Liste vollständig erfüllt, keine harte Regel verletzt, kein
 Vorgriff auf spätere Schritte, keine erfundenen Inhalte, Prettier-konform.
 
-**2. Prüfrunde:** steht aus, folgt gegen den committeten Stand nach Abschluss dieser
-Sitzung.
+**2. Prüfrunde** (2026-10-11, gegen den committeten Stand nach `b911c57`, frischer
+Agent): Urteil **BESTANDEN**. Ein benannter Formatbefund: Die Status-Zeile von Schritt 01
+in `docs/TASKS.md` nutzte noch nicht das in derselben Datei vorgeschriebene Format
+(Datum/Commit). Kein inhaltlicher Mangel — behoben, Status lautet jetzt
+„fertig — Abnahme bestanden (2026-10-11), Commit 957cb5f". Alle übrigen Prüfpunkte
+(Gate, Umfang-Liste, harte Regeln, kein Vorgriff, keine erfundenen Inhalte, Plausibilität
+dieser Datei) ohne Befund.

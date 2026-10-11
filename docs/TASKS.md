@@ -25,7 +25,7 @@ Formatierung, Git-Repo.
 
 **Gate:** `npm run build` erzeugt `dist/` ohne Fehler.
 
-**Status:** fertig
+**Status:** fertig — Abnahme bestanden (2026-10-11), Commit 957cb5f
 
 ---
 

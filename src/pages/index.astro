@@ -1,9 +1,14 @@
 ---
-// Platzhalter-Seite für Schritt 02 (Design-Tokens & Schriften, Theme-Umschalter).
-// Hero und Sektionen kommen erst in Schritt 04+ von docs/TASKS.md.
+// Schritt 04: Layout-Hülle + typografischer Hero. Weitere Sektionen
+// (Über mich, Werkschau, Timeline, Kontakt) kommen in den folgenden
+// Schritten von docs/TASKS.md.
 import "../styles/tokens.css";
 import "../styles/base.css";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import Hero from "../sections/Hero.astro";
+import { site } from "../data/site";
+
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -28,41 +33,40 @@ import ThemeToggle from "../components/ThemeToggle.astro";
     <title>Basti — Baustelle</title>
   </head>
   <body>
-    <main class="scaffold">
+    <header class="site-header">
       <ThemeToggle />
-      <p class="scaffold__status">
-        Projektgerüst steht. Inhalt folgt gemäß docs/TASKS.md.
-      </p>
-      <p class="scaffold__sample">
-        <span class="scaffold__sample-thin">Schriftprobe</span>
-        <span class="scaffold__sample-bold">200 / 800</span>
-      </p>
+    </header>
+    <main class="page">
+      <Hero />
     </main>
+    <footer class="site-footer">
+      <p>
+        © {year} {site.name}
+      </p>
+    </footer>
   </body>
 </html>
 
 <style>
-  .scaffold {
-    padding: var(--space-6);
-    max-width: var(--measure-md);
+  .site-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-5) var(--space-6);
   }
 
-  .scaffold__status {
-    margin-top: var(--space-6);
-    font-size: var(--font-size-base);
+  .page {
+    padding-inline: var(--space-6);
+    max-width: var(--measure-page);
+    margin-inline: auto;
   }
 
-  .scaffold__sample {
-    margin: var(--space-4) 0 0;
-    font-family: var(--font-display);
-    font-size: var(--font-size-xl);
+  .site-footer {
+    padding: var(--space-5) var(--space-6);
+    font-size: var(--font-size-sm);
+    color: var(--color-ink);
   }
 
-  .scaffold__sample-thin {
-    font-weight: var(--weight-thin);
-  }
-
-  .scaffold__sample-bold {
-    font-weight: var(--weight-bold);
+  .site-footer p {
+    margin: 0;
   }
 </style>

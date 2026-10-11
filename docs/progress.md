@@ -85,6 +85,25 @@ Schriftgewichte.
 - 2026-10-11 23:31 — Schritt 03: Abnahmeprüfung bestanden (1. Runde, keine Befunde,
   Entscheidung des Entscheidungs-Agenten fachlich bestätigt). Committet als `5452202`.
   Weiter mit Schritt 04 — Layout-Hülle + typografischer Hero.
+- 2026-10-11 23:35 — Schritt 04 implementiert: `src/sections/Hero.astro` (asymmetrisches
+  Grid, Name 800/Claim 200, kein Bild), `index.astro` neu zusammengesetzt
+  (header/main/footer, ThemeToggle in den Header verschoben), `base.css` um
+  Flex-Spalten-Layout ergänzt (Footer klebt nicht am kurzen Hero). Neue Tokens
+  `--line-height-tight`, `--measure-page` proaktiv ergänzt, bevor geprüft wurde. Per
+  Headless-Chromium visuell bestätigt: Desktop hell/dunkel deutlich asymmetrisch, Mobile
+  360px bricht sauber um, keine externen Requests, keine Konsolenfehler. `astro check` +
+  Build + Prettier sauber. Unabhängige Abnahmeprüfung wird beauftragt.
+- 2026-10-11 23:40 — 1. Prüfrunde: NICHT BESTANDEN. Echter Fund: horizontaler Overflow
+  bei 360px (`scrollWidth` 423px statt 360px) — `body { display:flex }` macht `main` zum
+  Flex-Item mit `min-width:auto`, das nicht unter die intrinsische Breite eines langen
+  Worts in der Hero-Headline schrumpft; derselbe Effekt auch bei `grid-template-columns:
+  1fr` im Mobile-Breakpoint. Behoben mit `min-width: 0` auf `main` (base.css) und
+  `minmax(0, 1fr)` statt `1fr` im Mobile-Grid (Hero.astro), plus `overflow-wrap:
+  break-word` als Absicherung gegen künftige lange Einzelwörter. Selbst nachgemessen:
+  `scrollWidth` jetzt exakt 360px. Zwei Nebenpunkte des Prüfberichts waren explizit kein
+  Blocker: `docs/progress.md`-Prettier-Warnung ist vorbestehend/CRLF-bedingt (siehe
+  frühere Runden), Grid-fr-Werte/`100dvh` wurden als strukturell eingestuft (Präzedenz
+  aus Schritt 02). 2. Prüfrunde wird jetzt beauftragt.
 
 ## Erkenntnisse für spätere Sitzungen
 

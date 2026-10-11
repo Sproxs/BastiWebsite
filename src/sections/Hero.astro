@@ -1,0 +1,60 @@
+---
+// Hero: bewusst kein Bild/Video (siehe CLAUDE.md "Video-Konzept" — rein
+// typografisch). Asymmetrisch statt zentriert, extreme Gewichtsspanne
+// zwischen Name (800) und Claim (200), siehe docs/TASKS.md Schritt 04.
+import { site } from "../data/site";
+---
+
+<section class="hero">
+  <h1 class="hero__name">{site.name}</h1>
+  <p class="hero__claim">{site.claim}</p>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-5);
+    padding-block: var(--space-8) var(--space-7);
+  }
+
+  .hero__name {
+    grid-column: 1 / -1;
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--font-size-hero);
+    line-height: var(--line-height-tight);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .hero__claim {
+    grid-column: 2 / -1;
+    font-family: var(--font-display);
+    font-weight: var(--weight-thin);
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-tight);
+    color: var(--color-ink);
+    margin: calc(-1 * var(--space-4)) 0 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Breakpoint ist ein notwendiges Literal: CSS erlaubt keine Custom
+     Properties in @media-Bedingungen, daher hier keine var()-Referenz
+     möglich — kein versehentlich übersehener Design-Wert. */
+  @media (max-width: 40rem) {
+    .hero {
+      /* minmax(0, 1fr) statt 1fr: eine bloße 1fr-Spur hat implizit
+         min-width:auto (intrinsische Inhaltsbreite) und schrumpft nicht
+         unter ein langes Wort — exakt derselbe Mechanismus, der den
+         360px-Overflow verursacht hat (siehe main { min-width: 0 } in
+         base.css). */
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__claim {
+      grid-column: 1;
+      margin-top: var(--space-3);
+    }
+  }
+</style>

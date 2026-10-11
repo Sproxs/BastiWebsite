@@ -54,6 +54,21 @@ body {
   font-weight: var(--weight-regular);
   font-size: var(--font-size-base);
   line-height: var(--line-height-base);
+  /* Flex-Spalte + intrinsische Mindesthöhe: strukturelle Layout-Mechanik
+     (wie flex-shrink:0, bereits als Ausnahme von der Token-Pflicht
+     eingestuft), kein Design-Wert im Sinne von Farbe/Abstand/Größe. */
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+  /* Ohne das schrumpft dieses Flex-Item per Default nicht unter die
+     intrinsische Breite seines Inhalts (min-width:auto) — bei einem
+     einzelnen langen, unbrechbaren Wort in der Hero-Headline reißt das
+     den Viewport bei 360px auf (horizontaler Overflow). */
+  min-width: 0;
 }
 
 h1,

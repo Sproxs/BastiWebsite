@@ -1,11 +1,14 @@
 # TASKS.md — Bauplan
 
 Dieser Plan setzt `CLAUDE.md` um. Bei Widerspruch gewinnt `CLAUDE.md`. Ein Schritt =
-ein Commit. Vor jedem Schritt: diese Datei UND die relevanten Abschnitte von
-`CLAUDE.md` lesen (siehe „Vor jeder Aufgabe" dort).
+ein Commit. Der verbindliche Ablauf für jeden Schritt steht in `CLAUDE.md` unter
+„Arbeitsablauf je Schritt" — insbesondere: zuerst `docs/progress.md` lesen, am Ende
+jedes Schritts eine unabhängige Abnahmeprüfung als hartes Gate.
 
-Status-Spalte: `offen` / `läuft` / `fertig`. Diese Datei wird nach jedem abgeschlossenen
-Schritt aktualisiert.
+Status-Angabe: `offen` / `läuft` / oder bei Abschluss
+`fertig — Abnahme bestanden (YYYY-MM-DD), Commit <hash>`. Ein Schritt ohne vermerkte
+Abnahme gilt nicht als fertig. Diese Datei wird nach jedem abgeschlossenen Schritt
+aktualisiert.
 
 ## 01 — Projektgerüst
 

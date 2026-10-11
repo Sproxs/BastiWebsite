@@ -15,3 +15,6 @@ dist/
 # editor/os
 .DS_Store
 Thumbs.db
+
+# Claude Code harness-local state (not project content)
+.claude/

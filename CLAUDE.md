@@ -10,12 +10,26 @@ Der Bauplan steht in `docs/TASKS.md`. Diese Datei ist das Regelwerk: Design-Syst
 harte Regeln, Projektstruktur. Bei Widerspruch zwischen `docs/TASKS.md` und dieser Datei
 gewinnt diese Datei; bei Unklarheit wird gefragt, nicht angenommen.
 
-## Vor jeder Aufgabe
+## Arbeitsablauf je Schritt
 
-1. Lies `docs/TASKS.md` und identifiziere den aktuellen Schritt und sein Gate.
-2. Lies die relevanten Abschnitte dieser Datei (Design-System für UI-Arbeit,
-   Platzhalter-Register für Inhalte).
-3. Wenn im Plan oder Design-System etwas unklar ist: **fragen, nicht annehmen.**
+Gilt für jeden Schritt aus `docs/TASKS.md`, in jeder Sitzung, ohne Ausnahme:
+
+1. **`docs/progress.md` lesen.** Stand, nächster Schritt, offene Entscheidungen,
+   Erkenntnisse früherer Sitzungen.
+2. **`docs/TASKS.md` lesen.** Den anstehenden Schritt mit Zweck, Umfang, Gate.
+3. **Relevante Abschnitte dieser Datei lesen.** Design-System bei UI-Arbeit, harte
+   Regeln immer. Wenn etwas unklar ist: **fragen, nicht annehmen.**
+4. **Implementieren.**
+5. **Gate selbst prüfen.** Die im Schritt genannten Befehle ausführen und die Ausgabe
+   ansehen. Nicht behaupten, sondern ausführen.
+6. **`docs/progress.md` fortschreiben.** Nach jedem abgeschlossenen Teilschritt aus der
+   „Umfang"-Liste, und zwingend bevor eine Sitzung endet — auch mitten in einem Schritt.
+7. **Unabhängige Abnahmeprüfung beauftragen.** Siehe Abschnitt unten. Hartes Gate.
+8. **Befunde beheben, dann erneut prüfen lassen — mit einem frischen Agenten.**
+   Wiederholen, bis das Urteil „bestanden" lautet.
+9. **Status in `docs/TASKS.md` aktualisieren**, **`docs/progress.md` abschließend
+   fortschreiben** (Urteil und Commit nachtragen).
+10. **Ein Commit für den Schritt.** Erst nach „bestanden".
 
 ## Stack & Werkzeuge
 
@@ -47,6 +61,7 @@ src/
 public/                   # statische Dateien ohne Verarbeitung (Favicon, robots.txt, OG-Bild)
 docs/
   TASKS.md                # Bauplan mit Schritten und Gates
+  progress.md             # laufender Stand; erste Leseanweisung jeder Sitzung
 ```
 
 Inhalte gehören nach `src/data/`, niemals direkt ins Markup der Sektionen.
@@ -172,6 +187,93 @@ Projekte sind Video-/Filmarbeiten. Eingebunden wird ausschließlich als **Zwei-K
 - Sitemap wird vom Astro-Build erzeugt.
 - Eine sinnvolle, lineare Überschriftenhierarchie (`h1` einmal, dann `h2` pro Sektion).
 
+## Abnahmeprüfung durch einen unabhängigen Agenten
+
+Nach jedem Schritt, **vor** dem Commit, prüft ein frischer Agent die Umsetzung gegen die
+Anforderungen. Hartes Gate: ohne Urteil „bestanden" kein Commit, kein nächster Schritt.
+
+- Diese Datei autorisiert die Nutzung des Agent-Tools ausdrücklich für diesen Zweck.
+- Start als Typ `general-purpose` (nicht `Explore` — der ist für Code-Review und
+  Spezifikationsabgleich nicht vorgesehen).
+- Der Agent arbeitet **nur lesend**: Dateien lesen, Befehle zur Prüfung ausführen (z. B.
+  `npm run build`), nichts ändern. Befunde behebt die Hauptsitzung.
+- Er bekommt **keine** Zusammenfassung des Gebauten, keine Begründungen aus der Sitzung,
+  keine Behauptung, das Gate sei erfüllt — er muss selbst nachvollziehen, nicht
+  bestätigen, was ihm gesagt wird.
+- Bei „nicht bestanden": beheben, dann ein *neuer* Agent prüft erneut. Wiederholen bis
+  „bestanden".
+
+Prompt-Vorlage (Platzhalter `<NN>`/`<Name>` ausfüllen):
+
+```
+Du bist unabhängiger Prüfer für das Repo D:\Projects\BastiWebsite.
+Es wird behauptet, Schritt <NN> aus docs/TASKS.md sei fertig. Prüfe das selbst nach.
+
+Lies zuerst:
+- D:\Projects\BastiWebsite\CLAUDE.md (vollständig)
+- D:\Projects\BastiWebsite\docs\TASKS.md, Abschnitt "<NN> — <Name>"
+
+Sieh dir dann den tatsächlichen Zustand an:
+- git status und git diff (bzw. git show für bereits committete Arbeit)
+- die betroffenen Dateien selbst
+
+Prüfe konkret:
+1. Ist das Gate des Schritts erfüllt? Führe die nötigen Befehle selbst aus
+   (z. B. npm run build) und urteile nach der Ausgabe, nicht nach Behauptung.
+2. Ist jeder Punkt der "Umfang"-Liste des Schritts umgesetzt?
+3. Wird eine der harten Regeln aus CLAUDE.md verletzt?
+4. Wird gegen "Design-System" oder die "So nicht"-Liste verstoßen (bei UI-Arbeit)?
+5. Wurde Arbeit aus späteren Schritten vorgezogen (siehe "Nicht tun")?
+6. Wurden Inhalte erfunden statt als TODO(content) markiert?
+
+Regeln für dich:
+- Nur lesen und Befehle ausführen. Ändere keine Datei.
+- Keine Verbesserungsvorschläge zum Stil, die nicht in CLAUDE.md gefordert sind.
+- Bei Unsicherheit urteile streng: lieber ein Befund zu viel als eine durchgelassene
+  Regelverletzung.
+
+Antworte in dieser Form:
+URTEIL: BESTANDEN | NICHT BESTANDEN
+BEFUNDE:
+- Datei:Zeile — verletzte Regel (Zitat aus CLAUDE.md) — was konkret falsch ist
+GEPRÜFTE BEFEHLE:
+- <Befehl> → <Ergebnis>
+```
+
+## `docs/progress.md` pflegen
+
+Zweck: eine spätere Sitzung soll in zwei Minuten arbeitsfähig sein, ohne den Verlauf neu
+erschließen zu müssen. Feste Abschnitte, in dieser Reihenfolge:
+
+```markdown
+# progress.md — Stand des Projekts
+
+Letzte Aktualisierung: YYYY-MM-DD
+
+## Aktueller Stand
+Zwei bis vier Sätze: was fertig ist, was gerade läuft, was als Nächstes dran ist.
+
+## Nächster Schritt
+Schritt NN — Name. Gate: … . Erster konkreter Handgriff: … .
+
+## Abgeschlossene Schritte
+| Schritt | Datum | Abnahme | Commit |
+
+## Offene Entscheidungen des Nutzers
+Blockierende Punkte, die nur der Auftraggeber beantworten kann (z. B. Akzentfarbe).
+
+## Erkenntnisse für spätere Sitzungen
+Was nicht aus dem Code hervorgeht: Paketversionen, Fallstricke, bewusst verworfene Wege.
+
+## Letzte Abnahmeprüfung
+Datum, geprüfter Schritt, Urteil, noch offene Befunde.
+```
+
+Fortschreiben: nach jedem abgeschlossenen Teilschritt aus der „Umfang"-Liste eines
+Schritts, und zwingend bevor eine Sitzung endet — auch mitten in einem Schritt. Ein
+Abbruch mitten in der Arbeit darf nie dazu führen, dass diese Datei den letzten Stand
+nicht mehr zeigt.
+
 ## Definition „fertig"
 
 - `npm run build` läuft ohne Fehler und ohne Warnungen durch.
@@ -180,6 +282,8 @@ Projekte sind Video-/Filmarbeiten. Eingebunden wird ausschließlich als **Zwei-K
   Domain.
 - Das Gate des bearbeiteten Schritts aus `docs/TASKS.md` ist erfüllt.
 - Kein `TODO` im bearbeiteten Modul außer registrierten `TODO(content)`-Platzhaltern.
+- Die unabhängige Abnahmeprüfung hat „bestanden" geurteilt.
+- `docs/progress.md` ist fortgeschrieben.
 
 ## Nicht tun
 

@@ -58,13 +58,26 @@ dem Register in `CLAUDE.md` hat eine `TODO(content):`-Markierung in `src/data/`.
 
 ## Autonome Entscheidungen
 
-*(noch keine — wird während des Nachtlaufs vom Entscheidungs-Agenten befüllt)*
+- **2026-10-11 23:25, Schritt 03:** Gilt das Gate „jeder Platzhalter aus dem Register
+  hat eine `TODO(content):`-Markierung in `src/data/`" auch für die zwei
+  „Meta"-Einträge (OG-Bild, Favicon), obwohl deren Dateien laut Schritt 12 erst später
+  entstehen? **Entscheidung: Ja** — nur als Datenfeld (`site.meta.ogImage`/`favicon`)
+  anlegen, keine Meta-Tags/Dateien vorziehen. Begründung: harte Regel in `CLAUDE.md`
+  verlangt für jeden Register-Eintrag eine Code-Markierung; die Umfang-Liste von
+  Schritt 03 nennt zwar „Domain" auch nicht explizit, aber die laufende Session hatte
+  `domain` bereits konsistent aufgenommen — dieselbe Logik muss für OG-Bild/Favicon
+  gelten. `docs/progress.md` hatte diese Lesart ohnehin schon vorweggenommen
+  („… OG-Bild, Favicon … werden dort als TODO(content): eingesetzt").
 
 ## Nachtlauf-Protokoll
 
 - 2026-10-11 23:10 — Nachtlauf gestartet. Arbeitsablauf-Erweiterung („Autonomer
   Nachtlauf" in `CLAUDE.md`, neue `progress.md`-Abschnitte) committet. Nächster Schritt:
   03 — Inhaltsmodell & Platzhalterdaten.
+- 2026-10-11 23:25 — Schritt 03 implementiert: `src/data/{site,about,projects,timeline,
+  contact,legal}.ts`. Entscheidungs-Agent zum Register-Scope befragt (siehe „Autonome
+  Entscheidungen"), Ergebnis umgesetzt. `npx astro check` + Build + Prettier sauber.
+  Unabhängige Abnahmeprüfung wird jetzt beauftragt.
 
 ## Erkenntnisse für spätere Sitzungen
 

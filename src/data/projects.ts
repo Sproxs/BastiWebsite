@@ -1,0 +1,39 @@
+// TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Projekte".
+// Werkschau soll laut docs/TASKS.md (Schritt 06) 3–6 Projekte zeigen; hier stehen
+// drei Platzhalter-Einträge als Minimum der vereinbarten Spanne. Weitere Einträge
+// (bis zu sechs) können ergänzt werden, sobald echte Projekte feststehen.
+
+export interface Project {
+  title: string;
+  /** Als String, nicht Zahl — der Wert ist bis auf Weiteres ein Platzhalter. */
+  year: string;
+  role: string;
+  /** Pfad zum Poster-Bild (wird in Schritt 06 über astro:assets eingebunden). */
+  poster: string;
+  /** Link zum Video bei Vimeo/YouTube (Zwei-Klick-Embed, siehe Schritt 07). */
+  videoUrl: string;
+}
+
+export const projects: Project[] = [
+  {
+    title: "TODO(content): Projekttitel 1",
+    year: "TODO(content): Jahr",
+    role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
+    poster: "TODO(content): Pfad zum Poster-Bild",
+    videoUrl: "TODO(content): Link zum Video (Vimeo/YouTube)",
+  },
+  {
+    title: "TODO(content): Projekttitel 2",
+    year: "TODO(content): Jahr",
+    role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
+    poster: "TODO(content): Pfad zum Poster-Bild",
+    videoUrl: "TODO(content): Link zum Video (Vimeo/YouTube)",
+  },
+  {
+    title: "TODO(content): Projekttitel 3",
+    year: "TODO(content): Jahr",
+    role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
+    poster: "TODO(content): Pfad zum Poster-Bild",
+    videoUrl: "TODO(content): Link zum Video (Vimeo/YouTube)",
+  },
+];

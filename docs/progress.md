@@ -5,10 +5,11 @@ Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
 
 ## Aktueller Stand
 
-**Autonomer Nachtlauf aktiv.** Schritt 01–04 sind fertig, abgenommen und committet
-(`957cb5f`, `a5d0708`, `5452202`, `618add7`). Schritt 04 brauchte zwei Prüfrunden — ein
-echter 360px-Overflow-Bug wurde in Runde 1 gefunden und behoben (siehe Erkenntnisse).
-Weiter mit Schritt 05.
+**Autonomer Nachtlauf aktiv.** Schritt 01–05 sind fertig, abgenommen und committet
+(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`). Schritt 04 brauchte zwei
+Prüfrunden (echter 360px-Overflow-Bug, behoben, siehe Erkenntnisse); Schritt 05 bestand
+auf Anhieb. Weiter mit Schritt 06 — hier kommt zum ersten Mal `astro:assets` zum
+Einsatz (Poster-Bilder für Projekte).
 Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
 Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
 Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
@@ -33,9 +34,11 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 05 — Sektion „Über mich". Gate: Darstellung bricht nicht bei 360 px Breite,
-kein horizontaler Scroll (siehe Erkenntnis zu `min-width:0`/`overflow-wrap` unten —
-dieselbe Vorsicht gilt für jede neue Sektion mit langen Wörtern/Platzhaltertexten).
+Schritt 06 — Werkschau: Projektraster mit Poster-Frames. Gate: 3–6 Projekte aus
+`src/data/projects.ts` gerendert, Bilder über `astro:assets` (kein rohes `<img
+src="/...">`). **Designhinweis mitnehmen:** bewusst anderes Raster als Hero/Über-mich,
+siehe „Nachtlauf-Protokoll" 23:56 — nicht noch ein drittes Label-links/Text-rechts-
+Muster.
 
 ## Abgeschlossene Schritte
 
@@ -45,6 +48,7 @@ dieselbe Vorsicht gilt für jede neue Sektion mit langen Wörtern/Platzhaltertex
 | 02 — Design-Tokens & Schriften, Theme-Umschalter | 2026-10-11 | Bestanden (4. Prüfrunde, siehe unten) | `a5d0708` |
 | 03 — Inhaltsmodell & Platzhalterdaten | 2026-10-11 | Bestanden (1. Prüfrunde) | `5452202` |
 | 04 — Layout-Hülle + typografischer Hero | 2026-10-11 | Bestanden (2. Prüfrunde) | `618add7` |
+| 05 — Sektion „Über mich" | 2026-10-11 | Bestanden (1. Prüfrunde) | `553876f` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -116,6 +120,12 @@ dieselbe Vorsicht gilt für jede neue Sektion mit langen Wörtern/Platzhaltertex
   aus Schritt 04 direkt mit eingebaut. In `index.astro` eingebunden. Selbst geprüft:
   kein Overflow bei 320/360/768/1280px, `astro check`/Build/Prettier sauber.
   Unabhängige Abnahmeprüfung wird beauftragt.
+- 2026-10-11 23:56 — Schritt 05: Abnahme BESTANDEN (1. Runde, keine Regelverletzung).
+  Nicht-blockierender Design-Hinweis: Das Raster (Label links/Text rechts) ist
+  konventioneller als der Hero, keine Überlappung/Versatz — zulässig, aber für die
+  nächsten Sektionen (Werkschau, Timeline) bewusst mehr Variation anstreben, damit die
+  Seite nach mehreren Schritten nicht gleichförmig wirkt. Committet als `553876f`.
+  Weiter mit Schritt 06 — Werkschau.
 
 ## Erkenntnisse für spätere Sitzungen
 

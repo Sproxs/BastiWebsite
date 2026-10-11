@@ -96,7 +96,7 @@ asymmetrischen Grundprinzip.
 
 **Gate:** Darstellung bricht nicht bei 360 px Breite, kein horizontaler Scroll.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-11, 1. Prüfrunde), Commit 553876f
 
 ---
 

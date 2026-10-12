@@ -10,7 +10,14 @@ export interface Project {
   role: string;
   /** Pfad zum Poster-Bild (wird in Schritt 06 über astro:assets eingebunden). */
   poster: string;
-  /** Link zum Video bei Vimeo/YouTube (Zwei-Klick-Embed, siehe Schritt 07). */
+  /**
+   * Fertige, datenschutzfreundliche Embed-URL (kein "Watch"-Link!) —
+   * https://player.vimeo.com/video/{id} oder
+   * https://www.youtube-nocookie.com/embed/{id}. VideoEmbed.astro prüft
+   * das gegen eine Host-Allowlist; alles andere zeigt eine Zwischen-
+   * meldung statt eines iframes (siehe docs/progress.md "Autonome
+   * Entscheidungen", Schritt 07).
+   */
   videoUrl: string;
 }
 
@@ -20,20 +27,23 @@ export const projects: Project[] = [
     year: "TODO(content): Jahr",
     role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
     poster: "TODO(content): Pfad zum Poster-Bild",
-    videoUrl: "TODO(content): Link zum Video (Vimeo/YouTube)",
+    videoUrl:
+      "TODO(content): Embed-URL — https://player.vimeo.com/video/{id} oder https://www.youtube-nocookie.com/embed/{id}, kein Watch-Link",
   },
   {
     title: "TODO(content): Projekttitel 2",
     year: "TODO(content): Jahr",
     role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
     poster: "TODO(content): Pfad zum Poster-Bild",
-    videoUrl: "TODO(content): Link zum Video (Vimeo/YouTube)",
+    videoUrl:
+      "TODO(content): Embed-URL — https://player.vimeo.com/video/{id} oder https://www.youtube-nocookie.com/embed/{id}, kein Watch-Link",
   },
   {
     title: "TODO(content): Projekttitel 3",
     year: "TODO(content): Jahr",
     role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
     poster: "TODO(content): Pfad zum Poster-Bild",
-    videoUrl: "TODO(content): Link zum Video (Vimeo/YouTube)",
+    videoUrl:
+      "TODO(content): Embed-URL — https://player.vimeo.com/video/{id} oder https://www.youtube-nocookie.com/embed/{id}, kein Watch-Link",
   },
 ];

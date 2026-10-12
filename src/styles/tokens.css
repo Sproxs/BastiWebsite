@@ -42,6 +42,9 @@
 
   /* Component sizing (small, fixed-size UI elements) */
   --size-indicator: 0.6rem;
+  /* Optische Korrektur: ein Dreieck wirkt in einem Kreis linkslastig,
+     weil seine Bounding-Box nicht seiner visuellen Mitte entspricht. */
+  --optical-nudge: 3px;
 
   /* Measure — max-width constraints */
   --measure-md: 40rem; /* schmale Lesetexte (Fließtext-Absätze) */

@@ -170,6 +170,11 @@ Projekte sind Video-/Filmarbeiten. Eingebunden wird ausschließlich als **Zwei-K
 5. Der Hero zeigt **kein** bewegtes Showreel — er ist rein typografisch (siehe
    Design-System). Bewegung im Hero kommt ausschließlich aus CSS/Scroll-Motion, nicht aus
    Video.
+6. `videoUrl` in `src/data/projects.ts` ist eine fertige, datenschutzfreundliche
+   Embed-URL (`player.vimeo.com/video/{id}` oder `www.youtube-nocookie.com/embed/{id}`),
+   kein gewöhnlicher Watch-Link. Die Komponente prüft das gegen eine Host-Allowlist;
+   keine eigene Plattform-Erkennung/URL-Umwandlung. Liegt keine gültige URL vor, zeigt
+   der Klick eine Zwischenmeldung statt eines `<iframe>` mit kaputter Quelle.
 
 ## Barrierefreiheit & Mobil (Gates)
 
@@ -404,7 +409,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Design | ~~Konkrete Akzentfarbe~~ — entschieden: Arbeitsindigo, siehe `docs/progress.md` | `tokens.css` |
 | Über mich | Biografietext | Sektion „Über mich" |
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
-| Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Link zum Video | Werkschau |
+| Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Embed-URL (`player.vimeo.com/video/{id}` oder `www.youtube-nocookie.com/embed/{id}` — kein Watch-Link) | Werkschau |
 | Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
 | Kontakt | E-Mail-Adresse | Kontakt-Sektion |
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |

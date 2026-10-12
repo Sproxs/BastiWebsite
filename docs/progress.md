@@ -68,6 +68,21 @@ Player, kein Autoplay/Ton).
 
 ## Autonome Entscheidungen
 
+- **2026-10-12 00:10, Schritt 07:** Wie soll das Video-Embed mit fehlender echter URL
+  und zwei möglichen Plattformen umgehen? **Entscheidung (zwei Teile):** (1) `videoUrl`
+  wird als bereits fertige, datenschutzfreundliche Embed-URL behandelt — **keine**
+  eigene Plattform-Erkennung/URL-Umwandlung, stattdessen Prüfung gegen eine
+  Host-Allowlist (`player.vimeo.com`, `www.youtube-nocookie.com`). Begründung: welche
+  Plattform Basti nutzt, ist eine Inhalts-, keine Designangabe — raten verbietet die
+  harte Regel; eine still falsch gebaute Normalisierung (z. B. Fallback auf
+  `youtube.com` statt `youtube-nocookie.com`) würde unentdeckt die härteste Regel des
+  Projekts verletzen, weil es keine echte URL zum Gegenprüfen gibt. (2) Liegt keine
+  Allowlist-konforme URL vor, rendert der Klick **kein** `<iframe>`, sondern eine
+  sichtbare Zwischenmeldung — ein `<iframe src="TODO(content): …">` wäre eine
+  404-Anfrage an die eigene Domain und würde Konsolenfehler erzeugen (verstößt gegen
+  „Definition fertig"). Format ist jetzt in `projects.ts`, `CLAUDE.md`
+  „Video-Konzept" (Punkt 6) und im Platzhalter-Register dokumentiert.
+
 - **2026-10-12 00:00, Schritt 06:** `astro:assets` verlangt echte Bilddateien, aber
   jedes `projects[].poster` ist nur ein `TODO(content)`-String. **Entscheidung:** eine
   einzige, unmissverständlich generische Platzhaltergrafik (`src/assets/
@@ -153,6 +168,38 @@ Player, kein Autoplay/Ton).
   Poster-Pfad eingetragen wird (dann ggf. auf echten Asset-Import umstellen statt
   rohem String). Committet als `c2d8902`. Weiter mit Schritt 07 — Zwei-Klick-Video-
   Embed.
+- 2026-10-12 06:30 — Schritt 07 implementiert: `src/components/VideoEmbed.astro`
+  (Poster + Play-Button + Hinweistext, Klick lädt Player nach, Host-Allowlist,
+  Zwischenmeldung statt kaputtem iframe). `Werkschau.astro` nutzt die Komponente
+  statt des bisherigen reinen `<Image>`. Dabei den in der Schritt-06-Abnahme
+  notierten toten Code-Zweig aufgelöst: `project.poster` als roher String kann von
+  `astro:assets` grundsätzlich nicht optimiert werden (dafür braucht es immer einen
+  statischen Import), deshalb jetzt ehrlich immer das Platzhalterbild plus Kommentar,
+  wie der Austausch später aussehen muss — statt einer scheinbar funktionierenden,
+  nie getesteten Verzweigung.
+  **Gate selbst belegt** (Playwright): vor dem Klick 0 externe Requests; mit einer
+  temporär eingesetzten, nicht committeten echten Test-URL nach dem Klick genau ein
+  externer Host — `www.youtube-nocookie.com` — iframe-`allow` ohne `autoplay`. Danach
+  Test-URL entfernt und per `diff` gegen Backup verifiziert, dass `projects.ts` wieder
+  exakt dem Platzhalterstand entspricht. Unabhängige Abnahmeprüfung wird beauftragt.
+- 2026-10-12 06:43 — Schritt 07, 1. Prüfrunde: NICHT BESTANDEN, zwei berechtigte
+  Befunde. (1) `margin-left: 3px` am Play-Dreieck — rohes px-Literal, zurecht als
+  bewusste optische Korrektur (= Design-Wert) eingestuft, nicht als struktureller
+  Wert; behoben mit neuem Token `--optical-nudge`. (2) **Echter Funktionsfehler, den
+  meine eigene Prüfung übersehen hatte:** Astro scoped Komponenten-CSS per
+  `data-astro-cid-*`; per `document.createElement()` erzeugte Elemente bekommen dieses
+  Attribut nicht, deshalb griffen `.video-embed__frame` und `.video-embed__fallback`
+  **nie** — iframe rendete als gestauchte 653×154-Leiste mit UA-Rahmen, die
+  Zwischenmeldung als 24px hohe Zeile statt als 16:9-Kasten. Behoben mit
+  `.video-embed :global(…)` (global nur für die dynamisch erzeugten Kinder, verankert
+  am gescopeten Container). Selbst nachgemessen: Fallback jetzt 653×367 mit
+  gestricheltem Rahmen, iframe 653×367 mit `border-width: 0` und Radius.
+  Zusätzlich aus den nicht-blockierenden Hinweisen übernommen: toter `.work__poster`-
+  Block entfernt, Play-Kreis bekommt einen Ring in der Kontrastfarbe (war auf dem
+  indigo Platzhalter-Poster im Hell-Theme praktisch unsichtbar — betrifft auch echte
+  Poster mit beliebigen Motiven), und die Zwischenmeldung unterscheidet jetzt
+  „Link fehlt noch" von „eingetragener Link ist keine zulässige Embed-URL".
+  2. Prüfrunde wird beauftragt.
 
 ## Erkenntnisse für spätere Sitzungen
 

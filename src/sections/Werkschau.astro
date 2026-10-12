@@ -1,18 +1,23 @@
 ---
-// Werkschau: Projektraster mit Poster-Frames. Noch keine Video-Interaktion
-// (folgt in Schritt 07). Poster-Bild läuft echt über astro:assets — da
-// jedes Projekt in src/data/projects.ts aktuell nur einen TODO(content)-
-// Platzhalterpfad hat, dient ein einziges, unmissverständlich generisches
-// Platzhalterbild (src/assets/poster-placeholder.png) als Fallback, bis
-// echte Poster vorliegen (siehe docs/progress.md "Autonome Entscheidungen").
+// Werkschau: Projektraster mit Poster-Frames + Zwei-Klick-Video-Embed
+// (Schritt 06 + 07 zusammengeführt, da das Embed die Poster-Fläche jeder
+// Karte ersetzt). Poster-Bild läuft echt über astro:assets — da jedes
+// Projekt in src/data/projects.ts aktuell nur einen TODO(content)-
+// Platzhalterpfad hat (ein roher String, den astro:assets ohnehin nicht
+// optimieren kann — dafür ist immer ein statischer Import zur Build-Zeit
+// nötig), dient ein einziges, unmissverständlich generisches
+// Platzhalterbild (src/assets/poster-placeholder.png) für alle Projekte,
+// bis echte Poster vorliegen (siehe docs/progress.md "Autonome
+// Entscheidungen"). Sobald ein echtes Poster feststeht: in projects.ts
+// statisch importieren und project.poster dort direkt auf den Import
+// setzen (Typ müsste dann von string auf ImageMetadata wechseln) — ein
+// String-Pfad reicht astro:assets grundsätzlich nicht.
 // Raster bewusst gestaffelt statt drei gleich breiter Karten in einer
 // Reihe (CLAUDE.md "So nicht", Punkt 2) — und bewusst anders als Hero/
 // Über-mich (siehe Nachtlauf-Protokoll).
-import { Image } from "astro:assets";
 import { projects } from "../data/projects";
 import placeholderPoster from "../assets/poster-placeholder.png";
-
-const isPlaceholder = (poster: string) => poster.startsWith("TODO(content)");
+import VideoEmbed from "../components/VideoEmbed.astro";
 ---
 
 <section class="works">
@@ -20,23 +25,11 @@ const isPlaceholder = (poster: string) => poster.startsWith("TODO(content)");
   <div class="works__grid">
     {projects.map((project) => (
       <article class="work">
-        {isPlaceholder(project.poster) ? (
-          <Image
-            class="work__poster"
-            src={placeholderPoster}
-            alt={project.title}
-            width={800}
-            height={450}
-          />
-        ) : (
-          <Image
-            class="work__poster"
-            src={project.poster}
-            alt={project.title}
-            width={800}
-            height={450}
-          />
-        )}
+        <VideoEmbed
+          poster={placeholderPoster}
+          title={project.title}
+          videoUrl={project.videoUrl}
+        />
         <h3 class="work__title">{project.title}</h3>
         <p class="work__meta">
           {project.year} · {project.role}
@@ -69,13 +62,6 @@ const isPlaceholder = (poster: string) => poster.startsWith("TODO(content)");
     flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
-  }
-
-  .work__poster {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-sm);
-    display: block;
   }
 
   .work__title {

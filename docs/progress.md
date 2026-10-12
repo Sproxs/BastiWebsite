@@ -5,11 +5,14 @@ Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
 
 ## Aktueller Stand
 
-**Autonomer Nachtlauf aktiv.** Schritt 01–06 sind fertig, abgenommen und committet
-(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`, `c2d8902`). Schritt 06 brauchte
-eine Entscheidungs-Agent-Konsultation zum Platzhalter-Poster-Problem (siehe „Autonome
-Entscheidungen") und bestand die Abnahme danach auf Anhieb. Weiter mit Schritt 07 —
-erste echte interaktive Komponente (Video-Embed).
+**Autonomer Nachtlauf aktiv.** Schritt 01–07 sind fertig, abgenommen und committet
+(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`, `c2d8902`, `1dae854`).
+Schritt 07 brauchte zwei Prüfrunden: die erste fand einen echten Funktionsfehler
+(Astro-CSS-Scoping greift nicht bei per JS erzeugten Elementen), den die
+Selbstprüfung übersehen hatte, weil sie nur Netzwerk und `src` kontrolliert hatte,
+nicht die gerenderte Geometrie. **Lehre für die restlichen Schritte:** bei dynamisch
+erzeugtem DOM immer die computed styles/boundingBox messen, nicht nur Funktion und
+Netzwerk. Weiter mit Schritt 08.
 Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
 Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
 Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
@@ -34,10 +37,10 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 07 — Zwei-Klick-Video-Embed als Island. Gate: vor dem Klick nachweislich keine
-Anfrage an den externen Video-Anbieter; nach dem Klick lädt der Player. Siehe
-CLAUDE.md „Video-Konzept" für den genauen Ablauf (Poster → Hinweistext → Klick →
-Player, kein Autoplay/Ton).
+Schritt 08 — Timeline / Lebenslauf. Gate: vollständig per Tastatur durchlaufbar (falls
+Einträge interaktiv sind), semantisch korrektes Listenmarkup (`<ol>`). Daten liegen in
+`src/data/timeline.ts`. **Designhinweis:** viertes Layoutmuster — nicht wieder
+Label-links/Text-rechts wie „Über mich".
 
 ## Abgeschlossene Schritte
 
@@ -49,6 +52,7 @@ Player, kein Autoplay/Ton).
 | 04 — Layout-Hülle + typografischer Hero | 2026-10-11 | Bestanden (2. Prüfrunde) | `618add7` |
 | 05 — Sektion „Über mich" | 2026-10-11 | Bestanden (1. Prüfrunde) | `553876f` |
 | 06 — Werkschau | 2026-10-12 | Bestanden (1. Prüfrunde) | `c2d8902` |
+| 07 — Zwei-Klick-Video-Embed | 2026-10-12 | Bestanden (2. Prüfrunde) | `1dae854` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -200,6 +204,12 @@ Player, kein Autoplay/Ton).
   Poster mit beliebigen Motiven), und die Zwischenmeldung unterscheidet jetzt
   „Link fehlt noch" von „eingetragener Link ist keine zulässige Embed-URL".
   2. Prüfrunde wird beauftragt.
+- 2026-10-12 07:05 — Schritt 07: 2. Prüfrunde BESTANDEN, keine Befunde. Geometrie
+  eigenständig nachgemessen (Fallback und iframe exakt 16:9 bei 1280/360/320px, kein
+  UA-Rahmen, kein Layout-Sprung beim Klick), Autoplay zusätzlich im Cross-Origin-Frame
+  widerlegt (`paused=true`, `currentTime=0`), Allowlist auch gegen Vimeo-Watch-Link
+  wirksam, `:global()` nachweislich am gescopeten Container verankert. Committet als
+  `1dae854`. Weiter mit Schritt 08 — Timeline/Lebenslauf.
 
 ## Erkenntnisse für spätere Sitzungen
 

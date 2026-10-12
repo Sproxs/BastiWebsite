@@ -128,7 +128,7 @@ Video-Interaktion (die folgt in Schritt 07).
 **Gate:** Im Netzwerk-Panel ist vor dem Klick nachweislich keine Anfrage an den externen
 Video-Anbieter zu sehen; nach dem Klick lädt der Player.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-12, 2. Prüfrunde), Commit 1dae854
 
 ---
 

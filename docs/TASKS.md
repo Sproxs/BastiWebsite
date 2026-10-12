@@ -141,7 +141,7 @@ Video-Anbieter zu sehen; nach dem Klick lädt der Player.
 **Gate:** Vollständig per Tastatur durchlaufbar (falls Einträge interaktiv sind,
 z. B. ausklappbar), semantisch korrektes Listenmarkup.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-12, 3. Prüfrunde), Commit 72df505
 
 ---
 

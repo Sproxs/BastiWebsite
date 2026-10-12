@@ -5,14 +5,13 @@ Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
 
 ## Aktueller Stand
 
-**Autonomer Nachtlauf aktiv.** Schritt 01–07 sind fertig, abgenommen und committet
-(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`, `c2d8902`, `1dae854`).
-Schritt 07 brauchte zwei Prüfrunden: die erste fand einen echten Funktionsfehler
-(Astro-CSS-Scoping greift nicht bei per JS erzeugten Elementen), den die
-Selbstprüfung übersehen hatte, weil sie nur Netzwerk und `src` kontrolliert hatte,
-nicht die gerenderte Geometrie. **Lehre für die restlichen Schritte:** bei dynamisch
-erzeugtem DOM immer die computed styles/boundingBox messen, nicht nur Funktion und
-Netzwerk. Weiter mit Schritt 08.
+**Autonomer Nachtlauf aktiv.** Schritt 01–08 sind fertig, abgenommen und committet
+(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`, `c2d8902`, `1dae854`,
+`72df505`). Zwei Lehren aus den bisherigen Nachtlauf-Schritten, die für den Rest
+gelten: (1) bei dynamisch erzeugtem DOM immer die computed styles/boundingBox messen,
+nicht nur Funktion und Netzwerk — Astro-CSS-Scoping greift dort nicht (Schritt 07);
+(2) beim Vereinfachen von Selektoren die Spezifität mitprüfen und Mobil-Resets am
+echten Breakpoint nachmessen (Schritt 08). Weiter mit Schritt 09.
 Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
 Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
 Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
@@ -37,10 +36,10 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 08 — Timeline / Lebenslauf. Gate: vollständig per Tastatur durchlaufbar (falls
-Einträge interaktiv sind), semantisch korrektes Listenmarkup (`<ol>`). Daten liegen in
-`src/data/timeline.ts`. **Designhinweis:** viertes Layoutmuster — nicht wieder
-Label-links/Text-rechts wie „Über mich".
+Schritt 09 — Kontakt-Sektion. Gate: kein `<form>`, keine Anfrage an einen
+Formular-Dienst. Nur `mailto:`-Link und externe Profil-Links aus
+`src/data/contact.ts`. **Designhinweis:** fünftes Layoutmuster; externe Links brauchen
+`rel="noopener noreferrer"` und sollten als externe Links erkennbar sein.
 
 ## Abgeschlossene Schritte
 
@@ -53,6 +52,7 @@ Label-links/Text-rechts wie „Über mich".
 | 05 — Sektion „Über mich" | 2026-10-11 | Bestanden (1. Prüfrunde) | `553876f` |
 | 06 — Werkschau | 2026-10-12 | Bestanden (1. Prüfrunde) | `c2d8902` |
 | 07 — Zwei-Klick-Video-Embed | 2026-10-12 | Bestanden (2. Prüfrunde) | `1dae854` |
+| 08 — Timeline / Lebenslauf | 2026-10-12 | Bestanden (3. Prüfrunde) | `72df505` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -242,6 +242,14 @@ Label-links/Text-rechts wie „Über mich".
   alle Treppen-Einzüge 0px; bei 1280px Staffelung unverändert zyklisch.
   **Lehre:** Beim „Vereinfachen" von Selektoren die Spezifität mitprüfen — und einen
   Mobil-Reset immer am echten Breakpoint messen, nicht nur die Desktop-Variante.
+- 2026-10-12 07:36 — Schritt 08: 3. Prüfrunde BESTANDEN. 32 Messpunkte
+  (8 Breiten × 4 Einträgszahlen, beide Themes): Reset greift bei 320/360/500/639/640px
+  durchgängig, Staffelung ab 641px zyklisch, keine Überlappung, kein Overflow, keine
+  Lücke am Breakpoint. Ein sachlich richtiger Nebenhinweis: meine Spezifitätszahlen im
+  Kommentar waren um eins zu hoch (ich hatte Astros `[data-astro-cid-…]` mitgezählt,
+  ohne das zu sagen) — korrigiert, da der Kommentar sonst die falsche Rechenregel
+  weitergibt. Reine Textänderung ohne Verhaltensänderung, daher keine weitere
+  Prüfrunde. Committet als `72df505`. Weiter mit Schritt 09 — Kontakt.
 
 ## Erkenntnisse für spätere Sitzungen
 

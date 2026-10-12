@@ -90,6 +90,7 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 | 06 — Werkschau | 2026-10-12 | Bestanden (1. Prüfrunde) | `c2d8902` |
 | 07 — Zwei-Klick-Video-Embed | 2026-10-12 | Bestanden (2. Prüfrunde) | `1dae854` |
 | 08 — Timeline / Lebenslauf | 2026-10-12 | Bestanden (3. Prüfrunde) | `72df505` |
+| 09 — Kontakt-Sektion | 2026-10-12 | **Ausstehend** — Prüfer durch API-Limit abgebrochen, kein Befund gemeldet | `94bb7a1` |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -298,6 +299,20 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
   mit `target="_blank" rel="noopener noreferrer"`, danach zurückgesetzt (`git diff`
   leer). Kein Overflow bei 320/360/1280, Versatz mobil zurückgesetzt, keine externen
   Requests, keine Konsolenfehler. Unabhängige Abnahmeprüfung wird beauftragt.
+- 2026-10-12 08:00 — **Nachtlauf beendet.** Der Prüf-Agent für Schritt 09 wurde
+  mitten im Lauf durch ein API-Session-Limit abgebrochen (zurückgesetzt 11:00
+  Europe/Berlin), zuletzt war er bei Touch-Targets/Kontrast und hatte **keinen Befund**
+  gemeldet. Schritt 09 ist deshalb als `läuft` markiert und committet (`94bb7a1`),
+  **nicht** als fertig — das harte Abnahme-Gate bleibt damit intakt.
+  Beim Aufräumen entdeckt: der abgebrochene Prüfer hatte seine Echtdaten-Testwerte in
+  `src/data/contact.ts` stehen lassen (`test.basti@example.com`,
+  `vimeo.com/testbasti`) und konnte sie nicht mehr zurücksetzen. Per
+  `git checkout` bereinigt und verifiziert. **Lehre:** nach einem abgebrochenen
+  Prüf-Agenten immer `git status`/`git diff` prüfen — eine Suche nach den eigenen
+  bekannten Teststrings greift ins Leere, weil der Agent eigene Werte verwendet.
+  Abschließender Verifikationslauf auf dem bereinigten Stand: `astro check` 0/0/0,
+  Prettier sauber, Build grün, im Build 0 `<form>` und als einziger `href` das
+  Stylesheet.
 
 ## Erkenntnisse für spätere Sitzungen
 

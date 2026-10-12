@@ -210,6 +210,38 @@ Label-links/Text-rechts wie „Über mich".
   widerlegt (`paused=true`, `currentTime=0`), Allowlist auch gegen Vimeo-Watch-Link
   wirksam, `:global()` nachweislich am gescopeten Container verankert. Committet als
   `1dae854`. Weiter mit Schritt 08 — Timeline/Lebenslauf.
+- 2026-10-12 07:05 — Schritt 08 implementiert: `src/sections/Lebenslauf.astro`,
+  semantische `<ol role="list">` (role explizit, weil `list-style: none` in Safari/
+  VoiceOver die Listensemantik sonst entfernen kann). Viertes Layoutmuster: volle
+  Zeilenbreite mit Haarlinien, großes dünnes Jahr (200) über kleinem fettem Titel
+  (800), Treppenversatz 0/24/48px, auf Mobil flach. Keine interaktiven Elemente,
+  daher nichts in der Tab-Reihenfolge. `<time datetime>` bewusst noch nicht benutzt:
+  mit dem TODO(content)-Text wäre das Attribut ungültig — Kommentar im Code vermerkt,
+  wann es umgestellt werden muss. Selbst geprüft: Semantik, Gewichte, Einzüge,
+  kein Overflow bei 320/360/1280, keine externen Requests, keine Konsolenfehler.
+  Unabhängige Abnahmeprüfung wird beauftragt.
+- 2026-10-12 07:12 — Schritt 08: 1. Prüfrunde BESTANDEN (Listensemantik im AX-Baum
+  verifiziert, keine fokussierbaren Elemente in der Sektion, Treppenversatz real
+  wirksam und mobil zurückgesetzt, beide Themes, kein Overflow). Ein
+  nicht-blockierender Hinweis war aber eine echte latente Macke: der Versatz
+  adressierte nur `nth-child(2)`/`(3)`, ab Eintrag 4 wäre das Muster still
+  abgebrochen — dieselbe Konstruktion auch in der bereits abgenommenen Werkschau
+  (3–6 Projekte sind dort ausdrücklich vorgesehen). **Beide auf zyklische Regeln
+  umgestellt** (`3n+1`/`3n+2`/`3n`) und per DOM-Klon auf sechs Einträge nachgemessen:
+  Muster läuft sauber weiter (0/24/48/0/24/48 bzw. 1-8/8-13/2-9), kein Overflow.
+  Da nach der Abnahme noch Code geändert wurde, folgt eine Delta-Prüfrunde.
+- 2026-10-12 07:25 — Delta-Prüfung: NICHT BESTANDEN — **und zwar wegen einer
+  Regression, die ich mit genau diesem „Fix" eingebaut hatte.** Der auf `.work` bzw.
+  `.cv__item` vereinfachte Mobil-Reset ist (0,1,0) und verliert gegen die
+  Versatz-Regeln `:nth-child(3n+…)` (0,2,0) — eine Pseudoklasse zählt wie eine Klasse;
+  Media Queries erhöhen die Spezifität nicht. Vorher hatten die aufgezählten `nth-child(1),(2),(3)`-Resets zufällig
+  dieselbe Spezifität und gewannen über die Quellreihenfolge. Folge: Werkschau wäre
+  auf dem Handy im versetzten Mehrspalten-Raster stehen geblieben (Karten 111/161px
+  statt 296px). Behoben mit `:nth-child(n)` im Reset, das die Spezifität angleicht.
+  Nachgemessen bei 360px mit sechs geklonten Einträgen: alle Karten 296px einspaltig,
+  alle Treppen-Einzüge 0px; bei 1280px Staffelung unverändert zyklisch.
+  **Lehre:** Beim „Vereinfachen" von Selektoren die Spezifität mitprüfen — und einen
+  Mobil-Reset immer am echten Breakpoint messen, nicht nur die Desktop-Variante.
 
 ## Erkenntnisse für spätere Sitzungen
 

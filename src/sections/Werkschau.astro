@@ -79,17 +79,20 @@ import VideoEmbed from "../components/VideoEmbed.astro";
   }
 
   /* Gestaffeltes Raster: unterschiedliche Spaltenbreiten und vertikaler
-     Versatz statt dreier gleicher Karten in einer Reihe. */
-  .work:nth-child(1) {
+     Versatz statt dreier gleicher Karten in einer Reihe. Zyklisch über
+     3n, damit die Staffelung auch bei vier bis sechs Projekten
+     weiterläuft (die Spanne aus docs/TASKS.md Schritt 06) statt ab
+     Karte 4 in die automatische Platzierung zu fallen. */
+  .work:nth-child(3n + 1) {
     grid-column: 1 / 8;
   }
 
-  .work:nth-child(2) {
+  .work:nth-child(3n + 2) {
     grid-column: 8 / 13;
     margin-top: var(--space-6);
   }
 
-  .work:nth-child(3) {
+  .work:nth-child(3n) {
     grid-column: 2 / 9;
     margin-top: var(--space-7);
   }
@@ -99,9 +102,16 @@ import VideoEmbed from "../components/VideoEmbed.astro";
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .work:nth-child(1),
-    .work:nth-child(2),
-    .work:nth-child(3) {
+    /* :nth-child(n) trifft jedes Kind und hebt die Spezifität dieser
+       Regel auf die der Versatz-Regeln oben an: `.work` allein ist
+       (0,1,0), `.work:nth-child(3n+1)` ist (0,2,0) — eine Pseudoklasse
+       zählt wie eine Klasse. (Astro ergänzt beim Scopen noch
+       `[data-astro-cid-…]`, das hebt beide gleichermaßen um eins an und
+       ändert am Verhältnis nichts.) Media Queries erhöhen die
+       Spezifität nicht. Ohne diese Angleichung wäre der Reset
+       wirkungslos und die Karten blieben auf dem Handy im versetzten
+       Mehrspalten-Raster stehen. */
+    .work:nth-child(n) {
       grid-column: 1;
       margin-top: 0;
     }

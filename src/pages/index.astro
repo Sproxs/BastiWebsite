@@ -1,6 +1,6 @@
 ---
 // Sektionen werden Schritt für Schritt aus docs/TASKS.md ergänzt
-// (Werkschau, Timeline, Kontakt folgen noch).
+// (Impressum/Datenschutz, Motion-Schicht und SEO folgen noch).
 import "../styles/tokens.css";
 import "../styles/base.css";
 import ThemeToggle from "../components/ThemeToggle.astro";
@@ -8,6 +8,7 @@ import Hero from "../sections/Hero.astro";
 import UeberMich from "../sections/UeberMich.astro";
 import Werkschau from "../sections/Werkschau.astro";
 import Lebenslauf from "../sections/Lebenslauf.astro";
+import Kontakt from "../sections/Kontakt.astro";
 import { site } from "../data/site";
 
 const year = new Date().getFullYear();
@@ -43,6 +44,7 @@ const year = new Date().getFullYear();
       <UeberMich />
       <Werkschau />
       <Lebenslauf />
+      <Kontakt />
     </main>
     <footer class="site-footer">
       <p>

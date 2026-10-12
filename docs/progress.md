@@ -1,17 +1,46 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-10-11
-Modus: Autonomer Nachtlauf aktiv seit 2026-10-11 23:10
+Letzte Aktualisierung: 2026-10-12
+Modus: Interaktiv (Nachtlauf beendet am 2026-10-12 gegen 08:00)
+
+## SOFORT LESEN — Einstieg für die nächste Sitzung
+
+1. **Schritt 01–08 sind fertig, abgenommen und committet.** Nichts davon ist offen.
+2. **Schritt 09 (Kontakt) ist implementiert und committet, aber NICHT abgenommen.**
+   Die unabhängige Abnahmeprüfung wurde mitten im Lauf durch ein API-Session-Limit
+   abgebrochen — kein inhaltlicher Mangel, der Prüfer war bis dahin ohne Befund.
+   **Erster Handgriff der neuen Sitzung:** Abnahmeprüfung für Schritt 09 nachholen
+   (Prompt-Vorlage in `CLAUDE.md`, Abschnitt „Abnahmeprüfung durch einen unabhängigen
+   Agenten"). Erst danach Status in `docs/TASKS.md` auf „fertig" setzen.
+3. **Danach weiter mit Schritt 10** (Impressum & Datenschutz).
+4. **Achtung, konkrete Falle:** Der abgebrochene Prüf-Agent hatte für seinen
+   Echtdaten-Test temporär echte Werte in `src/data/contact.ts` geschrieben
+   (`test.basti@example.com`, `vimeo.com/testbasti`) und konnte sie durch den Abbruch
+   nicht mehr zurücksetzen. Das wurde bereinigt (`git checkout`), aber: **nach jedem
+   abgebrochenen Prüf-Agenten immer `git status` und `git diff` prüfen**, nicht nach
+   bekannten Teststrings grepen — der Agent benutzt eigene, die man nicht kennt.
 
 ## Aktueller Stand
 
-**Autonomer Nachtlauf aktiv.** Schritt 01–08 sind fertig, abgenommen und committet
-(`957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`, `c2d8902`, `1dae854`,
-`72df505`). Zwei Lehren aus den bisherigen Nachtlauf-Schritten, die für den Rest
-gelten: (1) bei dynamisch erzeugtem DOM immer die computed styles/boundingBox messen,
-nicht nur Funktion und Netzwerk — Astro-CSS-Scoping greift dort nicht (Schritt 07);
-(2) beim Vereinfachen von Selektoren die Spezifität mitprüfen und Mobil-Resets am
-echten Breakpoint nachmessen (Schritt 08). Weiter mit Schritt 09.
+Der Nachtlauf hat **Schritt 03 bis 08 vollständig abgearbeitet** (jeweils implementiert,
+unabhängig abgenommen, committet) und **Schritt 09 implementiert**, dessen Abnahme aber
+nicht mehr abschließen können — der Prüf-Agent lief in ein API-Session-Limit
+(zurückgesetzt 11:00 Europe/Berlin). Das ist eine Umgebungsgrenze, kein Qualitätsproblem:
+der Prüfer hatte bis zum Abbruch keinen Befund gemeldet, und die Selbstprüfung von
+Schritt 09 war sauber (siehe Protokoll).
+
+Commits: `957cb5f`, `a5d0708`, `5452202`, `618add7`, `553876f`, `c2d8902`, `1dae854`,
+`72df505` (Schritte 01–08) sowie der Schritt-09-Commit (siehe Tabelle unten).
+
+Drei Lehren aus dem Nachtlauf, die für die restlichen Schritte gelten:
+1. Bei dynamisch erzeugtem DOM immer die computed styles/boundingBox messen, nicht nur
+   Funktion und Netzwerk — Astros CSS-Scoping greift dort nicht (Schritt 07).
+2. Beim Vereinfachen von Selektoren die Spezifität mitprüfen und Mobil-Resets am echten
+   Breakpoint nachmessen (Schritt 08, selbst verursachte Regression).
+3. Platzhalterdaten dürfen nie zu echten Links/Quellen werden — `href`/`src` mit einem
+   `TODO(content)`-String erzeugen 404s auf der eigenen Domain. Etablierte Linie:
+   validieren und sonst sichtbaren Platzhaltertext statt eines kaputten Elements
+   rendern (Schritte 07 und 09).
 Gebaut in Schritt 02: `src/styles/tokens.css` (vollständige Token-Sätze hell/dunkel:
 Farbe, Abstand, Radius, Border/Focus-Ring, Sizing, Measure, Schriftgrößen, Line-Height,
 Motion), `src/styles/base.css` (`@font-face` für beide selbst gehosteten Variable Fonts
@@ -36,10 +65,18 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 09 — Kontakt-Sektion. Gate: kein `<form>`, keine Anfrage an einen
-Formular-Dienst. Nur `mailto:`-Link und externe Profil-Links aus
-`src/data/contact.ts`. **Designhinweis:** fünftes Layoutmuster; externe Links brauchen
-`rel="noopener noreferrer"` und sollten als externe Links erkennbar sein.
+**Zuerst: Abnahmeprüfung für Schritt 09 nachholen** (siehe „SOFORT LESEN" oben). Der
+Code ist fertig und committet; es fehlt ausschließlich das unabhängige Urteil. Prüfen
+sind insbesondere: kein `<form>` im Build, mit Platzhalterdaten kein einziges `<a>`
+(kein kaputter `mailto:`/404-Link), mit temporären Echtdaten ein korrekter `mailto:`
+und ein externer Link mit `target="_blank" rel="noopener noreferrer"`, http-URLs werden
+abgelehnt, Mobil-Reset des Versatzes greift bei 320/360px.
+
+**Danach: Schritt 10 — Impressum & Datenschutz.** Gate: beide Seiten existieren, sind
+vom Footer verlinkt, offene Angaben als `TODO(content):` markiert. Daten liegen in
+`src/data/legal.ts`. Hinweis: der Footer in `src/pages/index.astro` enthält bisher nur
+die Copyright-Zeile — die Links kommen in diesem Schritt dazu. Impressum/Datenschutz
+sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 
 ## Abgeschlossene Schritte
 
@@ -250,6 +287,17 @@ Formular-Dienst. Nur `mailto:`-Link und externe Profil-Links aus
   ohne das zu sagen) — korrigiert, da der Kommentar sonst die falsche Rechenregel
   weitergibt. Reine Textänderung ohne Verhaltensänderung, daher keine weitere
   Prüfrunde. Committet als `72df505`. Weiter mit Schritt 09 — Kontakt.
+- 2026-10-12 07:41 — Schritt 09 implementiert: `src/sections/Kontakt.astro`. Fünftes
+  Layoutmuster: große typografische E-Mail-Zeile, darunter eine versetzte Zeile aus
+  Profil-Links. Platzhalter werden bewusst **nicht** als Link gerendert (dieselbe
+  Linie wie beim Video-Embed): `href="TODO(content): …"` wäre eine relative URL und
+  würde beim Klick auf einen 404 der eigenen Domain führen, `mailto:TODO(content): …`
+  wäre ein kaputter mailto. Stattdessen reiner Text, bis echte Daten vorliegen.
+  Selbst geprüft: im Build 0 `<form>` und als einziger `href` das Stylesheet; mit
+  temporär eingesetzten Echtdaten erscheinen korrekt `mailto:` sowie ein externer Link
+  mit `target="_blank" rel="noopener noreferrer"`, danach zurückgesetzt (`git diff`
+  leer). Kein Overflow bei 320/360/1280, Versatz mobil zurückgesetzt, keine externen
+  Requests, keine Konsolenfehler. Unabhängige Abnahmeprüfung wird beauftragt.
 
 ## Erkenntnisse für spätere Sitzungen
 

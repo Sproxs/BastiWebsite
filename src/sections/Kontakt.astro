@@ -1,0 +1,128 @@
+---
+// Kontakt: ausschließlich Links, kein Formular und kein Formular-Dienst
+// (docs/TASKS.md Schritt 09). Fünftes Layoutmuster der Seite: eine große
+// typografische Aussage (E-Mail) mit einer kleinen, versetzten Zeile aus
+// Profil-Links darunter — kein Spaltenraster wie Hero/Über-mich/Werkschau
+// und keine Zeilenliste wie der Lebenslauf.
+//
+// Platzhalter werden NICHT als Link gerendert: `href="TODO(content): …"`
+// wäre eine relative URL und würde beim Klick auf einen 404 der eigenen
+// Domain führen; `mailto:TODO(content): …` wäre ein kaputter mailto.
+// Stattdessen erscheint der Platzhaltertext als reiner Text — dieselbe
+// Linie wie beim Video-Embed in Schritt 07 (siehe docs/progress.md
+// "Autonome Entscheidungen").
+import { contact } from "../data/contact";
+
+const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
+
+const emailIsUsable =
+  !isPlaceholder(contact.email) && contact.email.includes("@");
+
+function linkIsUsable(url: string): boolean {
+  if (isPlaceholder(url)) return false;
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+---
+
+<section class="contact">
+  <h2 class="contact__heading">Kontakt</h2>
+
+  {emailIsUsable ? (
+    <a class="contact__email" href={`mailto:${contact.email}`}>
+      {contact.email}
+    </a>
+  ) : (
+    <p class="contact__email contact__email--placeholder">{contact.email}</p>
+  )}
+
+  <ul class="contact__links" role="list">
+    {contact.links.map((link) => (
+      <li class="contact__link-item">
+        {linkIsUsable(link.url) ? (
+          <a
+            class="contact__link"
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {link.label}
+          </a>
+        ) : (
+          <span class="contact__link contact__link--placeholder">
+            {link.label} — {link.url}
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .contact {
+    padding-block: var(--space-7);
+  }
+
+  .contact__heading {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--font-size-lg);
+    margin: 0 0 var(--space-5);
+  }
+
+  .contact__email {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: var(--weight-thin);
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-tight);
+    color: var(--color-ink);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .contact__links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    /* Versetzt statt bündig unter der E-Mail — bricht die Achse der
+       Sektion bewusst auf. */
+    padding-inline-start: var(--space-7);
+  }
+
+  .contact__link-item {
+    min-width: 0;
+  }
+
+  .contact__link {
+    font-size: var(--font-size-sm);
+    color: var(--color-ink);
+    overflow-wrap: break-word;
+  }
+
+  /* Externe Links sichtbar als solche kennzeichnen. */
+  a.contact__link::after {
+    content: " ↗";
+  }
+
+  .contact__email--placeholder,
+  .contact__link--placeholder {
+    /* Platzhalter sind kein Link — sie dürfen auch nicht wie einer
+       aussehen. */
+    text-decoration: none;
+  }
+
+  /* Breakpoint-Literal: CSS erlaubt keine Custom Properties in
+     @media-Bedingungen. */
+  @media (max-width: 40rem) {
+    .contact__links {
+      padding-inline-start: 0;
+    }
+  }
+</style>

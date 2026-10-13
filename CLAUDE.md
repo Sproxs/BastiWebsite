@@ -295,6 +295,53 @@ Schritts, und zwingend bevor eine Sitzung endet — auch mitten in einem Schritt
 Abbruch mitten in der Arbeit darf nie dazu führen, dass diese Datei den letzten Stand
 nicht mehr zeigt.
 
+## Arbeitsteilung mit Subagenten
+
+Zweck: das Kontextfenster der Hauptsitzung klein halten, ohne Projektwissen zu
+verlieren. Das Wissen steckt nicht im Chatverlauf, sondern in `CLAUDE.md`,
+`docs/TASKS.md` und `docs/progress.md` — jeder Agent liest es sich selbst an. Die
+Hauptsitzung orchestriert, verifiziert und committet; sie liest so wenig wie möglich
+selbst.
+
+**Drei Rollen, nie dieselbe Instanz für zwei davon:**
+
+- **Umsetzungs-Agent** (`general-purpose`): baut einen Schritt. Bekommt nur die
+  Schrittnummer und den Verweis auf die drei Dokumente, nicht deren Inhalt. Darf
+  Dateien ändern, aber **nicht committen** und **`docs/progress.md` nicht selbst
+  fortschreiben** (sonst schreiben zwei Stellen gleichzeitig daran). Er berichtet
+  stattdessen zurück.
+- **Entscheidungs-Agent** (`general-purpose`, `model: "opus"`): bei echten
+  Interpretationsfragen, siehe „Autonomer Nachtlauf".
+- **Prüf-Agent** (`general-purpose`, pro Runde frisch): hartes Gate, siehe
+  „Abnahmeprüfung durch einen unabhängigen Agenten". Nie der Agent, der gebaut hat.
+
+**Ablauf je Schritt:**
+
+1. Hauptsitzung liest nur den Kopf von `docs/progress.md` und den betreffenden
+   Abschnitt in `docs/TASKS.md`.
+2. Umsetzungs-Agent beauftragen.
+3. Dessen Bericht entgegennehmen. Selbst nur verifizieren, nicht nachlesen:
+   `git status`, `git diff --stat`, `npm run build`, `npx astro check`.
+4. Prüf-Agent beauftragen (hartes Gate, 5-Runden-Limit).
+5. Befunde gehen an einen **frischen** Umsetzungs-Agenten, mit dem Prüfbericht
+   wörtlich im Auftrag.
+6. Erst nach „bestanden": Hauptsitzung schreibt `docs/progress.md` und
+   `docs/TASKS.md` fort und committet.
+
+**Der Bericht des Umsetzungs-Agenten enthält knapp:** geänderte/neue Dateien; jede
+getroffene Design-Entscheidung in einem Satz; das Ergebnis der eigenen Gate-Prüfung
+mit Befehl und Ausgabe; offene Punkte und Risiken.
+
+**Kontext, der nur im Bericht stand, ist verloren.** Alles, was eine spätere Sitzung
+braucht — Paketversionen, Fallstricke, bewusst verworfene Wege —, trägt die
+Hauptsitzung in „Erkenntnisse für spätere Sitzungen" nach. Musste ein Agent etwas
+wissen, das in keinem der drei Dokumente stand, gehört genau das dort hinein.
+
+**Nach einem abgebrochenen Agenten** (Fehler, Limit, Abbruch) immer `git status` und
+`git diff` prüfen, bevor etwas festgeschrieben wird: Agenten setzen für Tests
+temporäre Werte ein und können sie bei einem Abbruch nicht mehr zurücknehmen. Eine
+Suche nach bekannten Teststrings greift ins Leere — der Agent benutzt eigene.
+
 ## Autonomer Nachtlauf
 
 Ein vom Nutzer explizit aktivierter Modus, in dem mehrere Schritte aus `docs/TASKS.md`
@@ -310,6 +357,8 @@ was in der Zwischenzeit passiert ist.
 - **Kein Stopp zwischen Schritten.** Nach einem committeten, abgenommenen Schritt wird
   sofort mit dem nächsten offenen Schritt aus `docs/TASKS.md` weitergemacht — derselbe
   zehnstufige Arbeitsablauf, unverändert.
+- **Die Umsetzung läuft über Subagenten** (siehe „Arbeitsteilung mit Subagenten"),
+  damit die Hauptsitzung über viele Schritte hinweg arbeitsfähig bleibt.
 - **Unklarheiten gehen zuerst an den Entscheidungs-Agenten**, nicht an den Nutzer.
   Beauftragt beim Implementieren (Schritt 4), sobald eine echte
   Interpretations-/Gestaltungsfrage auftritt, die weder durch die

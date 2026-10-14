@@ -4,12 +4,13 @@
 
 export interface SiteMeta {
   /**
-   * Pfad zum Open-Graph-Bild. Nur das Datenfeld entsteht hier (Schritt 03);
-   * die eigentliche Datei in public/ und die Meta-Tags kommen erst in
-   * Schritt 12 (SEO) — siehe docs/TASKS.md.
+   * Pfad zum Open-Graph-Bild in public/ (absolute URL entsteht aus Astro.site).
+   * Aktuell liegt dort eine generische Platzhaltergrafik.
    */
   ogImage: string;
-  /** Pfad zum Favicon. Datei in public/ folgt ebenfalls erst in Schritt 12. */
+  /** Alternativtext des Open-Graph-Bildes (og:image:alt). */
+  ogImageAlt: string;
+  /** Pfad zum Favicon. Datei in public/ folgt erst im Audit (Schritt 13); noch nicht verlinkt. */
   favicon: string;
 }
 
@@ -18,6 +19,8 @@ export interface SiteIdentity {
   name: string;
   /** Kurzer Einzeiler für den Hero (Claim). */
   claim: string;
+  /** Meta-Description für <meta>, og:description und twitter:description. */
+  description: string;
   /** Domain inkl. Protokoll, für Meta-Tags, Open-Graph-URLs, Sitemap-Basis. */
   domain: string;
   meta: SiteMeta;
@@ -26,9 +29,45 @@ export interface SiteIdentity {
 export const site: SiteIdentity = {
   name: "TODO(content): Vollständiger Name / Künstlername",
   claim: "TODO(content): Claim/Einzeiler für den Hero",
+  description: "TODO(content): Meta-Description (ca. 150 Zeichen)",
   domain: "TODO(content): Domain, z. B. https://example.de",
   meta: {
-    ogImage: "TODO(content): Pfad zum Open-Graph-Bild (folgt in Schritt 12)",
+    // TODO(content): echtes Open-Graph-Bild (1200×630); bis dahin generische Platzhaltergrafik.
+    ogImage: "/og-image.png",
+    ogImageAlt: "TODO(content): Alternativtext des Open-Graph-Bildes",
     favicon: "TODO(content): Pfad zum Favicon (folgt in Schritt 12)",
   },
 };
+
+/** Prüft, ob ein Wert ein nutzbarer https-Link ist (kein Platzhalter, parsebar). */
+export function isHttpsUrl(value: string): boolean {
+  if (value.startsWith("TODO(content)")) return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reservierte Ersatz-Domain (RFC 6761: .invalid löst nie auf), solange
+ * site.domain noch ein Platzhalter ist. Canonical/og:url/Sitemap zeigen dann
+ * absichtlich ins Leere statt auf eine erfundene echte Domain.
+ * TODO(content): entfällt, sobald site.domain gesetzt ist.
+ */
+export const FALLBACK_SITE = "https://example.invalid";
+
+/**
+ * Gültige Domain => deren Origin (https + Host + Port), sonst die reservierte
+ * Ersatz-Domain. Die Seite liegt an der Domain-Wurzel; deshalb werden Pfad,
+ * Query und Hash verworfen, damit Astro.site, Sitemap, robots.txt, canonical,
+ * og:url, og:image und JSON-LD aus demselben Wert entstehen. Userinfo
+ * (user:pw@) wird nicht durchgereicht (keine Zugangsdaten in Meta-URLs):
+ * pessimistisch => Ersatz-Domain.
+ */
+export function resolveSite(domain: string): string {
+  if (!isHttpsUrl(domain)) return FALLBACK_SITE;
+  const url = new URL(domain);
+  if (url.username !== "" || url.password !== "") return FALLBACK_SITE;
+  return url.origin;
+}

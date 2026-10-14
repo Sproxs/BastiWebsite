@@ -4,6 +4,7 @@
 // sichtbar — es wird kein Rechtstext erfunden.
 import SiteShell from "../components/SiteShell.astro";
 import { legal } from "../data/legal";
+import { site } from "../data/site";
 
 // Absätze im Datenfeld werden durch Leerzeilen getrennt.
 const paragraphs = legal.datenschutzText
@@ -12,7 +13,7 @@ const paragraphs = legal.datenschutzText
   .filter((p) => p.length > 0);
 ---
 
-<SiteShell title="Datenschutz — Basti" showBackLink>
+<SiteShell title={`Datenschutz — ${site.name}`} showBackLink>
   <article class="legal" aria-labelledby="legal-title">
     <h1 id="legal-title" class="legal__title">
       Datenschutz

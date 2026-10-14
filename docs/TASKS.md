@@ -199,7 +199,7 @@ Daten, Sitemap-Generierung im Build.
 **Gate:** Social-Preview (z. B. per Debugger-Tool oder manueller Prüfung der Tags) zeigt
 korrekte Daten; `dist/` enthält eine Sitemap.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-14, 2. Prüfrunde), Commit siehe Git-Log ("Step 12")
 
 ---
 

@@ -12,20 +12,15 @@
 // Linie wie beim Video-Embed in Schritt 07 (siehe docs/progress.md
 // "Autonome Entscheidungen").
 import { contact } from "../data/contact";
+import { isHttpsUrl } from "../data/site";
 
 const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 
 const emailIsUsable =
   !isPlaceholder(contact.email) && contact.email.includes("@");
 
-function linkIsUsable(url: string): boolean {
-  if (isPlaceholder(url)) return false;
-  try {
-    return new URL(url).protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+// Gleiche Validierung wie für sameAs im Person-JSON-LD (siehe site.ts).
+const linkIsUsable = isHttpsUrl;
 ---
 
 <section class="contact">

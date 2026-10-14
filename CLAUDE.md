@@ -464,5 +464,6 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |
 | Rechtliches | Impressumsangaben (Name, Anschrift, Kontakt nach § 5 TMG) | `impressum.astro` |
 | Rechtliches | Datenschutzerklärungstext | `datenschutz.astro` |
+| Meta | Meta-Description (ca. 150 Zeichen) | Meta-Tags, `site.description` |
 | Meta | Open-Graph-Bild | `public/`, Meta-Tags |
 | Meta | Favicon | `public/` |

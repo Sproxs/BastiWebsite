@@ -10,7 +10,7 @@ export interface SiteMeta {
   ogImage: string;
   /** Alternativtext des Open-Graph-Bildes (og:image:alt). */
   ogImageAlt: string;
-  /** Pfad zum Favicon. Datei in public/ folgt erst im Audit (Schritt 13); noch nicht verlinkt. */
+  /** Pfad zum Favicon. Echtes Favicon ersetzt das generische Platzhalter-`public/favicon.svg` (in SiteShell verlinkt). */
   favicon: string;
 }
 
@@ -35,7 +35,8 @@ export const site: SiteIdentity = {
     // TODO(content): echtes Open-Graph-Bild (1200×630); bis dahin generische Platzhaltergrafik.
     ogImage: "/og-image.png",
     ogImageAlt: "TODO(content): Alternativtext des Open-Graph-Bildes",
-    favicon: "TODO(content): Pfad zum Favicon (folgt in Schritt 12)",
+    favicon:
+      "TODO(content): echtes Favicon; bis dahin generisches Platzhalter-Favicon public/favicon.svg",
   },
 };
 

@@ -5,6 +5,8 @@
 import "../styles/tokens.css";
 import "../styles/base.css";
 import ThemeToggle from "./ThemeToggle.astro";
+import archivoUrl from "../fonts/archivo-variable.woff2?url";
+import bricolageUrl from "../fonts/bricolage-grotesque-variable.woff2?url";
 import { site, isHttpsUrl } from "../data/site";
 import { contact } from "../data/contact";
 
@@ -63,6 +65,21 @@ const personJsonLd = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link
+      rel="preload"
+      href={archivoUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={bricolageUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />

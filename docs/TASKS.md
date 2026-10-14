@@ -217,7 +217,7 @@ korrekte Daten; `dist/` enthält eine Sitemap.
 **Gate:** Netzwerk-Panel-Kontrolle bestanden (hart), Mobil- und Kontrast-Gates bestanden
 (hart); Lighthouse-Ergebnis dokumentiert (Richtwert).
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 13"); Bericht in `docs/audit.md`
 
 ---
 

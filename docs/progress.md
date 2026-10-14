@@ -93,7 +93,8 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 | 09 — Kontakt-Sektion | 2026-10-14 | Bestanden (3. Prüfrunde) | `94bb7a1` + Nachbesserung im Folgecommit `7748f28` |
 | 10 — Impressum & Datenschutz | 2026-10-14 | Bestanden (1. Prüfrunde) | `cb9752b` |
 | 11 — Motion-Schicht | 2026-10-14 | Bestanden (3. Prüfrunde) | `0089276` |
-| 12 — SEO | 2026-10-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 12" |
+| 12 — SEO | 2026-10-14 | Bestanden (2. Prüfrunde) | `f9efd6b` |
+| 13 — Audit | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 13" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -114,6 +115,8 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 ## Autonome Entscheidungen
 
 - **2026-10-14 03:15, Schritt 12:** Wie mit Platzhalter-Domain/-Name/-OG-Bild umgehen? **Entscheidung (Entscheidungs-Agent, opus):** (a) `@astrojs/sitemap` (nur Build-Zeit); `site` kommt aus `site.domain` per Validator in `site.ts` (https, parsebar, kein TODO); sonst reservierte Ersatz-Domain `https://example.invalid` (als TODO(content) markiert) — canonical/og:url/og:image/Sitemap leiten sich aus `Astro.site` ab. (b) Person-JSON-LD immer aus den Daten (`name` = `site.name` inkl. sichtbarem TODO-String, `sameAs` nur validierte Profil-Links, keine erfundenen Felder). (c) `public/og-image.png` 1200×630 als eindeutig generische Platzhaltergrafik, `og:image` absolut + width/height/alt (Alt = TODO-Platzhalter); Register bleibt offen. (d) Neues Feld `site.description` (TODO), neue Register-Zeile „Meta-Description"; `<title>`/`og:title` aus `site.name`, festes „Basti" in SiteShell entfällt. Begründung: nichts erfunden, keine 404s/Konsolenfehler, warnungsfreier Build, Gate prüfbar, echte Daten nur per Datenänderung. **Für Schritt 13:** `dist/` auf `example.invalid` und `TODO(content)` prüfen und im Audit-Bericht ausweisen; Favicon-404 (`/favicon.ico`) im Browser prüfen.
+
+- **2026-10-14 03:50, Schritt 13:** `/favicon.ico` liefert 404 (Browser fragt es automatisch an) — verletzt „keine Fehler in der Browser-Konsole" der Definition „fertig". **Entscheidung (Hauptsitzung, nach Präzedenz Schritt 06/12 — kein Entscheidungs-Agent nötig, da keine neue Gestaltungsfrage):** generisches Platzhalter-Favicon als `public/favicon.svg` (flächig Arbeitsindigo, keine Initialen/kein Logo, nichts Erfundenes) plus `<link rel="icon" type="image/svg+xml">` in `SiteShell`; Register-Eintrag „Favicon" bleibt offen. Reversibel: eine Datei ersetzen. 
 
 - **2026-10-12 00:10, Schritt 07:** Wie soll das Video-Embed mit fehlender echter URL
   und zwei möglichen Plattformen umgehen? **Entscheidung (zwei Teile):** (1) `videoUrl`
@@ -330,6 +333,8 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 
 - 2026-10-14 03:45 — Schritt 12 (SEO) nach Entscheidung des Entscheidungs-Agenten umgesetzt (siehe „Autonome Entscheidungen"). Runde 1 NICHT BESTANDEN: `resolveSite` ließ Pfad/Query/Userinfo durch (inkonsistente URLs bei `https://example.org/sub/`), `sameAs` nicht dedupliziert. Fix: nur Origin, Userinfo => Fallback, `Set`-Dedup. Runde 2 BESTANDEN (10 Domain-Varianten, Sonderzeichen-Test, 3 Seiten × 3 Breiten). Weiter mit Schritt 13.
 
+- 2026-10-14 04:10 — Schritt 13 (Audit, Bericht `docs/audit.md`): Netzwerk/Mobil/Kontrast hart bestanden, Lighthouse mobil 98–99 / desktop 100, A11y/BP/SEO je 100, CLS 0. Behoben: Favicon-404 (Platzhalter-SVG), `--color-muted` hell auf 5.07:1, Toggle-`aria-label` (WCAG 2.5.3), Font-Preload. Abnahme BESTANDEN in Runde 1. Weiter mit Schritt 14.
+
 ## Erkenntnisse für spätere Sitzungen
 
 - Touch-Ziele: Token `--touch-target-min` (2.75rem) für alle Links/Buttons verwenden. Ein Prüf-Agent hat einmal `taskkill /IM node.exe` ausgeführt — Prüfern ausdrücklich verbieten, fremde Prozesse zu beenden.
@@ -337,6 +342,7 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 - Motion: `html[data-motion="io"]` schaltet vom nativen `animation-timeline: view()`-Pfad auf den IntersectionObserver-Fallback (nur wenn `CSS.supports` false und kein reduced-motion). Alles in `@media (prefers-reduced-motion: no-preference)`. Scroll-gebundene Animationen mit Endzustand-Range <100 % lassen fokussierte/teilsichtbare Elemente halb eingeblendet — deshalb `:focus-within`-Ausnahme. Prüf-Server nie auf Port 4399 (fremder Prozess dort). Prüfer müssen dist frisch bauen (ein Prüfer testete einmal eine veraltete dist-Kopie).
 - SEO: Domain/Validator/Ersatzwert nur in `src/data/site.ts` (`isHttpsUrl`, `resolveSite`, `FALLBACK_SITE = https://example.invalid`); `astro.config.mjs` importiert direkt aus `.ts`. Nur der Origin der Domain zählt (Hosting an der Wurzel). `@astrojs/sitemap` 3.7.4 in dependencies, nur Build-Zeit. `robots.txt` ist ein Endpoint (`src/pages/robots.txt.ts`). Beim Go-live ändern: `domain`, `name`, `description`, `meta.ogImageAlt` in site.ts und `public/og-image.png` ersetzen. Favicon fehlt noch (`/favicon.ico` => 404) — Schritt 13.
 - Windows-Python schreibt im Textmodus CRLF; nach Skript-Edits `prettier --write` auf geänderte Dateien. Scratch-Kopien mit node_modules-Junction nur per `rmdir` löschen.
+- Audit-Werkzeuge: Lighthouse läuft per `npx lighthouse` im Scratch-Ordner mit `CHROME_PATH` auf das Playwright-Chromium. Offen für später: Play-Button-Kreis dunkel nur 2.63:1 gegen das Platzhalter-Poster (Dreieck selbst 5.35:1) — bei echten Poster-Frames neu prüfen; Zwischenmeldung nach Play-Klick ohne `role`/Live-Region.
 - Stack: Astro `7.3.8`, Prettier `3.9.10` mit `prettier-plugin-astro` `1.1.1`.
 - Astro-Telemetrie ist deaktiviert (`astro telemetry disable`), passend zum
   DSGVO-Grundsatz des Projekts — bei einer Neuinstallation (neue Maschine, neuer

@@ -1,24 +1,14 @@
 # progress.md — Stand des Projekts
 
 Letzte Aktualisierung: 2026-10-14
-Modus: Autonomer Nachtlauf aktiv seit 2026-10-14 01:43
+Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
 
-1. **Schritt 01–08 sind fertig, abgenommen und committet.** Nichts davon ist offen.
-2. **Schritt 09 (Kontakt) ist implementiert und committet, aber NICHT abgenommen.**
-   Die unabhängige Abnahmeprüfung wurde mitten im Lauf durch ein API-Session-Limit
-   abgebrochen — kein inhaltlicher Mangel, der Prüfer war bis dahin ohne Befund.
-   **Erster Handgriff der neuen Sitzung:** Abnahmeprüfung für Schritt 09 nachholen
-   (Prompt-Vorlage in `CLAUDE.md`, Abschnitt „Abnahmeprüfung durch einen unabhängigen
-   Agenten"). Erst danach Status in `docs/TASKS.md` auf „fertig" setzen.
-3. **Danach weiter mit Schritt 10** (Impressum & Datenschutz).
-4. **Achtung, konkrete Falle:** Der abgebrochene Prüf-Agent hatte für seinen
-   Echtdaten-Test temporär echte Werte in `src/data/contact.ts` geschrieben
-   (`test.basti@example.com`, `vimeo.com/testbasti`) und konnte sie durch den Abbruch
-   nicht mehr zurücksetzen. Das wurde bereinigt (`git checkout`), aber: **nach jedem
-   abgebrochenen Prüf-Agenten immer `git status` und `git diff` prüfen**, nicht nach
-   bekannten Teststrings grepen — der Agent benutzt eigene, die man nicht kennt.
+1. **Alle Schritte 01–14 sind fertig, unabhängig abgenommen und committet.** Die Seite baut warnungsfrei; Audit-Ergebnisse in `docs/audit.md`, Deploy-Hinweise in `docs/deploy.md`.
+2. **Offen ist nur Inhalt von Basti** (Platzhalter-Register in `CLAUDE.md`: Name, Claim, Description, Domain, Biografie, Projekte inkl. Poster/Embed-URL, Timeline, Kontakt, Impressum, Datenschutz, OG-Bild, Favicon) sowie die Hoster-Wahl. Alles steckt in `src/data/*` plus `public/og-image.png`, `public/favicon.svg`, `src/assets/` für Poster.
+3. **Vor dem Go-live:** Checkliste in `docs/deploy.md` abarbeiten (`site.domain` MUSS gesetzt sein; danach `dist/` auf `TODO(content)` und `example.invalid` prüfen, erwartet 0 Treffer).
+4. **Nach einem abgebrochenen Agenten immer `git status`/`git diff` prüfen** (Agenten hinterlassen Testwerte).
 
 ## Aktueller Stand
 
@@ -65,18 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-**Zuerst: Abnahmeprüfung für Schritt 09 nachholen** (siehe „SOFORT LESEN" oben). Der
-Code ist fertig und committet; es fehlt ausschließlich das unabhängige Urteil. Prüfen
-sind insbesondere: kein `<form>` im Build, mit Platzhalterdaten kein einziges `<a>`
-(kein kaputter `mailto:`/404-Link), mit temporären Echtdaten ein korrekter `mailto:`
-und ein externer Link mit `target="_blank" rel="noopener noreferrer"`, http-URLs werden
-abgelehnt, Mobil-Reset des Versatzes greift bei 320/360px.
-
-**Danach: Schritt 10 — Impressum & Datenschutz.** Gate: beide Seiten existieren, sind
-vom Footer verlinkt, offene Angaben als `TODO(content):` markiert. Daten liegen in
-`src/data/legal.ts`. Hinweis: der Footer in `src/pages/index.astro` enthält bisher nur
-die Copyright-Zeile — die Links kommen in diesem Schritt dazu. Impressum/Datenschutz
-sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
+Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzhalter-Register), Hoster wählen und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
 ## Abgeschlossene Schritte
 
@@ -94,7 +73,8 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 | 10 — Impressum & Datenschutz | 2026-10-14 | Bestanden (1. Prüfrunde) | `cb9752b` |
 | 11 — Motion-Schicht | 2026-10-14 | Bestanden (3. Prüfrunde) | `0089276` |
 | 12 — SEO | 2026-10-14 | Bestanden (2. Prüfrunde) | `f9efd6b` |
-| 13 — Audit | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 13" |
+| 13 — Audit | 2026-10-14 | Bestanden (1. Prüfrunde) | `8107229` |
+| 14 — Deploy-Dokumentation | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 14" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -334,6 +314,8 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 - 2026-10-14 03:45 — Schritt 12 (SEO) nach Entscheidung des Entscheidungs-Agenten umgesetzt (siehe „Autonome Entscheidungen"). Runde 1 NICHT BESTANDEN: `resolveSite` ließ Pfad/Query/Userinfo durch (inkonsistente URLs bei `https://example.org/sub/`), `sameAs` nicht dedupliziert. Fix: nur Origin, Userinfo => Fallback, `Set`-Dedup. Runde 2 BESTANDEN (10 Domain-Varianten, Sonderzeichen-Test, 3 Seiten × 3 Breiten). Weiter mit Schritt 13.
 
 - 2026-10-14 04:10 — Schritt 13 (Audit, Bericht `docs/audit.md`): Netzwerk/Mobil/Kontrast hart bestanden, Lighthouse mobil 98–99 / desktop 100, A11y/BP/SEO je 100, CLS 0. Behoben: Favicon-404 (Platzhalter-SVG), `--color-muted` hell auf 5.07:1, Toggle-`aria-label` (WCAG 2.5.3), Font-Preload. Abnahme BESTANDEN in Runde 1. Weiter mit Schritt 14.
+
+- 2026-10-14 04:25 — Schritt 14 (`docs/deploy.md`, bewusst keine Hoster-Konfigurationsdatei, da Hoster unbekannt): Abnahme BESTANDEN in Runde 1. **Nachtlauf beendet: alle Schritte 01–14 fertig und abgenommen.** Offen ist nur Inhalt von Basti (Platzhalter-Register in `CLAUDE.md`) und die Hoster-Wahl.
 
 ## Erkenntnisse für spätere Sitzungen
 

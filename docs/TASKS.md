@@ -232,4 +232,4 @@ dann anlegen, wenn der Hoster feststeht.
 **Gate:** Dokumentierter Build-Befehl + Ausgabeordner; Konfigurationsdatei vorhanden,
 falls Hoster zu diesem Zeitpunkt bekannt ist.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 14"); Dokumentation in `docs/deploy.md`, keine Hoster-Datei (Hoster steht nicht fest)

@@ -91,7 +91,8 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 | 07 — Zwei-Klick-Video-Embed | 2026-10-12 | Bestanden (2. Prüfrunde) | `1dae854` |
 | 08 — Timeline / Lebenslauf | 2026-10-12 | Bestanden (3. Prüfrunde) | `72df505` |
 | 09 — Kontakt-Sektion | 2026-10-14 | Bestanden (3. Prüfrunde) | `94bb7a1` + Nachbesserung im Folgecommit `7748f28` |
-| 10 — Impressum & Datenschutz | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 10" |
+| 10 — Impressum & Datenschutz | 2026-10-14 | Bestanden (1. Prüfrunde) | `cb9752b` |
+| 11 — Motion-Schicht | 2026-10-14 | Bestanden (3. Prüfrunde) | siehe Git-Log „Step 11" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -322,10 +323,13 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 
 - 2026-10-14 02:25 — Schritt 10 implementiert (`SiteShell.astro` als gemeinsame Hülle in `components/`, `impressum.astro`, `datenschutz.astro`, Footer-Nav „Rechtliches"), Abnahme BESTANDEN in Runde 1 (36 Browser-Kombinationen inkl. 200-Zeichen-Einzelwörtern, Startseiten-Regression gegen HEAD verglichen). Weiter mit Schritt 11.
 
+- 2026-10-14 03:10 — Schritt 11 (Motion-Schicht: `src/styles/motion.css`, `src/scripts/motion.ts`, `data-reveal`/`data-scrub`-Attribute in den Sektionen, nur Startseite). Runde 1 NICHT BESTANDEN: per Tab fokussierte Karten blieben im nativen Pfad bei opacity ~0.83 stehen (scroll-gebundener Fortschritt <70 %). Fix: `:focus-within` => `animation:none` (nativ), Fokus-Handler + Scroll-Handler im IO-Pfad. Runde 2: rohes `0s` => Token `--duration-none`. Runde 3 BESTANDEN (20 Konfigurationen, beide Themes, beide Pfade). Weiter mit Schritt 12.
+
 ## Erkenntnisse für spätere Sitzungen
 
 - Touch-Ziele: Token `--touch-target-min` (2.75rem) für alle Links/Buttons verwenden. Ein Prüf-Agent hat einmal `taskkill /IM node.exe` ausgeführt — Prüfern ausdrücklich verbieten, fremde Prozesse zu beenden.
 - `SiteShell.astro` (src/components) ist die gemeinsame Seitenhülle (Anti-FOUC-Script, Header, Footer mit Rechtslinks, `title`-Prop). Titel der Seiten enthalten fest „Basti" (Platzhalter) — bei Schritt 12 auf `site.name` umstellen, sobald Name existiert. Footer-Links sind absolut (`/impressum/`), setzen Hosting an der Domain-Wurzel voraus.
+- Motion: `html[data-motion="io"]` schaltet vom nativen `animation-timeline: view()`-Pfad auf den IntersectionObserver-Fallback (nur wenn `CSS.supports` false und kein reduced-motion). Alles in `@media (prefers-reduced-motion: no-preference)`. Scroll-gebundene Animationen mit Endzustand-Range <100 % lassen fokussierte/teilsichtbare Elemente halb eingeblendet — deshalb `:focus-within`-Ausnahme. Prüf-Server nie auf Port 4399 (fremder Prozess dort). Prüfer müssen dist frisch bauen (ein Prüfer testete einmal eine veraltete dist-Kopie).
 - Stack: Astro `7.3.8`, Prettier `3.9.10` mit `prettier-plugin-astro` `1.1.1`.
 - Astro-Telemetrie ist deaktiviert (`astro telemetry disable`), passend zum
   DSGVO-Grundsatz des Projekts — bei einer Neuinstallation (neue Maschine, neuer

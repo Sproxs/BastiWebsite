@@ -1,6 +1,8 @@
 ---
 // Sektionen werden Schritt für Schritt aus docs/TASKS.md ergänzt
-// (Motion-Schicht und SEO folgen noch).
+// (SEO folgt noch). Die Motion-Schicht (Schritt 11) liegt in
+// styles/motion.css und scripts/motion.ts und gilt nur für die Startseite.
+import "../styles/motion.css";
 import SiteShell from "../components/SiteShell.astro";
 import Hero from "../sections/Hero.astro";
 import UeberMich from "../sections/UeberMich.astro";
@@ -10,9 +12,14 @@ import Kontakt from "../sections/Kontakt.astro";
 ---
 
 <SiteShell title="Basti — Baustelle">
+  <div class="scroll-progress" aria-hidden="true"></div>
   <Hero />
   <UeberMich />
   <Werkschau />
   <Lebenslauf />
   <Kontakt />
 </SiteShell>
+
+<script>
+  import "../scripts/motion";
+</script>

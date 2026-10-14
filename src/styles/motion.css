@@ -1,0 +1,217 @@
+/*
+ * Motion layer (Schritt 11): scroll choreography. Only transform / opacity /
+ * filter are animated. Everything is gated behind prefers-reduced-motion:
+ * no-preference, so with "reduce" no rule below applies at all and content
+ * stays in its final state. Without JS nothing is hidden: the native path is
+ * pure CSS, and the IntersectionObserver fallback only hides elements after
+ * motion.ts has set data-motion="io" / data-reveal-state="pending".
+ *
+ * Native path: animation-timeline: view() under @supports, unless the script
+ * switched to the fallback (html[data-motion="io"]).
+ * Fallback path: transitions (reveals) and custom properties set by the
+ * script (--motion-hero-progress, --motion-progress).
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes motion-rise {
+    from {
+      opacity: var(--motion-opacity-from);
+      transform: translateY(var(--motion-distance-md));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes motion-slide {
+    from {
+      opacity: var(--motion-opacity-from);
+      transform: translateX(calc(-1 * var(--motion-distance-md)));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes motion-zoom {
+    from {
+      opacity: var(--motion-opacity-from);
+      transform: translateY(var(--motion-distance-md))
+        scale(var(--motion-scale-from));
+      filter: blur(var(--motion-blur));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @keyframes motion-blur {
+    from {
+      opacity: var(--motion-opacity-from);
+      transform: translateY(var(--motion-distance-md));
+      filter: blur(var(--motion-blur));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @keyframes motion-hero-name {
+    to {
+      opacity: var(--motion-opacity-from);
+      transform: translateX(calc(-1 * var(--motion-distance-lg)));
+      filter: blur(var(--motion-blur));
+    }
+  }
+
+  @keyframes motion-hero-claim {
+    to {
+      opacity: var(--motion-opacity-from);
+      transform: translateY(calc(-1 * var(--motion-distance-lg)));
+    }
+  }
+
+  @keyframes motion-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: var(--motion-progress-height);
+    z-index: var(--motion-layer);
+    background: var(--color-accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  /* ---------- Native path: scroll-driven animations ---------- */
+  @supports (animation-timeline: view()) {
+    html:not([data-motion="io"]) [data-reveal] {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: var(--motion-range-in-start) var(--motion-range-in-end);
+    }
+
+    html:not([data-motion="io"]) [data-reveal="rise"] {
+      animation-name: motion-rise;
+    }
+
+    html:not([data-motion="io"]) [data-reveal="slide"] {
+      animation-name: motion-slide;
+    }
+
+    html:not([data-motion="io"]) [data-reveal="zoom"] {
+      animation-name: motion-zoom;
+    }
+
+    html:not([data-motion="io"]) [data-reveal="blur"] {
+      animation-name: motion-blur;
+    }
+
+    html:not([data-motion="io"]) [data-scrub] {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: var(--motion-range-out-start) var(--motion-range-out-end);
+    }
+
+    html:not([data-motion="io"]) [data-scrub="hero-name"] {
+      animation-name: motion-hero-name;
+    }
+
+    html:not([data-motion="io"]) [data-scrub="hero-claim"] {
+      animation-name: motion-hero-claim;
+    }
+
+    /* Keyboard focus inside an element: final state at once (no half-faded
+       focus ring). Transforms do not affect layout, so no shift. */
+    html:not([data-motion="io"]) [data-reveal]:focus-within,
+    html:not([data-motion="io"]) [data-scrub]:focus-within {
+      animation: none;
+    }
+
+    html:not([data-motion="io"]) .scroll-progress {
+      animation-name: motion-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* ---------- Fallback path: IntersectionObserver + scroll handler ---------- */
+  html[data-motion="io"] [data-reveal] {
+    transition-property: opacity, transform, filter;
+    transition-duration: var(--duration-slow);
+    transition-timing-function: var(--ease-out);
+    transition-delay: calc(var(--motion-index, 0) * var(--motion-stagger));
+  }
+
+  html[data-motion="io"] [data-reveal][data-reveal-state="pending"] {
+    opacity: var(--motion-opacity-from);
+  }
+
+  html[data-motion="io"] [data-reveal="rise"][data-reveal-state="pending"] {
+    transform: translateY(var(--motion-distance-md));
+  }
+
+  html[data-motion="io"] [data-reveal="slide"][data-reveal-state="pending"] {
+    transform: translateX(calc(-1 * var(--motion-distance-md)));
+  }
+
+  html[data-motion="io"] [data-reveal="zoom"][data-reveal-state="pending"] {
+    transform: translateY(var(--motion-distance-md))
+      scale(var(--motion-scale-from));
+    filter: blur(var(--motion-blur));
+  }
+
+  html[data-motion="io"] [data-reveal="blur"][data-reveal-state="pending"] {
+    transform: translateY(var(--motion-distance-md));
+    filter: blur(var(--motion-blur));
+  }
+
+  html[data-motion="io"] [data-scrub="hero-name"] {
+    opacity: calc(1 - var(--motion-hero-progress, 0));
+    transform: translateX(
+      calc(-1 * var(--motion-distance-lg) * var(--motion-hero-progress, 0))
+    );
+  }
+
+  html[data-motion="io"] [data-scrub="hero-claim"] {
+    opacity: calc(1 - var(--motion-hero-progress, 0));
+    transform: translateY(
+      calc(-1 * var(--motion-distance-lg) * var(--motion-hero-progress, 0))
+    );
+  }
+
+  html[data-motion="io"] [data-reveal]:focus-within,
+  html[data-motion="io"] [data-scrub]:focus-within {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-delay: var(--duration-none);
+  }
+
+  html[data-motion="io"] .scroll-progress {
+    transform: scaleX(var(--motion-progress, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    display: none;
+  }
+}

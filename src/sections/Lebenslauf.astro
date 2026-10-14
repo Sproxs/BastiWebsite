@@ -15,10 +15,12 @@ import { timeline } from "../data/timeline";
 ---
 
 <section class="cv">
-  <h2 class="cv__heading">Lebenslauf</h2>
+  <h2 class="cv__heading" data-reveal="slide">
+    Lebenslauf
+  </h2>
   <ol class="cv__list" role="list">
     {timeline.map((entry) => (
-      <li class="cv__item">
+      <li class="cv__item" data-reveal="slide">
         <span class="cv__year">{entry.year}</span>
         <h3 class="cv__title">{entry.title}</h3>
         <p class="cv__description">{entry.description}</p>

@@ -5,9 +5,13 @@
 import { site } from "../data/site";
 ---
 
-<section class="hero">
-  <h1 class="hero__name">{site.name}</h1>
-  <p class="hero__claim">{site.claim}</p>
+<section class="hero" data-hero>
+  <h1 class="hero__name" data-scrub="hero-name">
+    {site.name}
+  </h1>
+  <p class="hero__claim" data-scrub="hero-claim">
+    {site.claim}
+  </p>
 </section>
 
 <style>

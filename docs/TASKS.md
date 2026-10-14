@@ -185,7 +185,7 @@ Motion-Grenzen zu verletzen.
 **Gate:** Mit aktivierter „reduzierte Bewegung"-Einstellung im Betriebssystem/Browser
 läuft keine der Scroll-Animationen; ohne diese Einstellung ist die Choreografie aktiv.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-14, 3. Prüfrunde), Commit siehe Git-Log ("Step 11")
 
 ---
 

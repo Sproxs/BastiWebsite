@@ -29,19 +29,27 @@ function linkIsUsable(url: string): boolean {
 ---
 
 <section class="contact">
-  <h2 class="contact__heading">Kontakt</h2>
+  <h2 class="contact__heading" data-reveal="slide">
+    Kontakt
+  </h2>
 
   {emailIsUsable ? (
-    <a class="contact__email" href={`mailto:${contact.email}`}>
+    <a
+      class="contact__email"
+      data-reveal="blur"
+      href={`mailto:${contact.email}`}
+    >
       {contact.email}
     </a>
   ) : (
-    <p class="contact__email contact__email--placeholder">{contact.email}</p>
+    <p class="contact__email contact__email--placeholder" data-reveal="blur">
+      {contact.email}
+    </p>
   )}
 
   <ul class="contact__links" role="list">
     {contact.links.map((link) => (
-      <li class="contact__link-item">
+      <li class="contact__link-item" data-reveal="rise">
         {linkIsUsable(link.url) ? (
           <a
             class="contact__link"

@@ -79,8 +79,27 @@
   --duration-base: 300ms;
   --duration-slow: 600ms;
   --duration-reduced: 0.001ms;
+  --duration-none: 0s;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Motion layer (Schritt 11): scroll choreography. All distances, blur,
+     scale, ranges, thresholds and stagger live here; motion.css and
+     motion.ts only reference them. Colour-free, so identical in both themes. */
+  --motion-distance-md: 2rem;
+  --motion-distance-lg: 5rem;
+  --motion-blur: 0.75rem;
+  --motion-scale-from: 0.92;
+  --motion-opacity-from: 0;
+  --motion-range-in-start: entry 0%;
+  --motion-range-in-end: entry 70%;
+  --motion-range-out-start: exit 0%;
+  --motion-range-out-end: exit 100%;
+  --motion-stagger: 90ms;
+  --motion-io-threshold: 0.15;
+  --motion-io-margin: 0px 0px -10% 0px;
+  --motion-progress-height: 0.25rem;
+  --motion-layer: 10;
 }
 
 @media (prefers-color-scheme: dark) {

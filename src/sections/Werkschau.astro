@@ -21,10 +21,12 @@ import VideoEmbed from "../components/VideoEmbed.astro";
 ---
 
 <section class="works">
-  <h2 class="works__heading">Werkschau</h2>
+  <h2 class="works__heading" data-reveal="slide">
+    Werkschau
+  </h2>
   <div class="works__grid">
     {projects.map((project) => (
-      <article class="work">
+      <article class="work" data-reveal="zoom">
         <VideoEmbed
           poster={placeholderPoster}
           title={project.title}

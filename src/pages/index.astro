@@ -1,79 +1,18 @@
 ---
 // Sektionen werden Schritt für Schritt aus docs/TASKS.md ergänzt
-// (Impressum/Datenschutz, Motion-Schicht und SEO folgen noch).
-import "../styles/tokens.css";
-import "../styles/base.css";
-import ThemeToggle from "../components/ThemeToggle.astro";
+// (Motion-Schicht und SEO folgen noch).
+import SiteShell from "../components/SiteShell.astro";
 import Hero from "../sections/Hero.astro";
 import UeberMich from "../sections/UeberMich.astro";
 import Werkschau from "../sections/Werkschau.astro";
 import Lebenslauf from "../sections/Lebenslauf.astro";
 import Kontakt from "../sections/Kontakt.astro";
-import { site } from "../data/site";
-
-const year = new Date().getFullYear();
 ---
 
-<!doctype html>
-<html lang="de">
-  <head>
-    <script is:inline>
-      // Anti-FOUC: eine evtl. gespeicherte Theme-Wahl muss vor dem ersten
-      // Paint stehen, sonst blitzt kurz das falsche Theme auf.
-      (function () {
-        try {
-          var stored = localStorage.getItem("theme");
-          if (stored === "light" || stored === "dark") {
-            document.documentElement.setAttribute("data-theme", stored);
-          }
-        } catch (e) {
-          /* localStorage blockiert — Systemeinstellung greift per CSS */
-        }
-      })();
-    </script>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Basti — Baustelle</title>
-  </head>
-  <body>
-    <header class="site-header">
-      <ThemeToggle />
-    </header>
-    <main class="page">
-      <Hero />
-      <UeberMich />
-      <Werkschau />
-      <Lebenslauf />
-      <Kontakt />
-    </main>
-    <footer class="site-footer">
-      <p>
-        © {year} {site.name}
-      </p>
-    </footer>
-  </body>
-</html>
-
-<style>
-  .site-header {
-    display: flex;
-    justify-content: flex-end;
-    padding: var(--space-5) var(--space-6);
-  }
-
-  .page {
-    padding-inline: var(--space-6);
-    max-width: var(--measure-page);
-    margin-inline: auto;
-  }
-
-  .site-footer {
-    padding: var(--space-5) var(--space-6);
-    font-size: var(--font-size-sm);
-    color: var(--color-ink);
-  }
-
-  .site-footer p {
-    margin: 0;
-  }
-</style>
+<SiteShell title="Basti — Baustelle">
+  <Hero />
+  <UeberMich />
+  <Werkschau />
+  <Lebenslauf />
+  <Kontakt />
+</SiteShell>

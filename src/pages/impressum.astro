@@ -1,0 +1,78 @@
+---
+// Impressum: Angaben kommen ausschließlich aus src/data/legal.ts. Fehlende
+// Angaben stehen dort als TODO(content) und erscheinen sichtbar so auf der
+// Seite — es wird nichts ergänzt oder geraten.
+import SiteShell from "../components/SiteShell.astro";
+import { legal } from "../data/legal";
+
+const { name, address, contact } = legal.impressum;
+---
+
+<SiteShell title="Impressum — Basti" showBackLink>
+  <article class="legal" aria-labelledby="legal-title">
+    <h1 id="legal-title" class="legal__title">
+      Impressum
+    </h1>
+
+    <section class="legal__block" aria-labelledby="legal-tmg">
+      <h2 id="legal-tmg" class="legal__subtitle">
+        Angaben gemäß § 5 TMG
+      </h2>
+      <dl class="legal__list">
+        <dt>Name</dt>
+        <dd>{name}</dd>
+        <dt>Anschrift</dt>
+        <dd>{address}</dd>
+        <dt>Kontakt</dt>
+        <dd>{contact}</dd>
+      </dl>
+    </section>
+  </article>
+</SiteShell>
+
+<style>
+  .legal {
+    max-width: var(--measure-md);
+    padding-block: var(--space-7);
+    /* Versetzt statt mittig: bricht die Achse der Startseite bewusst auf. */
+    margin-inline-start: var(--space-7);
+    min-width: 0;
+  }
+
+  .legal__title {
+    font-weight: var(--weight-bold);
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-tight);
+    margin: 0 0 var(--space-6);
+    overflow-wrap: anywhere;
+  }
+
+  .legal__subtitle {
+    font-weight: var(--weight-thin);
+    font-size: var(--font-size-xl);
+    margin: 0 0 var(--space-4);
+  }
+
+  .legal__list {
+    margin: 0;
+  }
+
+  .legal__list dt {
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-medium);
+    margin-top: var(--space-4);
+  }
+
+  .legal__list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Breakpoint-Literal: CSS erlaubt keine Custom Properties in
+     @media-Bedingungen. */
+  @media (max-width: 40rem) {
+    .legal {
+      margin-inline-start: 0;
+    }
+  }
+</style>

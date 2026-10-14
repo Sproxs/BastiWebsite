@@ -167,7 +167,7 @@ Platzhalterdaten markiert.
 **Gate:** Beide Seiten existieren, sind erreichbar verlinkt, offene Angaben sind als
 `TODO(content):` markiert.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 10")
 
 ---
 

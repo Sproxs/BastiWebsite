@@ -1,0 +1,125 @@
+---
+// Gemeinsame Seitenhülle: <html>, Theme-Anti-FOUC, Header mit ThemeToggle,
+// <main> und Footer mit Links zu den beiden Rechtsseiten. Wird von der
+// Startseite und den Unterseiten (Impressum/Datenschutz) benutzt.
+import "../styles/tokens.css";
+import "../styles/base.css";
+import ThemeToggle from "./ThemeToggle.astro";
+import { site } from "../data/site";
+
+interface Props {
+  title: string;
+  /** Zeigt im Header einen Rückweg zur Startseite (nur auf Unterseiten). */
+  showBackLink?: boolean;
+}
+
+const { title, showBackLink = false } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <script is:inline>
+      // Anti-FOUC: eine evtl. gespeicherte Theme-Wahl muss vor dem ersten
+      // Paint stehen, sonst blitzt kurz das falsche Theme auf.
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") {
+            document.documentElement.setAttribute("data-theme", stored);
+          }
+        } catch (e) {
+          /* localStorage blockiert — Systemeinstellung greift per CSS */
+        }
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      {showBackLink && (
+        <a class="site-header__back" href="/">
+          ← Zur Startseite
+        </a>
+      )}
+      <ThemeToggle />
+    </header>
+    <main class="page">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p class="site-footer__copy">
+        © {year}
+        {site.name}
+      </p>
+      <nav class="site-footer__nav" aria-label="Rechtliches">
+        <a class="site-footer__link" href="/impressum/">
+          Impressum
+        </a>
+        <a class="site-footer__link" href="/datenschutz/">
+          Datenschutz
+        </a>
+      </nav>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+  }
+
+  /* Rückweg steht links, der Umschalter bleibt rechts. */
+  .site-header__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    margin-inline-end: auto;
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-ink);
+  }
+
+  .page {
+    padding-inline: var(--space-6);
+    max-width: var(--measure-page);
+    margin-inline: auto;
+  }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-5) var(--space-6);
+    font-size: var(--font-size-sm);
+    color: var(--color-ink);
+  }
+
+  .site-footer__copy {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .site-footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    color: var(--color-ink);
+  }
+</style>

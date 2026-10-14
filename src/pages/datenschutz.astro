@@ -1,0 +1,55 @@
+---
+// Datenschutzerklärung: der Text kommt ausschließlich aus src/data/legal.ts.
+// Solange dort ein TODO(content) steht, erscheint genau dieser Platzhalter
+// sichtbar — es wird kein Rechtstext erfunden.
+import SiteShell from "../components/SiteShell.astro";
+import { legal } from "../data/legal";
+
+// Absätze im Datenfeld werden durch Leerzeilen getrennt.
+const paragraphs = legal.datenschutzText
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter((p) => p.length > 0);
+---
+
+<SiteShell title="Datenschutz — Basti" showBackLink>
+  <article class="legal" aria-labelledby="legal-title">
+    <h1 id="legal-title" class="legal__title">
+      Datenschutz
+    </h1>
+    {paragraphs.map((p) => (
+      <p class="legal__text">{p}</p>
+    ))}
+  </article>
+</SiteShell>
+
+<style>
+  .legal {
+    max-width: var(--measure-md);
+    padding-block: var(--space-7);
+    /* Versetzt statt mittig: bricht die Achse der Startseite bewusst auf. */
+    margin-inline-start: var(--space-7);
+    min-width: 0;
+  }
+
+  .legal__title {
+    font-weight: var(--weight-bold);
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-tight);
+    margin: 0 0 var(--space-6);
+    overflow-wrap: anywhere;
+  }
+
+  .legal__text {
+    margin: 0 0 var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
+  /* Breakpoint-Literal: CSS erlaubt keine Custom Properties in
+     @media-Bedingungen. */
+  @media (max-width: 40rem) {
+    .legal {
+      margin-inline-start: 0;
+    }
+  }
+</style>

@@ -42,6 +42,8 @@
 
   /* Component sizing (small, fixed-size UI elements) */
   --size-indicator: 0.6rem;
+  /* Mindestgröße interaktiver Ziele (WCAG/CLAUDE.md: 44x44 px bei 16px-Basis). */
+  --touch-target-min: 2.75rem;
   /* Optische Korrektur: ein Dreieck wirkt in einem Kreis linkslastig,
      weil seine Bounding-Box nicht seiner visuellen Mitte entspricht. */
   --optical-nudge: 3px;

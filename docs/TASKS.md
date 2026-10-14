@@ -153,10 +153,7 @@ z. B. ausklappbar), semantisch korrektes Listenmarkup.
 
 **Gate:** Kein `<form>`, keine Anfrage an einen Formular-Dienst (Formspree o. ä.).
 
-**Status:** läuft — implementiert und selbst geprüft, **unabhängige Abnahme steht aus**
-(Prüf-Agent wurde am 2026-10-12 durch ein API-Session-Limit abgebrochen, nicht wegen
-eines Mangels). Noch nicht committet als „fertig". Nächste Sitzung: Abnahmeprüfung
-nachholen, siehe `docs/progress.md`.
+**Status:** fertig — Abnahme bestanden (2026-10-14, 3. Prüfrunde), Commit 94bb7a1 + Nachbesserung (Touch-Ziele, Umbruch) im Folgecommit
 
 ---
 

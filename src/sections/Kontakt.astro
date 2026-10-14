@@ -75,13 +75,14 @@ function linkIsUsable(url: string): boolean {
 
   .contact__email {
     display: block;
+    min-height: var(--touch-target-min);
     font-family: var(--font-display);
     font-weight: var(--weight-thin);
     font-size: var(--font-size-xl);
     line-height: var(--line-height-tight);
     color: var(--color-ink);
     margin: 0;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   .contact__links {
@@ -101,9 +102,14 @@ function linkIsUsable(url: string): boolean {
   }
 
   .contact__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
     font-size: var(--font-size-sm);
     color: var(--color-ink);
-    overflow-wrap: break-word;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   /* Externe Links sichtbar als solche kennzeichnen. */

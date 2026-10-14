@@ -1,7 +1,7 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-10-12
-Modus: Interaktiv (Nachtlauf beendet am 2026-10-12 gegen 08:00)
+Letzte Aktualisierung: 2026-10-14
+Modus: Autonomer Nachtlauf aktiv seit 2026-10-14 01:43
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
 
@@ -90,7 +90,7 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
 | 06 — Werkschau | 2026-10-12 | Bestanden (1. Prüfrunde) | `c2d8902` |
 | 07 — Zwei-Klick-Video-Embed | 2026-10-12 | Bestanden (2. Prüfrunde) | `1dae854` |
 | 08 — Timeline / Lebenslauf | 2026-10-12 | Bestanden (3. Prüfrunde) | `72df505` |
-| 09 — Kontakt-Sektion | 2026-10-12 | **Ausstehend** — Prüfer durch API-Limit abgebrochen, kein Befund gemeldet | `94bb7a1` |
+| 09 — Kontakt-Sektion | 2026-10-14 | Bestanden (3. Prüfrunde) | `94bb7a1` + Nachbesserung im Folgecommit |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -314,8 +314,14 @@ sind laut `CLAUDE.md` die einzigen erlaubten Unterseiten.
   Prettier sauber, Build grün, im Build 0 `<form>` und als einziger `href` das
   Stylesheet.
 
+- 2026-10-14 01:43 — Nachtlauf gestartet. Schritt-09-Abnahme nachgeholt.
+- 2026-10-14 01:55 — Schritt 09, Runde 1: NICHT BESTANDEN — Touch-Ziele (Mail-/Profil-Links, ThemeToggle) unter 44px. Behoben mit Token `--touch-target-min`.
+- 2026-10-14 02:02 — Runde 2: NICHT BESTANDEN — mein Wechsel auf `display:flex` an `.contact__email` brach den Umbruch langer Adressen (Overflow 89px bei 28 Zeichen/320px). Behoben: wieder `display:block` + `min-height`, `overflow-wrap: anywhere`. **Lehre:** `overflow-wrap: break-word` wirkt nicht in Flex-Items (min-width:auto) — `anywhere` oder `min-width:0` nötig; Overflow immer mit langen Realdaten messen.
+- 2026-10-14 02:12 — Runde 3: BESTANDEN (24 Läufe: 4 Datenvarianten × 2 Themes × 3 Breiten). Weiter mit Schritt 10.
+
 ## Erkenntnisse für spätere Sitzungen
 
+- Touch-Ziele: Token `--touch-target-min` (2.75rem) für alle Links/Buttons verwenden. Ein Prüf-Agent hat einmal `taskkill /IM node.exe` ausgeführt — Prüfern ausdrücklich verbieten, fremde Prozesse zu beenden.
 - Stack: Astro `7.3.8`, Prettier `3.9.10` mit `prettier-plugin-astro` `1.1.1`.
 - Astro-Telemetrie ist deaktiviert (`astro telemetry disable`), passend zum
   DSGVO-Grundsatz des Projekts — bei einer Neuinstallation (neue Maschine, neuer

@@ -1,7 +1,7 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-10-14
-Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig)
+Letzte Aktualisierung: 2026-10-20
+Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
 
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzhalter-Register), Hoster wählen und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
+Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
 ## Abgeschlossene Schritte
 
@@ -75,6 +75,7 @@ Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzh
 | 12 — SEO | 2026-10-14 | Bestanden (2. Prüfrunde) | `f9efd6b` |
 | 13 — Audit | 2026-10-14 | Bestanden (1. Prüfrunde) | `8107229` |
 | 14 — Deploy-Dokumentation | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 14" |
+| 15 — Cloudflare-Pages-Konfiguration | 2026-10-20 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 15" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -88,6 +89,17 @@ Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzh
   Themes, noch nicht final AA-geprüft):
   - Hell: Fläche `#E6E2D8`, Text `#201C14`, Akzent `#2E4559`
   - Dunkel: Fläche `#171510`, Text `#EEE9DC`, Akzent `#6E8FA8`
+- ~~**Hoster**~~ — entschieden am 2026-10-20: **Cloudflare**. Kostenvergleich: Cloudflare
+  Pages, Netlify Free und GitHub Pages kosten 0 €. Netlify Free hat eine harte Grenze von
+  300 Credits pro Monat, danach geht die Seite offline. GitHub Pages ist bei gewerblicher
+  Nutzung eine Grauzone. Vercel Hobby ist nicht für gewerbliche Nutzung erlaubt, Pro kostet
+  20 $/Monat. Ausschlaggebend: Der Nutzer hat bereits einen Cloudflare-Account.
+  **Variante: Cloudflare Pages** (Nutzerentscheidung 2026-10-20, „Dann lass das mit pages
+  machen“). Cloudflare empfiehlt für neue Projekte inzwischen Workers mit Static Assets.
+  Pages wird aber weiter voll unterstützt, ist für einen rein statischen Build einfacher
+  (Git-Anbindung ohne `wrangler`-Konfiguration) und lässt sich später migrieren. Noch
+  offen: Es gibt noch keine Domain, und damit ist auch der Registrar offen. Vor dem Go-live die offiziellen Cloudflare-Limits und -Bedingungen prüfen
+  und die Datenschutzerklärung um Cloudflare als Hoster ergänzen (US-Anbieter).
 - Alle übrigen Platzhalter aus dem Platzhalter-Register in `CLAUDE.md` (Name, Claim,
   Domain, Projekte, Timeline, Kontakt, Impressum, OG-Bild, Favicon) sind offen, blockieren
   aber keinen der nächsten Schritte — sie werden dort als `TODO(content):` eingesetzt.
@@ -370,6 +382,11 @@ Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzh
   Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
 ## Letzte Abnahmeprüfung
+
+### Schritt 15 (2026-10-20, zwei Runden, jeweils frischer Agent)
+
+- Runde 1: nicht bestanden. Schritt 15 ging schon von Pages aus, `progress.md` führte die Frage „Pages oder Workers“ aber noch als offen. Außerdem fehlte `_headers` in der Liste „Inhalt von `dist/`“ in `deploy.md`. Beides behoben.
+- Runde 2: bestanden, keine offenen Befunde.
 
 ### Schritt 02 (2026-10-11, vier Runden, jeweils frischer Agent)
 

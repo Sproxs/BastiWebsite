@@ -2,15 +2,15 @@
 
 Die Seite ist ein rein statischer Astro-Build (`output: "static"`). Kein Backend, kein
 SSR, keine Umgebungsvariablen (weder `import.meta.env` noch `process.env` in `src/` oder
-`astro.config.mjs`). Der Hoster steht noch nicht fest, deshalb liegt bewusst keine
-Hoster-Konfigurationsdatei im Repo (kein `netlify.toml`, `vercel.json`, `_headers`,
-`_redirects`, `CNAME`, Workflow).
+`astro.config.mjs`). Hoster ist **Cloudflare Pages** (entschieden am 2026-10-20). Die
+einzige Hoster-Datei im Repo ist `public/_headers`; Einrichtung siehe
+„Cloudflare Pages einrichten" unten.
 
 ## Build
 
 | | |
 |---|---|
-| Node | `>=22.12.0` (Mindestversion von Astro 7.3.8, aus dessen `engines`; `package.json` und `.nvmrc` legen nichts fest. Entwickelt mit Node 24.18.0) |
+| Node | `>=22.12.0` (Mindestversion von Astro 7.3.8, aus dessen `engines`; `.nvmrc` legt Hauptversion `24` fest, mit der entwickelt wurde (24.18.0); Cloudflare Pages liest `.nvmrc` beim Build) |
 | Installation | `npm ci` |
 | Build-Befehl | `npm run build` (führt `astro build` aus) |
 | Ausgabeordner | `dist/` |
@@ -24,6 +24,7 @@ Hoster-Einstellungen: Build command `npm run build`, Publish directory `dist`.
 - `sitemap-index.xml`, `sitemap-0.xml` (von `@astrojs/sitemap`)
 - `robots.txt` (Endpoint `src/pages/robots.txt.ts`, verweist auf die Sitemap)
 - `og-image.png`, `favicon.svg` (aus `public/`)
+- `_headers` (aus `public/`, Cache-Regeln für Cloudflare Pages)
 - `_astro/` (Fonts als woff2, CSS, optimiertes Poster; Dateinamen mit Content-Hash)
 
 ## Annahmen an den Hoster
@@ -63,11 +64,53 @@ Hoster-Einstellungen: Build command `npm run build`, Publish directory `dist`.
    Poster-Frames neu ansehen.
 5. `npx astro check` und `npm run build` ohne Fehler/Warnungen.
 
-## Nur falls der Hoster feststeht (unverbindliche Empfehlung)
+## Allgemeine Empfehlungen zum Hoster
 
 - `Cache-Control: public, max-age=31536000, immutable` für `/_astro/*` (Dateinamen
-  enthalten Content-Hashes); HTML dagegen nicht langfristig cachen.
+  enthalten Content-Hashes); HTML dagegen nicht langfristig cachen. Umgesetzt in
+  `public/_headers`.
 - HTTPS erzwingen; Weiterleitung `www` auf Apex (oder umgekehrt) passend zur gesetzten
   `site.domain`.
 - Keine Header/Skripte des Hosters aktivieren, die externe Requests oder Tracking
   einführen (Analytics-Add-ons, Cookie-Banner-Injection) — widerspricht der DSGVO-Regel.
+
+## Cloudflare Pages einrichten
+
+Einmalig im Cloudflare-Dashboard (Workers & Pages → Create → Pages → Connect to Git):
+
+1. GitHub-Repo `Sproxs/BastiWebsite` verbinden, Production branch `master`.
+2. Build-Einstellungen:
+
+   | | |
+   |---|---|
+   | Framework preset | Astro |
+   | Build command | `npm run build` |
+   | Build output directory | `dist` |
+   | Node-Version | kommt aus `.nvmrc` (keine Umgebungsvariable nötig) |
+
+3. Der Projektname bestimmt die Vorschau-Adresse `https://<projektname>.pages.dev`.
+   Jeder Push auf `master` deployt neu, andere Branches erzeugen öffentliche
+   Vorschau-URLs.
+
+**Muss aus bleiben** (sonst externe Requests vor jeder Interaktion bzw. fremdes Skript,
+Verstoß gegen die DSGVO-Regel in `CLAUDE.md`):
+
+- **Web Analytics** des Pages-Projekts (bindet `static.cloudflareinsights.com` ein).
+- Bei einer über Cloudflare verwalteten Domain zusätzlich: Zaraz, Rocket Loader und
+  sonstige Skript-Injektionen. *Email Address Obfuscation* fügt ein Skript von der
+  eigenen Domain (`/cdn-cgi/…`) ein und schreibt `mailto:`-Links um; nach dem Aktivieren
+  der Domain im Netzwerk-Panel prüfen und im Zweifel ausschalten.
+
+**Caching:** `public/_headers` landet unverändert als `dist/_headers` und setzt für
+`/_astro/*` ein Jahr unveränderliches Caching. HTML behält den Pages-Standard
+(Revalidierung bei jedem Request).
+
+**Domain:** Solange keine eigene Domain feststeht, bleibt `site.domain` ein
+`TODO(content)`. Die `pages.dev`-Adresse ist öffentlich erreichbar; Sitemap, Canonical
+und `og:*` zeigen dort noch auf `https://example.invalid`. Ist die Domain da: unter
+*Custom domains* im Pages-Projekt hinzufügen, `site.domain` in `src/data/site.ts` setzen,
+Go-live-Checkliste oben abarbeiten.
+
+**Rechtliches:** Vor dem öffentlichen Bewerben der Seite müssen Impressum und
+Datenschutzerklärung echt befüllt sein. Die Datenschutzerklärung muss Cloudflare als
+Hoster nennen (US-Anbieter, verarbeitet IP-Adressen der Besucher).

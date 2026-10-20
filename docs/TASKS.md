@@ -233,3 +233,27 @@ dann anlegen, wenn der Hoster feststeht.
 falls Hoster zu diesem Zeitpunkt bekannt ist.
 
 **Status:** fertig — Abnahme bestanden (2026-10-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 14"); Dokumentation in `docs/deploy.md`, keine Hoster-Datei (Hoster steht nicht fest)
+
+---
+
+## 15 — Cloudflare-Pages-Konfiguration
+
+**Zweck:** Der in Schritt 14 offen gelassene Hoster steht fest (Cloudflare Pages, Entscheidung
+vom 2026-10-20, siehe `docs/progress.md`). Das Repo enthält die dazu passende Konfiguration
+und eine Einrichtungsanleitung.
+
+**Umfang:**
+- `public/_headers`: langes, unveränderliches Caching nur für `/_astro/*` (Dateinamen mit
+  Content-Hash); HTML wird nicht langfristig gecacht.
+- `.nvmrc` mit der Node-Hauptversion der Entwicklung, damit der Pages-Build dieselbe
+  Version nutzt.
+- `docs/deploy.md`: Abschnitt zur Einrichtung von Cloudflare Pages (Git-Anbindung,
+  Build-Einstellungen, Einstellungen, die wegen der DSGVO-Regel aus bleiben müssen,
+  Hinweis zu Domain/`site.domain`).
+- Keine Domain eintragen und nichts erfinden: `site.domain` bleibt `TODO(content)`,
+  solange keine Domain feststeht.
+
+**Gate:** `npm run build` ohne Fehler und Warnungen; `dist/_headers` vorhanden und
+inhaltsgleich mit `public/_headers`; Anleitung in `docs/deploy.md` vorhanden.
+
+**Status:** fertig — Abnahme bestanden (2026-10-20, 2. Prüfrunde), Commit siehe Git-Log ("Step 15")

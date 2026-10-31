@@ -448,3 +448,121 @@ Hamburger-Menü.
 - Bewegungsprüfung nach `review-animations` ohne offenen Befund.
 
 **Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit siehe Git-Log ("Step 17")
+
+## 18 — Rückfragen aus 16/17 umsetzen: deutsche Anker, „↗" bei externen Links
+
+**Zweck:** Die Antworten des Nutzers auf die offenen Fragen aus Schritt 16/17
+(2026-10-31) in den Code übernehmen. Kleiner Schritt, kein Umbau.
+
+**Entscheidungen des Nutzers (2026-10-31):** Anker-ids deutsch, weil in der Adresszeile
+sichtbar; externe Links mit „↗" statt „(öffnet neuen Tab)"; Umschalter-Label „Dunkel"
+bleibt; Mail-Kontakt im Hero bleibt; `CLAUDE.md` „Animation & Motion" bleibt,
+`PRODUCT.md` wurde daran angeglichen (Bewegung ausdrucksstark, lenkt nie von den
+Arbeiten ab).
+
+**Umfang:**
+- `src/data/sections.ts`: ids `ueber-mich`, `werkschau`, `lebenslauf`, `kontakt` (nur
+  ASCII, keine Umlaute). Alle Stellen, die eine id fest verdrahten (CSS, Skripte,
+  `aria-labelledby`, Links), mitziehen; keine toten Anker.
+- `src/sections/Kontakt.astro`: externe Links tragen sichtbar „↗" (`aria-hidden`), der
+  Hinweis „öffnet neuen Tab" bleibt für Screenreader als visuell versteckter Text
+  erhalten.
+- Die bereits geänderten `PRODUCT.md` und `docs/progress.md` gehen mit in den Commit.
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund.
+- Alle vier Navigationsanker springen zur richtigen Sektion (mit und ohne JavaScript),
+  `aria-current="location"` folgt weiterhin; `grep` findet keine alten ids (`#about`,
+  `#works`, `#cv`, `#contact`) mehr.
+- Externer Link: zugänglicher Name enthält den Neuer-Tab-Hinweis, sichtbar ist nur „↗".
+
+**Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit siehe Git-Log ("Step 18")
+
+## 19 — Bewegungsschicht ausbauen: Kamera-Effekte
+
+**Zweck:** Die Seite bekommt mehr Bewegung und Effekte, alle aus der Kamera-/Sucher-Welt
+des Design-Systems „Sucher". Gestaltet nach dem impeccable-Skill
+(`.agents/skills/impeccable/reference/animate.md`), Bewegung nach den emilkowalski-Skills
+(`.agents/skills/animate/`, `emil-design-eng/`, `review-animations/`,
+`animation-performance/`). Setzt Schritt 18 voraus.
+
+**Entscheidungen des Nutzers (2026-10-31):** Bisher zu wenig Animationen und Effekte.
+Gewählt wurden alle sieben vorgeschlagenen Effekte (Liste unten). Bewusst nicht:
+Parallax-Ebenen, „magnetische" Buttons, Mauszeiger-Fadenkreuz, weiches Scrollen.
+
+**Grenzen (aus CLAUDE.md, gehen den Skills vor):**
+- Animiert werden nur `transform`, `opacity`, `filter`. Kein `clip-path`, kein
+  `width`/`height`/`top`/`left`/`margin`. Kein CLS durch Animation.
+- `filter` (Unschärfe) nur auf Text und Linien, nie auf Bildern (Audit, Schritt 16).
+- `prefers-reduced-motion: reduce` schaltet jede neue Animation ab (nicht nur
+  „sanfter" — CLAUDE.md geht dem Skill vor); Inhalte stehen dann sofort im Endzustand.
+- Jede Dauer, Kurve, Distanz, Unschärfe und Taktung ist ein Token in `tokens.css`, beide
+  Themes; Kurven aus dem bestehenden Satz (`--ease-out`, `--ease-in-out`), keine
+  geratenen Werte.
+- Hover nur hinter `@media (hover: hover) and (pointer: fine)`; tastaturausgelöste
+  Aktionen werden nicht animiert (Ergebnis erscheint sofort).
+- Ohne JavaScript ist nichts versteckt oder unscharf; das Ergebnis jeder Animation ist
+  der normale, lesbare Zustand. Endlosschleifen pausieren außerhalb des Sichtbereichs.
+- Keine Bibliothek, solange CSS/WAAPI reichen. Kein externer Request.
+
+**Umfang:**
+1. **Einschalt-Sequenz im Hero** (einmal beim Laden): Die Eckwinkel des Hero-Suchers
+   „suchen" kurz und rasten ein (Autofokus: Skalierung leicht über, dann 1), der Name
+   zieht Schärfe (`filter: blur(…)` → 0), der Claim folgt versetzt, zuletzt geht der
+   Aufnahmepunkt an. Gesamt ca. 0,9 s, CSS-Animation (läuft auch bei belastetem
+   Main-Thread). Der Name startet nicht bei `opacity: 0` (LCP). Mit der bestehenden
+   Scrub-Animation (`data-scrub`) sauber kombinieren (z. B. auf einem inneren Element),
+   ohne dass sich die beiden gegenseitig überschreiben.
+2. **REC-Blinken:** Der Aufnahmepunkt neben dem Mail-Kontakt (Hero, Kontakt) blinkt
+   ruhig wie eine Aufnahmeanzeige (`opacity`, Taktung als Token); bei Hover über die Mail
+   schneller, ohne sichtbaren Sprung. Pausiert außerhalb des Sichtbereichs. Der Punkt im
+   Theme-Umschalter blinkt nicht (er zeigt einen Zustand).
+3. **Gleitender Rahmen in der Navigation:** Statt dass der geschlossene Rahmen des aktiven
+   Abschnitts umspringt, gleitet er beim Scrollen zum nächsten Eintrag. Ohne Skalieren
+   der Haarlinien in ihrer Dicke: senkrechte Seiten per `translateX`, waagerechte Linien
+   per `translateX` + `scaleX` (Dicke bleibt). Nach einem Klick/Tastendruck auf einen
+   Nav-Link steht er sofort am Ziel (Sprung ist nicht animiert, siehe Schritt 17).
+   Ohne JavaScript unverändert wie bisher.
+4. **Überschriften ziehen Schärfe:** Jede Abschnittsüberschrift (`h2`) wird beim
+   Hereinscrollen von leicht unscharf zu scharf (scroll-getrieben über `view()`,
+   `IntersectionObserver`-Fallback wie die bestehenden Reveals). Spätestens wenn die
+   Überschrift im oberen Drittel steht (auch nach einem Ankersprung), ist sie scharf.
+5. **Hover auf den Video-Postern:** Die Eckwinkel ziehen sich zusammen, eine
+   Messwert-Zeile in Martian Mono erscheint (z. B. „REC ●" plus vorhandene Messwerte aus
+   `src/data/projects.ts`; fehlende Werte werden nicht erfunden, sondern weggelassen bzw.
+   als `TODO(content)` geführt), der Play-Knopf rückt leicht vor. Darf den bestehenden
+   Fokus-Moment des Suchers (`data-viewfinder="focus"`) nicht überschreiben. Bei
+   Tastaturfokus erscheint die Zeile sofort, ohne Animation.
+6. **Verschluss beim Theme-Wechsel:** Zwei Balken (eigenes Token, in beiden Themes
+   dieselbe Monitor-Schwarz-Fläche) schließen sich von oben und unten per `scaleY`, das
+   Theme wechselt im geschlossenen Moment, die Balken öffnen sich wieder; ca. 350 ms
+   gesamt. `pointer-events: none`, `aria-hidden`, blockiert keine Eingabe; ein
+   schneller zweiter Klick bricht sauber ab. Per Tastatur ausgelöst (`event.detail === 0`)
+   wechselt das Theme sofort ohne Verschluss. `aria-pressed` stimmt jederzeit.
+7. **Timecode im Header** (nur Startseite, neben der Fortschrittslinie): Zähler in
+   Martian Mono, Label-Größe, Tabellenziffern, Format `HH:MM:SS:FF` (25 fps), abgeleitet
+   aus der Scrollposition (Pixel je Frame als Token). `aria-hidden` (Dekor-Messwert).
+   Text wird nur geschrieben, wenn sich der Wert ändert, gedrosselt per
+   `requestAnimationFrame`. Darf den Header nie um eine Zeile höher machen (Kopplung an
+   `--header-offset`): unterhalb der Breite, in der er nicht mehr in die Zeile passt,
+   ausgeblendet. Kontrast AA in beiden Themes.
+- Kommentarkopf in `src/styles/motion.css` an die neue Bewegungsrichtung anpassen
+  („ruhig" → ausdrucksstark, nie von den Arbeiten ablenkend, siehe `PRODUCT.md`).
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund.
+- Jeder der sieben Effekte im Browser nachgewiesen (Screenshot oder Messung des
+  Zwischen- und Endzustands), in beiden Themes, bei 360 px und 1440 px.
+- `prefers-reduced-motion: reduce` (emuliert): keine der neuen Animationen läuft, alles
+  steht sofort im Endzustand, kein Verschluss, kein Blinken.
+- Ohne JavaScript: alle Inhalte lesbar und scharf, Anker funktionieren.
+- CLS 0 beim Laden und beim Scrollen (PerformanceObserver `layout-shift`).
+- Header-Höhe bei 360/390/640/1024/1440 px unverändert gegenüber Schritt 18
+  (Timecode darf keine Zeile hinzufügen).
+- Theme-Umschalter: Maus → Verschluss; Tastatur → sofort; Doppelklick → kein hängender
+  Zustand; `aria-pressed` korrekt.
+- Konsole ohne Fehler/Warnungen; vor jeder Interaktion nur Requests an die eigene Domain.
+- 360 px ohne horizontalen Scroll; Kontrast AA in beiden Themes.
+- Bewegungsprüfung nach `review-animations` ohne offenen Befund.
+
+**Status:** offen

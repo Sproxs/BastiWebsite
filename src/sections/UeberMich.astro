@@ -9,8 +9,12 @@ import { about } from "../data/about";
 import { sections } from "../data/sections";
 ---
 
-<section id={sections.about.id} class="about" aria-labelledby="about-heading">
-  <h2 id="about-heading" class="about__heading">
+<section
+  id={sections.about.id}
+  class="about"
+  aria-labelledby={`${sections.about.id}-heading`}
+>
+  <h2 id={`${sections.about.id}-heading`} class="about__heading">
     {sections.about.label}
   </h2>
   <p class="about__bio" data-reveal="rise">

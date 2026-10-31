@@ -1,6 +1,8 @@
 // Sections of the start page that the header's jump navigation leads to.
 // One source for both the section heading and its navigation label, so the
-// two can never drift apart. `id` is the anchor (`#id`) on the <section>.
+// two can never drift apart. `id` is the anchor (`#id`) on the <section>:
+// German and ASCII-only, because it shows in the address bar (docs/TASKS.md
+// Schritt 18). The section's h2 carries the id `${id}-heading`.
 // The hero is not listed: it is the top of the page.
 
 export interface PageSection {
@@ -11,10 +13,10 @@ export interface PageSection {
 }
 
 export const sections = {
-  about: { id: "about", label: "Über mich" },
-  works: { id: "works", label: "Werkschau" },
-  cv: { id: "cv", label: "Lebenslauf" },
-  contact: { id: "contact", label: "Kontakt" },
+  about: { id: "ueber-mich", label: "Über mich" },
+  works: { id: "werkschau", label: "Werkschau" },
+  cv: { id: "lebenslauf", label: "Lebenslauf" },
+  contact: { id: "kontakt", label: "Kontakt" },
 } satisfies Record<string, PageSection>;
 
 /** Order of the jump navigation = order on the page. */

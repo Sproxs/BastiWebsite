@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–17 fertig). Offene Nutzerfragen siehe „Offene Entscheidungen".
+Schritt 19 — Bewegungsschicht ausbauen (sieben Kamera-Effekte, vom Nutzer am 2026-10-31 gewählt). Gates siehe `docs/TASKS.md`.
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -79,12 +79,16 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 14 — Deploy-Dokumentation | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 14" |
 | 15 — Cloudflare-Pages-Konfiguration | 2026-10-20 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 15" |
 | 16 — Design-System „Sucher" übernehmen | 2026-10-31 | Bestanden (1. Prüfrunde) | `152fa7b` |
-| 17 — Header neu mit Sprungnavigation | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 17" |
+| 17 — Header neu mit Sprungnavigation | 2026-10-31 | Bestanden (1. Prüfrunde) | `85b698d` |
+| 18 — Rückfragen 16/17: deutsche Anker, „↗" | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 18" |
 
 ## Offene Entscheidungen des Nutzers
 
-- **Design-System „Sucher" — in Schritt 16 umgesetzt** (2026-10-31). Offen zur Bestätigung durch den Nutzer (vom Umsetzer reversibel entschieden): Mail-Kontakt zusätzlich unten rechts im Hero (`.hero__contact`, Adresse steht damit zweimal auf der Seite); externe Links tragen „(öffnet neuen Tab)" statt „↗" (erst sichtbar mit echten Links); `CLAUDE.md` „Animation & Motion" spricht noch von „ausdrucksstarker, ausgeprägter Bewegung" — Spannung zu `PRODUCT.md` „ruhig".
-  Aus Schritt 17 zusätzlich offen: Anker-ids englisch (`#about`, `#works`, `#cv`, `#contact`, nach CLAUDE.md-Code-Regel) oder deutsch, weil in der Adresszeile sichtbar? Änderung nur in `src/data/sections.ts`. Umschalter-Label „Dunkel" oder z. B. „Dunkelmodus"? Eine Zeile in `ThemeToggle.astro`.
+- **Design-System „Sucher" — in Schritt 16 umgesetzt** (2026-10-31). Rückfragen aus Schritt 16/17 vom Nutzer beantwortet (2026-10-31):
+  - Anker-ids **deutsch** (sichtbar in der Adresszeile) → umgesetzt in Schritt 18: `#ueber-mich`, `#werkschau`, `#lebenslauf`, `#kontakt`.
+  - Externe Links mit **„↗"** statt „(öffnet neuen Tab)", Hinweis für Screenreader als visuell versteckter Text → umgesetzt in Schritt 18.
+  - Umschalter-Label bleibt **„Dunkel"**; Mail-Kontakt im Hero (`.hero__contact`) **bleibt**.
+  - Motion: `CLAUDE.md` „Animation & Motion" bleibt („ausdrucksstark"); stattdessen `PRODUCT.md` angeglichen (Bewegung ausdrucksstark, lenkt nie von den Arbeiten ab).
   Ursprünglicher Eintrag:
   Nutzer wollte das UI-System komplett erneuern (modern, minimalistisch, hohe Kontraste,
   edel, ein Akzent). Dabei neu bestätigt: Die Seite ist eine **Bewerbungsmappe für eine
@@ -355,6 +359,9 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 18) `astro build --outDir` in den Temp-Ordner scheitert mit EXDEV (Temp auf C:, Repo auf D:). Testvarianten in das git-ignorierte `dist/` bauen und danach sauber neu bauen. Testdaten-Änderungen danach per `git diff` auf leer prüfen.
+- (Schritt 18) Sektions-ids und `${id}-heading` kommen ausschließlich aus `src/data/sections.ts`; Header und Scroll-Spy lesen sie daraus — ids nie in Sektionen ausschreiben.
+
 - **Schritt 17 (Header):** `--header-offset` ist an die Header-Struktur gekoppelt (1 bzw. 2 Zeilen à 44 px + Polster + Haarlinie, Umschaltung bei 40rem) — neue Header-Elemente oder längere Labels bei 360 px nachmessen. `scroll-margin-top` steht global in `base.css` (Sektionen und fokussierbare Elemente, inkl. Fokusring-Zuschlag). Sektions-ids und Navigationsbeschriftungen kommen aus `src/data/sections.ts`. Fortschrittslinie wird jetzt in `Header.astro` gerendert, Styling bleibt in `motion.css`. `.control-marks` (base.css) dupliziert das Eckwinkel-Muster aus `Viewfinder.astro`. IO-Fallback testen: per `addInitScript` `CSS.supports` für `animation-timeline` auf false. Ungetestet: Safari/Firefox, echtes Touch, Screenreader-Ausgabe von `aria-pressed`.
 
 - **Schritt 16 (Sucher):** Fonts aus `@fontsource-variable/hanken-grotesk` 5.3.0 und `@fontsource-variable/martian-mono` 5.3.0 (`files/*-latin-wght-normal.woff2`, OFL 1.1), nur im Scratch-Ordner installiert, keine Projektabhängigkeit. `light-dark()`-Rückfall lässt sich in Chromium testen, indem man alle HTML/CSS-Antworten per `page.route` von `light-dark(` auf `light-dark-x(` umschreibt. Testwerte (z. B. Video-URL) nur per `page.route` ins HTML, nie in `src/data`. `setContent` lädt keine `file://`-Fonts — Grafiken (OG-Bild, Poster-Platzhalter) über eine HTML-Datei per `goto` erzeugen. Astro verschluckt den Zeilenumbruch zwischen zwei JSX-Ausdrücken (Footer zeigte „© 2026TODO…") — beide in einen Template-String. Lange Shell-Heredocs mit JS/Markdown brechen im Bash-Tool mit „unexpected EOF" ab — Dateien mit dem Write-Tool schreiben. Skills liegen in `.agents/skills/` (impeccable, emilkowalski), seit Schritt 16 versioniert.
@@ -410,6 +417,8 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
   Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
 ## Letzte Abnahmeprüfung
+
+2026-10-31 — Schritt 18: **BESTANDEN** (1. Prüfrunde), keine Befunde. Hinweis (erledigt): progress.md nannte `#arbeiten` als Beispiel statt `#werkschau`. Offen zur Ansicht: der „↗" bekommt evtl. eine eigene kurze Unterstreichung.
 
 ### Schritt 17 (2026-10-31, eine Runde, frischer Agent)
 

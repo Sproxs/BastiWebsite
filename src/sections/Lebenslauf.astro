@@ -11,8 +11,12 @@ import { timeline } from "../data/timeline";
 import { sections } from "../data/sections";
 ---
 
-<section id={sections.cv.id} class="cv" aria-labelledby="cv-heading">
-  <h2 id="cv-heading" class="cv__heading">
+<section
+  id={sections.cv.id}
+  class="cv"
+  aria-labelledby={`${sections.cv.id}-heading`}
+>
+  <h2 id={`${sections.cv.id}-heading`} class="cv__heading">
     {sections.cv.label}
   </h2>
   <ol class="cv__list" role="list">

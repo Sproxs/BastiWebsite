@@ -37,8 +37,11 @@ professionell"), nicht eine fertige künstlerische Handschrift behaupten.
 
 ## Brand Commitments
 
-- Ton: ruhig, sorgfältig, glaubwürdig. Nicht laut, nicht effektverliebt — Bewegung und
-  Gestaltung dürfen nie von den Arbeiten ablenken (Nutzerangabe, 2026-10-31).
+- Ton: ruhig, sorgfältig, glaubwürdig in Inhalt und Gestaltung (Nutzerangabe,
+  2026-10-31).
+- Bewegung: ausdrucksstarke, ausgeprägte Bewegung ist gewollt (siehe `CLAUDE.md`
+  „Animation & Motion“), lenkt aber nie von den Arbeiten ab (Nutzerentscheidung,
+  2026-10-31).
 - Gewünschter Gesamteindruck laut Nutzer: modern, minimalistisch, hohe Kontraste, edel.
 
 ## Evidence on Hand

@@ -20,8 +20,12 @@ import VideoEmbed from "../components/VideoEmbed.astro";
 import { sections } from "../data/sections";
 ---
 
-<section id={sections.works.id} class="works" aria-labelledby="works-heading">
-  <h2 id="works-heading" class="works__heading">
+<section
+  id={sections.works.id}
+  class="works"
+  aria-labelledby={`${sections.works.id}-heading`}
+>
+  <h2 id={`${sections.works.id}-heading`} class="works__heading">
     {sections.works.label}
   </h2>
   <div class="works__list">

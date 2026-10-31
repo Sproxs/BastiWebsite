@@ -11,8 +11,12 @@
 // Platzhalter ist), zeigt der Klick eine Zwischenmeldung statt eines
 // kaputten <iframe> — kein <iframe src="..."> mit ungültiger URL, keine
 // Konsolenfehler.
+// Nach dem Klick geht der Tastaturfokus auf den geladenen Player bzw. die
+// Zwischenmeldung, damit er nicht an den Seitenanfang fällt (der Button,
+// der ihn hatte, existiert dann nicht mehr).
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import Viewfinder from "./Viewfinder.astro";
 
 interface Props {
   // astro:assets optimiert nur statisch importierte Dateien — ein roher
@@ -27,20 +31,25 @@ const { poster, title, videoUrl } = Astro.props;
 ---
 
 <div class="video-embed" data-video-url={videoUrl} data-title={title}>
-  <button
-    type="button"
-    class="video-embed__trigger"
-    aria-label={`Video abspielen: ${title}`}
-  >
-    <Image
-      class="video-embed__poster"
-      src={poster}
-      alt={title}
-      width={800}
-      height={450}
-    />
-    <span class="video-embed__play" aria-hidden="true"></span>
-  </button>
+  <div class="video-embed__stage">
+    <button
+      type="button"
+      class="video-embed__trigger"
+      aria-label={`Video abspielen: ${title}`}
+    >
+      <Image
+        class="video-embed__poster"
+        src={poster}
+        alt={title}
+        width={800}
+        height={450}
+      />
+      <span class="video-embed__play" aria-hidden="true"></span>
+    </button>
+    <Viewfinder focus />
+  </div>
+  <!-- Caption (title, readout) directly under the poster, before the hint. -->
+  <slot />
   <p class="video-embed__hint">
     Ein Klick lädt den Player des externen Anbieters (Vimeo/YouTube) nach und
     stellt dabei eine Verbindung zu dessen Server her.
@@ -51,7 +60,13 @@ const { poster, title, videoUrl } = Astro.props;
   .video-embed {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-5);
+  }
+
+  /* Träger der Sucher-Marken: Poster bzw. später Player oder
+     Zwischenmeldung liegen darin, die Marken als Überlagerung darum. */
+  .video-embed__stage {
+    position: relative;
   }
 
   .video-embed__trigger {
@@ -60,28 +75,28 @@ const { poster, title, videoUrl } = Astro.props;
     width: 100%;
     padding: 0;
     border: none;
+    border-radius: var(--radius-none);
     background: transparent;
     cursor: pointer;
   }
 
   .video-embed__poster {
+    display: block;
     width: 100%;
     height: auto;
-    border-radius: var(--radius-sm);
-    display: block;
   }
 
+  /* Play-Fläche: ein Quadrat in Tinte (Radius 0, kein Rot: Rot bleibt
+     dem Kontakt und dem Fokus vorbehalten). Die Kante in Flächenfarbe
+     hält es auf beliebigen Postermotiven sichtbar. */
   .video-embed__play {
     position: absolute;
     inset: 0;
     margin: auto;
-    width: var(--space-7);
-    height: var(--space-7);
-    border-radius: var(--radius-pill);
-    background: var(--color-accent);
-    /* Ring in der Kontrastfarbe: der Play-Button liegt über beliebigen
-       Postermotiven und darf nicht mit dem Bild verschmelzen. */
-    border: var(--border-width) solid var(--color-accent-ink);
+    width: var(--size-play);
+    height: var(--size-play);
+    background: var(--color-ink);
+    border: var(--line-hair) solid var(--color-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -93,14 +108,25 @@ const { poster, title, videoUrl } = Astro.props;
     height: 0;
     margin-left: var(--optical-nudge);
     border-style: solid;
-    border-width: var(--space-2) 0 var(--space-2) var(--space-3);
-    border-color: transparent transparent transparent var(--color-accent-ink);
+    border-width: var(--space-3) 0 var(--space-3) var(--space-4);
+    border-color: transparent transparent transparent var(--color-bg);
+  }
+
+  /* Druck-Rückmeldung (emilkowalski: scale 0.97, 100-160 ms, ease-out). */
+  @media (prefers-reduced-motion: no-preference) {
+    .video-embed__play {
+      transition: transform var(--duration-fast) var(--ease-out);
+    }
+
+    .video-embed__trigger:active .video-embed__play {
+      transform: scale(var(--motion-press-scale));
+    }
   }
 
   .video-embed__hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-ink);
-    margin: 0;
+    max-width: var(--measure-text);
+    font-size: var(--font-size-small);
+    color: var(--color-muted);
   }
 
   /* iframe und Zwischenmeldung entstehen erst zur Laufzeit per
@@ -112,25 +138,22 @@ const { poster, title, videoUrl } = Astro.props;
      aspect-ratio 16/9 ist das intrinsische Videoformat (wie
      border-radius: 50% für einen Kreis), kein Design-Wert. */
   .video-embed :global(.video-embed__frame) {
+    display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     border: 0;
-    border-radius: var(--radius-sm);
-    display: block;
   }
 
+  /* Kein Kasten: die Sucher-Marken rahmen die Meldung bereits. */
   .video-embed :global(.video-embed__fallback) {
-    font-size: var(--font-size-sm);
-    color: var(--color-ink);
-    border: var(--border-width) dashed var(--color-line);
-    border-radius: var(--radius-sm);
-    aspect-ratio: 16 / 9;
     display: flex;
     align-items: center;
     justify-content: center;
+    aspect-ratio: 16 / 9;
+    padding: var(--space-5);
+    font-size: var(--font-size-small);
     text-align: center;
-    margin: 0;
-    padding: var(--space-4);
+    color: var(--color-ink);
   }
 </style>
 
@@ -155,10 +178,13 @@ const { poster, title, videoUrl } = Astro.props;
     const trigger = root.querySelector<HTMLButtonElement>(
       ".video-embed__trigger",
     );
+    const hint = root.querySelector<HTMLElement>(".video-embed__hint");
     const videoUrl = root.dataset.videoUrl ?? "";
     const title = root.dataset.title ?? "";
+    if (!trigger) return;
 
-    trigger?.addEventListener("click", () => {
+    trigger.addEventListener("click", () => {
+      let replacement: HTMLElement;
       if (isEmbeddable(videoUrl)) {
         const iframe = document.createElement("iframe");
         iframe.src = videoUrl;
@@ -166,10 +192,12 @@ const { poster, title, videoUrl } = Astro.props;
         iframe.loading = "lazy";
         iframe.allow = "encrypted-media; picture-in-picture; fullscreen";
         iframe.className = "video-embed__frame";
-        root.replaceChildren(iframe);
+        replacement = iframe;
       } else {
         const fallback = document.createElement("p");
         fallback.className = "video-embed__fallback";
+        // Programmatisch fokussierbar, aber nicht in der Tab-Reihenfolge.
+        fallback.tabIndex = -1;
         // Zwei verschiedene Ursachen, zwei verschiedene Meldungen: eine
         // noch nicht eingetragene URL ist ein offener Inhalt, eine
         // eingetragene, aber nicht allowlist-konforme URL ist ein Fehler
@@ -177,8 +205,14 @@ const { poster, title, videoUrl } = Astro.props;
         fallback.textContent = videoUrl.startsWith("TODO(content)")
           ? "TODO(content): Video folgt, sobald der Link vorliegt."
           : "Dieser Video-Link ist keine zulässige Embed-URL (erwartet: player.vimeo.com/video/… oder www.youtube-nocookie.com/embed/…).";
-        root.replaceChildren(fallback);
+        replacement = fallback;
       }
+      // Nur der Button wird ersetzt; die Sucher-Marken bleiben stehen.
+      trigger.replaceWith(replacement);
+      hint?.remove();
+      // Fokus bleibt an dieser Stelle der Werkschau, statt mit dem
+      // entfernten Button an den Seitenanfang zu fallen.
+      replacement.focus();
     });
   });
 </script>

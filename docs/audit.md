@@ -6,7 +6,7 @@ Datum: 2026-10-14. Gegen `astro preview` (Port 4411) des `dist/`-Builds. Playwri
 
 | # | Befund | Behebung |
 |---|---|---|
-| 1 | `/favicon.ico` lieferte 404 (Definition „fertig": keine Konsolenfehler) | Generisches Platzhalter-Favicon `public/favicon.svg` (flächig `#2e4559`, keine Initialen), in `SiteShell` per `<link rel="icon" type="image/svg+xml" href="/favicon.svg">` verlinkt, kein `/favicon.ico`-Link. `/favicon.svg` liefert 200 `image/svg+xml`. Register-Eintrag „Favicon" bleibt offen. |
+| 1 | `/favicon.ico` lieferte 404 (Definition „fertig": keine Konsolenfehler) | Generisches Platzhalter-Favicon `public/favicon.svg` (damals flächig `#2e4559`; seit Schritt 16 Monitor-Schwarz mit rotem Aufnahmepunkt, keine Initialen), in `SiteShell` per `<link rel="icon" type="image/svg+xml" href="/favicon.svg">` verlinkt, kein `/favicon.ico`-Link. `/favicon.svg` liefert 200 `image/svg+xml`. Register-Eintrag „Favicon" bleibt offen. |
 | 2 | `--color-muted` Hell `#6f6a5c` = 4.17:1 auf `--color-bg` (unter AA) | Wert auf `#625d50` geändert (5.07:1; Dunkel unverändert 6.74:1). Token wird aktuell nirgends verwendet, ist aber Teil des Systems. |
 | 3 | Lighthouse `label-content-name-mismatch`: Theme-Toggle hatte `aria-label` „Zwischen Hell- und Dunkelmodus wechseln", sichtbarer Text „Hell/Dunkel" (WCAG 2.5.3) | `aria-label="Hell/Dunkel: Farbmodus wechseln"` (enthält den sichtbaren Text). |
 | 4 | Font-Swap verursachte Layout-Shift (siehe Abschnitt 4) | `<link rel="preload" as="font" crossorigin>` für beide woff2 in `SiteShell` (Asset-URLs per `?url`-Import, identisch zu den Hashes in der CSS). Kein externer Request. |
@@ -40,18 +40,22 @@ Register vs. Code: Jede Zeile des Platzhalter-Registers hat >= 1 `TODO(content)`
 
 ## 2. Kontrast WCAG AA (hart): bestanden, beide Themes getrennt
 
-Gemessen als computed `color` gegen den effektiv komponierten Hintergrund aller Textknoten (alle 3 Seiten, `reducedMotion: reduce`, damit Reveal-Zustände stabil sind), plus Rechenprobe aus den Token-Werten. 48 Text-Paare (Selektor x Theme), 0 Verstöße.
+**Neu gemessen am 2026-10-31 für das Design-System „Sucher" (Schritt 16); ersetzt die Arbeitsindigo-Werte vom 2026-10-14.** Gemessen als computed style im Browser (Playwright 1.64, Chromium, `astro preview`, Startseite 1440 px, `reducedMotion: reduce`), Kontrast nach WCAG 2.x gegen `--color-bg` (computed `background-color` von `body`). Jede Messung lief in vier Theme-Zuständen: System hell, System dunkel, System dunkel + Umschalter hell, System hell + Umschalter dunkel; die Overrides ergeben exakt die Werte des jeweiligen Themes.
 
-| Paar | Hell | Dunkel | Mindestwert |
+| Paar (Messpunkt) | Hell | Dunkel | Mindestwert |
 |---|---|---|---|
-| Text `--color-ink` auf `--color-bg` (alle gemessenen Textknoten: Hero, Über mich, Werkschau inkl. Hinweis 12 px, Lebenslauf, Kontakt, Footer, Rückweg, Impressum/Datenschutz, TODO-Platzhaltertexte, Toggle-Label) | 13.12 | 15.05 | 4.5 (groß 3) |
-| `--color-muted` auf `--color-bg` (nirgends verwendet, nach Korrektur) | 5.07 (vorher 4.17) | 6.74 | 4.5 |
-| `--color-accent` auf `--color-bg` (Fokusring, Toggle-Punkt/-Hover-Rahmen, Fortschrittsbalken, Link-Basisfarbe `a`) | 7.69 | 5.35 | 3 (Text 4.5) |
-| Play-Button: Dreieck/Ring `--color-accent-ink` auf `--color-accent` | 7.69 | 5.35 | 3 |
-| Play-Button gegen Platzhalter-Poster (Pixel rund um den Kreis): bester Wert aus Kreis und Ring pro Punkt | min 5.72 | min 2.63 | informativ |
-| `--color-line` auf `--color-bg` (Toggle-Rahmen, Timeline-Linie, gestrichelter Fallback-Rahmen: dekorativ, Toggle ist über sichtbaren Text identifizierbar) | 1.20 | 1.35 | nicht gefordert |
+| Text `--color-ink` (`body`, `h2`) | 17.36 | 17.53 | 4.5 |
+| Nebentext `--color-muted` (`.readout` Jahr/Rolle, Video-Hinweis, Footer) | 8.00 | 7.85 | 4.5 |
+| Akzent `--color-accent` (Aufnahmepunkt, Fokusring, Mail-Link, Fortschrittslinie) | 5.29 | 6.02 | 4.5 (als Text) |
+| Linien `--color-line` (Lebenslauf-Trennlinie, Footer-Linie, Umschalter-Rahmen, Scrollbar) | 3.34 | 3.67 | 3 |
+| `--color-on-accent` auf `--color-accent` (Textauswahl) | 5.88 | 6.02 | 4.5 |
+| Play-Dreieck `--color-bg` auf Play-Quadrat `--color-ink` | 17.36 | 17.53 | 3 |
 
-Fokusring: 2 px solid `--color-accent`, Offset 2 px, auf allen Fokuszielen beider Themes gemessen (Hell `rgb(46,69,89)`, Dunkel `rgb(110,143,168)`); er sitzt außerhalb der Poster-Fläche auf dem Seitenhintergrund, also 7.69 bzw. 5.35:1. Dunkel/Poster: Der einzelne Wert 2.63 bezieht sich nur auf den Kreisrand gegen das Platzhalter-Poster; das informationstragende Dreieck bleibt auf dem Kreis bei 5.35:1, der Button hat zusätzlich `aria-label`. Echte Poster-Frames sind noch nicht vorhanden (Risiko: erneut ansehen, sobald die Motive vorliegen). Es gibt keine disabled-/gedimmten Texte und keinen Text mit `opacity < 1` im Ruhezustand.
+Werte: hell `#f3f3ef` Fläche / `#0e0e0d` Tinte / `#4a4a46` Nebentext / `#85857f` Linie / `#c8102e` Akzent / `#ffffff` auf Akzent; dunkel `#0b0b0c` / `#f2f2ee` / `#a4a49e` / `#6b6b66` / `#ff4d4f` / `#0b0b0c`. Sucher-Eckwinkel und geschlossener Rahmen sind in `--color-ink` gezeichnet (17.36 / 17.53). Die Linie `on-accent/accent` ist aus den Tokenwerten gerechnet (Auswahl ist im Ruhezustand nicht sichtbar).
+
+**`light-dark()`-Rückfall:** emuliert, indem alle Stylesheets der Seite im Browser mit unbekannter Funktion `light-dark-x(` statt `light-dark(` neu eingesetzt wurden (alle `light-dark()`-Farben werden ungültig, der Block `@supports not (color: light-dark(#000, #fff))` greift). Ergebnis in allen vier Theme-Zuständen identisch zur Tabelle oben (gleiche Farben, gleiche Kontraste), der Umschalter wirkt also auch ohne `light-dark()`.
+
+Offen wie zuvor: Kontrast der Play-Fläche gegen echte Poster-Frames neu ansehen, sobald Motive existieren (die Fläche hat eine Haarlinie in `--color-bg` als Kante).
 
 ## 3. Mobil und A11y (hart): bestanden
 
@@ -64,7 +68,7 @@ Fokusring: 2 px solid `--color-accent`, Offset 2 px, auf allen Fokuszielen beide
 | Überschriften | genau 1 `h1` je Seite, Hierarchie linear (h1, h2, h3) |
 | Bilder | 3 Poster mit `alt` (aktuell TODO-Platzhaltertext), sonst keine Bilder; `<html lang="de">` |
 | `prefers-reduced-motion: reduce` | 0 Animationen, 0 versteckte Reveal-Elemente (ohne Präferenz: 17 Animationen) |
-| Systemthema-Start | hell: `rgb(230,226,216)`, dunkel: `rgb(23,21,16)`; Toggle überschreibt, persistiert über Reload, zweiter Klick schaltet zurück |
+| Systemthema-Start | hell: `rgb(243,243,239)`, dunkel: `rgb(11,11,12)` (Sucher, neu gemessen 2026-10-31; vorher Arbeitsindigo); Toggle überschreibt, persistiert über Reload, zweiter Klick schaltet zurück |
 
 ## 4. Lighthouse (Richtwert, Chromium 1248 per `CHROME_PATH`, simulierte Drosselung bei Mobile)
 

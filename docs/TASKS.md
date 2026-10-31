@@ -257,3 +257,194 @@ und eine Einrichtungsanleitung.
 inhaltsgleich mit `public/_headers`; Anleitung in `docs/deploy.md` vorhanden.
 
 **Status:** fertig — Abnahme bestanden (2026-10-20, 2. Prüfrunde), Commit siehe Git-Log ("Step 15")
+
+---
+
+## 16 — Design-System „Sucher" übernehmen
+
+**Zweck:** Das am 2026-10-31 mit dem Nutzer entwickelte Design-System „Sucher"
+(Kamera-Sucher/Field-Monitor; Entwurf `src/styles/tokens.next.css`, Richtungsvertrag
+`.impeccable/surfaces/src-pages-index-astro.md`, Produktgrundlage `PRODUCT.md`) ersetzt
+„Arbeitsindigo" und die bisherigen Schriften auf der ganzen Seite. Dabei werden die
+Befunde des impeccable-Audits vom 2026-10-31 behoben, soweit sie nicht den Header
+betreffen. Gestaltet und geprüft nach dem impeccable-Skill (`.agents/skills/impeccable/`).
+
+**Entscheidungen des Nutzers (2026-10-31), verbindlich für diesen Schritt:**
+- Hanken Grotesk bleibt die einzige Textschrift; das Auftraggeber-Zitat in `CLAUDE.md`
+  wird für „Sucher" neu gefasst (Ausdruck durch extremen Gewichtskontrast und Präzision,
+  nicht durch eine auffällige Schrift).
+- Das gebrochene Raster bleibt, aber ruhiger: Asymmetrie im 4-px-Modul, wenige bewusste
+  Versatzbewegungen statt in jeder Sektion; kein Abschnitt gleicht dem vorigen.
+- Der Fortschrittsbalken bleibt, als dünne Linie im Aufnahme-Rot.
+
+**Umfang:**
+
+*Regelwerk und Grundlagen*
+- `CLAUDE.md` anpassen: Einleitung/Zielgruppe (Bewerbungsmappe für eine
+  Ausbildungsstelle, Ausbildende statt Auftraggeber); Zitat im Abschnitt
+  „Design-System" neu fassen (siehe Entscheidung oben; die Verbote zu Inter/Roboto/Arial,
+  Violett-Blau-Verläufen, zentriertem Hero und Dreier-Kartenreihe bleiben wörtlich);
+  „Konkretisierung" auf Sucher umschreiben (Hanken Grotesk 200/400/800, Martian Mono nur
+  für Messwerte, Kreideweiß/Monitor-Schwarz, ein Aufnahme-Rot, Radius 0, 4-px-Raster,
+  ruhig gebrochenes Raster); Platzhalter-Register-Zeile „Design" aktualisieren.
+- Hanken Grotesk und Martian Mono als Variable-Font-`woff2` (latin) nach `src/fonts/`,
+  Lizenzen daneben, `@font-face` in `base.css`, Preloads in `SiteShell.astro`;
+  Bricolage Grotesque und Archivo samt Lizenzen entfernen.
+
+*Tokens*
+- `src/styles/tokens.css` durch den Entwurf aus `tokens.next.css` ersetzen und dabei
+  vervollständigen; `tokens.next.css` löschen. Pflicht-Ergänzungen:
+  - `--weight-body: 400` für Fließtext (200 ist für 17-px-Fließtext zu dünn). 200/800
+    bleiben die Gewichte für Headline/Subline nebeneinander.
+  - Die Motion-Tokens, die `motion.css`/`motion.ts` brauchen:
+    `--motion-range-in-start/-in-end/-out-start/-out-end`, `--motion-io-threshold`,
+    `--motion-io-margin` (werden in `motion.ts` zur Laufzeit gelesen), `--motion-stagger`,
+    `--motion-progress-height`, `--motion-scale-from` (nur falls weiter genutzt), eine
+    zweite Distanz für die Hero-Scrub-Bewegung falls nötig, `--duration-reduced`
+    (Pflicht-Abschaltung in `base.css`). Werte für ruhige Bewegung neu wählen.
+  - `--optical-nudge` (Play-Dreieck).
+  - Rückfall für Browser ohne `light-dark()`: `@supports not (color: light-dark(#000, #fff))`
+    mit vollständigem hellem Farbsatz (gleiche Werte, gleiche Kontraste). Ohne Rückfall
+    hätten ältere Browser gar keine Farben.
+  - `color-scheme` nur an einer Stelle setzen (aus `base.css` entfernen, bleibt in
+    `tokens.css`).
+- Zuordnung alt → neu (kein Raten, keine neuen Werte erfinden):
+
+  | alt | neu |
+  |---|---|
+  | `--font-display`, `--font-body` | `--font-sans` |
+  | `--weight-thin` / `--weight-bold` / `--weight-regular` | `--weight-light` / `--weight-heavy` / `--weight-body` |
+  | `--weight-medium` | entfällt → je nach Rolle `--weight-body` oder `--weight-heavy` |
+  | `--font-size-xs` / `-sm` / `-base` / `-lg` | `--font-size-label` / `-small` / `-body` / `-lead` |
+  | `--font-size-xl` | je nach Rolle `--font-size-lead` oder `--font-size-heading`; `h2` muss größer sein als jeder Inhalt seiner Sektion |
+  | `--font-size-hero` | `--font-size-display` |
+  | `--line-height-base` / `-tight` | `--line-height-body` / `--line-height-display` bzw. `-heading` |
+  | `--border-width` | `--line-hair` |
+  | `--radius-sm`, `--radius-pill` | `--radius-none` (Kreis: `--radius-dot`) |
+  | `--color-accent-ink` | `--color-on-accent` |
+  | `--measure-md` | `--measure-text` |
+  | `--ease-standard` | `--ease-out` (Ein-/Ausblenden) bzw. `--ease-in-out` (Bewegung auf dem Bildschirm) |
+  | `--size-indicator` | `--size-rec-dot` |
+  | `--motion-distance-md` | `--motion-distance` |
+  | `--motion-blur` | entfällt (siehe Bewegung) |
+
+*Seite und Komponenten*
+- `base.css`: neue Tokens, Browser-Oberflächen gestalten (`::selection`, `caret-color`,
+  `text-underline-offset`, `font-variant-numeric: tabular-nums` für Messwerte); die
+  globalen Regeln für `h1`–`h3` und `overflow-wrap` einmal hier, in den Sektionen nicht
+  wiederholen (Audit: doppelte Deklarationen).
+- Alle Sektionen, `SiteShell.astro`, `VideoEmbed.astro`, `impressum.astro`,
+  `datenschutz.astro` auf das System umstellen:
+  - Überschriften-Hierarchie: `h2` = `--font-size-heading`, größer als Claim, Jahreszahlen,
+    E-Mail und Bio-Text (Audit: Überschrift war kleiner als Inhalt).
+  - Rhythmus: gemeinsamer Grundtakt `--space-section`, Abstand unter Überschriften
+    überall `--space-heading-after`, innerhalb eines Blocks `--space-stack`. Dichte
+    variiert bewusst zwischen Sektionen (z. B. dichter Lebenslauf, luftige Werkschau);
+    nicht jede Sektion bekommt denselben Abstand (Audit: gleichförmiger Rhythmus).
+  - Eckwinkel statt Kästen; Monospace nur für Messwerte (Jahr, Rolle, Dauer). Keine
+    Abschnittsnummern, keine Kicker über Überschriften.
+  - Werkschau: kein gleichförmiges Kartenmuster (Audit). Titel nicht in Fließtextgröße,
+    Poster im Eckwinkel-Rahmen, Messwerte als Mono-Zeile.
+  - Ruhig gebrochenes Raster (siehe Entscheidung oben).
+- `VideoEmbed.astro`: Nach dem Klick geht der Tastaturfokus auf den geladenen Player bzw.
+  die Zwischenmeldung, nicht an den Seitenanfang (Audit: Fokusverlust).
+- `ThemeToggle.astro` und der `<header>` werden hier nur auf neue Token-Namen umgestellt;
+  Umgestaltung und `aria-pressed` folgen in Schritt 17.
+
+*Bewegung*
+- Kein `filter: blur()` auf Elementen mit Bildern (Werkschau-Karten); Blur höchstens auf
+  reinen Textelementen (Audit: teuerste Animation).
+- Nicht jede Sektion bekommt dieselbe Einblendung (Audit). Ein bewusster Moment laut
+  Richtungsvertrag: die Eckwinkel schließen sich zum Rahmen. Übrige Einblendungen
+  zurückhaltend und je Sektion unterschiedlich.
+- `motion.ts` (Fallback): Lesen und Schreiben trennen. Erst alle Messungen
+  (`getBoundingClientRect`, `offsetTop`), dann alle Schreibvorgänge; das gilt beim Start
+  und in `update()` (Audit: erzwungene Layout-Berechnungen).
+- Fortschrittsbalken bleibt, im Aufnahme-Rot (`--color-accent`).
+- `prefers-reduced-motion: reduce` schaltet weiterhin alles ab.
+
+*Was mit den alten Farben zusammenhängt*
+- `public/favicon.svg` (enthält noch `#2e4559`) auf die neue Palette umstellen; bleibt
+  Platzhalter.
+- `public/og-image.png` prüfen. Enthält es alte Farben und lässt es sich ohne
+  Bildwerkzeug nicht neu erzeugen: als offenen Punkt in `docs/progress.md` vermerken,
+  nicht verfälschen.
+- `docs/audit.md`: Kontrastangaben für die neue Palette neu messen und ersetzen.
+- `PRODUCT.md` und `.impeccable/` werden mit diesem Schritt committet.
+- Keine Inhalte erfinden: alle `TODO(content)`-Platzhalter bleiben.
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund.
+- Keine alten Token-Namen mehr in `src/` (jede linke Spalte der Zuordnungstabelle: 0
+  Treffer), kein Hex-Wert außerhalb von `tokens.css`, `public/favicon.svg` ohne alte
+  Palette, `tokens.next.css` existiert nicht mehr.
+- Jedes Token in `tokens.css` wirkt: Es wird in `src/` außerhalb von `tokens.css`
+  verwendet oder von einem solchen Token innerhalb von `tokens.css` referenziert
+  (z. B. `--space-11` in `--space-section`). Nur zur Laufzeit gesetzte Properties
+  (`--motion-index`, `--motion-progress`, `--motion-hero-progress`) sind ausgenommen.
+- Kontrast WCAG AA in beiden Themes im Browser gemessen (Text, Nebentext, Akzent;
+  Linien ≥ 3:1) und in `docs/audit.md` eingetragen; zusätzlich der `light-dark()`-Rückfall
+  geprüft (Unterstützung deaktiviert oder älterer Browser).
+- In jeder Sektion ist die `h2` größer als jeder Text ihres Inhalts.
+- Nach Play-Klick per Tastatur bleibt der Fokus in der Werkschau.
+- Kein `filter` auf Elementen, die ein `<img>` enthalten.
+- 360 px ohne horizontalen Scroll; Netzwerk-Panel vor Interaktion nur eigene Domain.
+- `.agents/skills/impeccable/scripts/impeccable detect --json src` ohne unbegründeten
+  Befund.
+
+**Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit siehe Git-Log ("Step 16")
+
+---
+
+## 17 — Header neu: `Header.astro` mit mitlaufender Sprungnavigation
+
+**Zweck:** Der Header wird eine eigene Komponente im „Sucher"-System, bleibt beim
+Scrollen sichtbar, führt zu den Abschnitten der Startseite und zeigt, wo man gerade ist.
+Feine Micro-Interactions für Navigation und Hover. Gestaltet nach dem impeccable-Skill,
+Bewegung nach den emilkowalski-Skills (`.agents/skills/animate/`, `emil-design-eng/`,
+`review-animations/`). Setzt Schritt 16 voraus.
+
+**Entscheidungen des Nutzers (2026-10-31):** `Header.astro` statt `Header.tsx` (kein
+React); Sprungnavigation ja; Header läuft beim Scrollen mit (sticky); kein
+Hamburger-Menü.
+
+**Umfang:**
+- `src/components/Header.astro` aus dem `<header>` in `SiteShell.astro` herauslösen;
+  `SiteShell` bindet ihn ein. Bestehende Props und Logik bleiben: `showBackLink`
+  (Rückweg auf Impressum/Datenschutz), `ThemeToggle`. Kein neues Framework.
+- Header bleibt per `position: sticky` oben, auf allen Seiten; deckender Hintergrund aus
+  `--color-bg`. Die Sprungnavigation erscheint nur auf der Startseite.
+- Sprungnavigation zu „Über mich", „Werkschau", „Lebenslauf", „Kontakt"; die Sektionen
+  bekommen dafür `id`s und ein `scroll-margin-top`, das die Header-Höhe abdeckt, auch
+  wenn die Navigation bei 360 px in zwei Zeilen umbricht (Wert als Token). Funktioniert
+  ohne JavaScript als reine Anker-Links. Kein Hamburger-Menü, nichts wird versteckt.
+- Sprung ohne weiches Scrollen (kein `scroll-behavior: smooth`): Anker werden auch per
+  Tastatur ausgelöst, und tastaturausgelöste Aktionen werden nicht animiert.
+- Aktiver Abschnitt per `IntersectionObserver` mit `aria-current="location"`; sichtbar
+  über die Linienart (Eckwinkel schließen sich zum Rahmen), nicht über eine zweite Farbe.
+  Ohne JavaScript gibt es keine Markierung, aber nichts Falsches.
+- Fortschrittsbalken (`index.astro`) mit dem Header abstimmen: Lage (Ober- oder
+  Unterkante des Headers) und Stapelreihenfolge so, dass er nichts verdeckt und nicht
+  verdeckt wird.
+- Theme-Umschalter im Sucher-System umgestalten (Radius 0, Aufnahmepunkt statt Pill) und
+  seinen Zustand für Screenreader melden (`aria-pressed` oder gleichwertig; Audit).
+- Micro-Interactions: Hover nur hinter `@media (hover: hover) and (pointer: fine)`,
+  `:active`-Rückmeldung, ausschließlich `transform`/`opacity`/`filter`, genaue
+  Eigenschaften statt `transition: all`, Kurven und Dauern aus `tokens.css` (keine
+  geratenen Werte), Fokus erscheint sofort; bei `prefers-reduced-motion: reduce` aus.
+- Landmark `<nav aria-label="…">`, Touch-Ziele ≥ 44 × 44 px, sichtbarer Fokusring.
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund.
+- Startseite: alle vier Anker springen zur richtigen Sektion, mit und ohne JavaScript;
+  die Sektionsüberschrift ist danach bei 360 px und bei 1440 px nicht vom Header
+  verdeckt. `aria-current="location"` folgt beim Scrollen.
+- Unterseiten: Header mitlaufend, Rückweg vorhanden, keine Sprunglinks ins Leere.
+- Fortschrittsbalken und Header überlagern sich nicht störend (Screenshot oben und
+  mitten auf der Seite).
+- Tastaturpfad: Navigation → Umschalter → Inhalt in sinnvoller Reihenfolge; Umschalter
+  meldet seinen Zustand.
+- 360 px ohne horizontalen Scroll; Kontrast AA in beiden Themes.
+- Bewegungsprüfung nach `review-animations` ohne offenen Befund.
+
+**Status:** offen

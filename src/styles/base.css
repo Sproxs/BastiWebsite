@@ -1,23 +1,23 @@
 /*
- * Self-hosted fonts + global reset. No Google Fonts <link>, no CDN — both
- * variable fonts ship from src/fonts/ as part of the build (hard rule,
+ * Self-hosted fonts, global reset and the global rules every page shares
+ * (headings, readouts, browser surfaces). No Google Fonts <link>, no CDN:
+ * both variable fonts ship from src/fonts/ as part of the build (hard rule,
  * CLAUDE.md: no external requests at runtime).
  *
- * Source of the two woff2 files: the npm packages @fontsource-variable/
- * bricolage-grotesque and @fontsource-variable/archivo (latin subset,
- * "standard" build — combines the weight axis with the width axis in one
- * file). The packages were only a vehicle to obtain the files and are not a
- * project dependency; licenses are kept alongside the fonts in src/fonts/.
+ * Source of the two woff2 files: the npm packages
+ * @fontsource-variable/hanken-grotesk 5.3.0 and
+ * @fontsource-variable/martian-mono 5.3.0 (latin subset, weight axis only:
+ * files/*-latin-wght-normal.woff2). The packages were only a vehicle to
+ * obtain the files and are not a project dependency; licenses (OFL 1.1) are
+ * kept alongside the fonts in src/fonts/.
  */
 
 @font-face {
-  font-family: "Bricolage Grotesque Variable";
+  font-family: "Hanken Grotesk Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
-  src: url("../fonts/bricolage-grotesque-variable.woff2")
-    format("woff2-variations");
+  font-weight: 100 900;
+  src: url("../fonts/hanken-grotesk-variable.woff2") format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
@@ -25,11 +25,11 @@
 }
 
 @font-face {
-  font-family: "Archivo Variable";
+  font-family: "Martian Mono Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url("../fonts/archivo-variable.woff2") format("woff2-variations");
+  font-weight: 100 800;
+  src: url("../fonts/martian-mono-variable.woff2") format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
@@ -43,20 +43,27 @@
 }
 
 html {
-  color-scheme: light dark;
+  /* color-scheme is set only in tokens.css. */
+  scrollbar-color: var(--color-line) var(--color-bg);
 }
 
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-body);
-  font-weight: var(--weight-regular);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-base);
-  /* Flex-Spalte + intrinsische Mindesthöhe: strukturelle Layout-Mechanik
-     (wie flex-shrink:0, bereits als Ausnahme von der Token-Pflicht
-     eingestuft), kein Design-Wert im Sinne von Farbe/Abstand/Größe. */
+  caret-color: var(--color-caret);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--tracking-body);
+  /* Long words and TODO(content) placeholders wrap instead of widening the
+     page (360px gate). "anywhere" also lowers the min-content size, which
+     "break-word" does not do for flex and grid items. Inherited by every
+     element, so the sections do not repeat it. */
+  overflow-wrap: anywhere;
+  /* Flex column + intrinsic minimum height: structural layout mechanics,
+     not a design value (colour/space/size). */
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
@@ -64,24 +71,48 @@ body {
 
 main {
   flex: 1 0 auto;
-  /* Ohne das schrumpft dieses Flex-Item per Default nicht unter die
-     intrinsische Breite seines Inhalts (min-width:auto) — bei einem
-     einzelnen langen, unbrechbaren Wort in der Hero-Headline reißt das
-     den Viewport bei 360px auf (horizontaler Overflow). */
+  /* Without this the flex item never shrinks below the intrinsic width of
+     its content (min-width:auto), and one long unbreakable word in the hero
+     headline widens the viewport at 360px. */
   min-width: 0;
+}
+
+::selection {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-ink);
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: var(--weight-bold);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-heavy);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--tracking-heading);
   margin: 0;
   text-wrap: balance;
 }
 
+/* Section headings: one size and one gap below them across the whole site.
+   h2 is always larger than any text inside its section. */
+h2 {
+  font-size: var(--font-size-heading);
+  margin-block-end: var(--space-heading-after);
+}
+
+h3 {
+  font-size: var(--font-size-lead);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
 a {
   color: var(--color-accent);
+  text-decoration-thickness: var(--line-hair);
+  text-underline-offset: var(--underline-offset);
 }
 
 img {
@@ -91,6 +122,29 @@ img {
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: var(--focus-ring-offset);
+}
+
+/* Measured values (year, role, duration): mono, one label size everywhere,
+   tabular figures so columns of numbers line up. */
+.readout {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-mono);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* The rec dot: the only round shape in the system, always the accent. */
+.rec-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--size-rec-dot);
+  height: var(--size-rec-dot);
+  border-radius: var(--radius-dot);
+  background: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

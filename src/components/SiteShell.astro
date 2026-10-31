@@ -5,8 +5,8 @@
 import "../styles/tokens.css";
 import "../styles/base.css";
 import ThemeToggle from "./ThemeToggle.astro";
-import archivoUrl from "../fonts/archivo-variable.woff2?url";
-import bricolageUrl from "../fonts/bricolage-grotesque-variable.woff2?url";
+import hankenUrl from "../fonts/hanken-grotesk-variable.woff2?url";
+import martianUrl from "../fonts/martian-mono-variable.woff2?url";
 import { site, isHttpsUrl } from "../data/site";
 import { contact } from "../data/contact";
 
@@ -67,14 +67,14 @@ const personJsonLd = JSON.stringify({
     <meta name="description" content={description} />
     <link
       rel="preload"
-      href={archivoUrl}
+      href={hankenUrl}
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href={bricolageUrl}
+      href={martianUrl}
       as="font"
       type="font/woff2"
       crossorigin
@@ -111,10 +111,7 @@ const personJsonLd = JSON.stringify({
       <slot />
     </main>
     <footer class="site-footer">
-      <p class="site-footer__copy">
-        © {year}
-        {site.name}
-      </p>
+      <p class="site-footer__copy">{`© ${year} ${site.name}`}</p>
       <nav class="site-footer__nav" aria-label="Rechtliches">
         <a class="site-footer__link" href="/impressum/">
           Impressum
@@ -142,31 +139,38 @@ const personJsonLd = JSON.stringify({
     align-items: center;
     min-height: var(--touch-target-min);
     margin-inline-end: auto;
-    font-size: var(--font-size-sm);
-    font-weight: var(--weight-medium);
+    font-size: var(--font-size-small);
+    font-weight: var(--weight-body);
     color: var(--color-ink);
   }
 
   .page {
-    padding-inline: var(--space-6);
+    width: 100%;
     max-width: var(--measure-page);
+    padding-inline: var(--space-gutter);
     margin-inline: auto;
   }
 
+  /* Footer: one hairline, quiet small type, aligned to the page measure. */
   .site-footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-    padding: var(--space-5) var(--space-6);
-    font-size: var(--font-size-sm);
-    color: var(--color-ink);
+    gap: var(--space-2) var(--space-6);
+    width: 100%;
+    max-width: var(--measure-page);
+    margin-inline: auto;
+    padding: var(--space-5) var(--space-gutter);
+    font-size: var(--font-size-small);
+    color: var(--color-muted);
   }
 
-  .site-footer__copy {
-    margin: 0;
-    overflow-wrap: anywhere;
+  .site-footer::before {
+    content: "";
+    flex-basis: 100%;
+    height: var(--line-hair);
+    background: var(--color-line);
   }
 
   .site-footer__nav {

@@ -19,18 +19,18 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    font-family: var(--font-body);
-    font-weight: var(--weight-medium);
-    font-size: var(--font-size-sm);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-body);
+    font-size: var(--font-size-small);
     color: var(--color-ink);
     background: transparent;
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-pill);
+    border: var(--line-hair) solid var(--color-line);
+    border-radius: var(--radius-none);
     min-height: var(--touch-target-min);
     min-width: var(--touch-target-min);
     padding: var(--space-2) var(--space-4);
     cursor: pointer;
-    transition: border-color var(--duration-fast) var(--ease-standard);
+    transition: border-color var(--duration-fast) var(--ease-out);
   }
 
   .theme-toggle:hover {
@@ -38,9 +38,9 @@
   }
 
   .theme-toggle__dot {
-    width: var(--size-indicator);
-    height: var(--size-indicator);
-    border-radius: 50%;
+    width: var(--size-rec-dot);
+    height: var(--size-rec-dot);
+    border-radius: var(--radius-dot);
     background: var(--color-accent);
     flex-shrink: 0;
   }

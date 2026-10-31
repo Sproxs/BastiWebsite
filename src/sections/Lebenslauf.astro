@@ -1,29 +1,28 @@
 ---
-// Lebenslauf/Timeline: semantische <ol>, da die Stationen eine
-// chronologische Reihenfolge haben. Viertes Layoutmuster der Seite —
-// bewusst kein Spaltenraster wie Hero (7:5), Über-mich (1:2) oder
-// Werkschau (12-Spalten gestaffelt), sondern volle Zeilenbreite mit
-// typografischer Hierarchie: großes dünnes Jahr (200) über kleinem
-// fettem Titel (800), plus leichter Treppenversatz nach unten.
-// Keine interaktiven Elemente — nichts zum Ausklappen, daher auch
-// nichts, was in die Tab-Reihenfolge gehört.
-// Hinweis für echte Inhalte: sobald die Jahre echte Jahreszahlen sind,
-// sollte das Jahr <time datetime="JJJJ"> werden. Mit dem aktuellen
-// TODO(content)-Text wäre ein datetime-Attribut ungültig, deshalb jetzt
-// noch ein neutrales <span>.
+// Lebenslauf: semantic <ol> (the stations have a chronological order). The
+// dense section of the page: compact rows on the shared 12-column grid, the
+// year as a mono readout in a narrow left column, title and description on
+// the right, a decorative hairline above each row. No interactive elements,
+// so nothing joins the tab order.
+// For real content: once the years are real years, the year should become
+// <time datetime="YYYY">. With the current TODO(content) text a datetime
+// attribute would be invalid, hence a neutral <span> for now.
 import { timeline } from "../data/timeline";
 ---
 
-<section class="cv">
-  <h2 class="cv__heading" data-reveal="slide">
+<section class="cv" aria-labelledby="cv-heading">
+  <h2 id="cv-heading" class="cv__heading">
     Lebenslauf
   </h2>
   <ol class="cv__list" role="list">
     {timeline.map((entry) => (
-      <li class="cv__item" data-reveal="slide">
-        <span class="cv__year">{entry.year}</span>
-        <h3 class="cv__title">{entry.title}</h3>
-        <p class="cv__description">{entry.description}</p>
+      <li class="cv__item" data-reveal="rule">
+        <span class="cv__rule" aria-hidden="true" />
+        <span class="cv__year readout">{entry.year}</span>
+        <div class="cv__text">
+          <h3 class="cv__title">{entry.title}</h3>
+          <p class="cv__description">{entry.description}</p>
+        </div>
       </li>
     ))}
   </ol>
@@ -31,14 +30,7 @@ import { timeline } from "../data/timeline";
 
 <style>
   .cv {
-    padding-block: var(--space-7);
-  }
-
-  .cv__heading {
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--font-size-lg);
-    margin: 0 0 var(--space-6);
+    padding-block-start: var(--space-section);
   }
 
   .cv__list {
@@ -48,56 +40,61 @@ import { timeline } from "../data/timeline";
   }
 
   .cv__item {
-    border-top: var(--border-width) solid var(--color-line);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-gutter);
+    row-gap: var(--space-2);
     padding-block: var(--space-5);
-    min-width: 0;
+  }
+
+  /* Divider: a separate element rather than a border, so motion.css can draw it in with a transform. */
+  .cv__rule {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--line-hair);
+    background: var(--color-line);
+    transform-origin: left center;
   }
 
   .cv__year {
-    display: block;
-    font-family: var(--font-display);
-    font-weight: var(--weight-thin);
-    font-size: var(--font-size-xl);
-    line-height: var(--line-height-tight);
-    overflow-wrap: break-word;
+    grid-column: 1 / span 3;
+    /* Optical alignment with the cap height of the title next to it. */
+    padding-block-start: var(--space-1);
+  }
+
+  .cv__text {
+    grid-column: 4 / span 7;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack);
+    min-width: 0;
   }
 
   .cv__title {
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--font-size-base);
-    margin: var(--space-2) 0 0;
-    overflow-wrap: break-word;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-label);
+    letter-spacing: var(--tracking-body);
   }
 
   .cv__description {
-    max-width: var(--measure-md);
-    margin: var(--space-2) 0 0;
-    overflow-wrap: break-word;
+    max-width: var(--measure-text);
   }
 
-  /* Treppenversatz: jede Station rückt etwas weiter ein, statt alle
-     Zeilen bündig untereinander zu setzen. Zyklisch über 3n, damit das
-     Muster auch bei mehr als drei Stationen weiterläuft (timeline.ts ist
-     ausdrücklich erweiterbar) statt ab Eintrag 4 still bündig zu werden. */
-  .cv__item:nth-child(3n + 2) {
-    padding-inline-start: var(--space-5);
-  }
-
-  .cv__item:nth-child(3n) {
-    padding-inline-start: var(--space-7);
-  }
-
-  /* Breakpoint-Literal: CSS erlaubt keine Custom Properties in
-     @media-Bedingungen. */
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
   @media (max-width: 40rem) {
-    /* :nth-child(n) hebt die Spezifität auf die der Versatz-Regeln oben
-       an: `.cv__item` allein ist (0,1,0), `.cv__item:nth-child(3n+2)`
-       ist (0,2,0) — eine Pseudoklasse zählt wie eine Klasse. Ohne die
-       Angleichung bliebe der Treppenversatz auf dem Handy stehen, weil
-       Media Queries die Spezifität nicht erhöhen. */
-    .cv__item:nth-child(n) {
-      padding-inline-start: 0;
+    .cv__item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cv__year,
+    .cv__text {
+      grid-column: 1;
+    }
+
+    .cv__year {
+      padding-block-start: 0;
     }
   }
 </style>

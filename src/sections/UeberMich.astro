@@ -1,15 +1,15 @@
 ---
-// "Über mich": bewusst anderes Raster als der Hero (CLAUDE.md: "Kein
-// Abschnitt sieht aus wie der vorherige nur mit anderem Text") — schmale
-// Überschrift links, Lesetext rechts in Lesebreite statt vollbreitem
-// Grid mit Gewichtskontrast. Profilbild ist optional und aktuell leer
-// (siehe src/data/about.ts) — kein astro:assets-Rendering für ein Feld,
-// das noch keinen Wert hat.
+// "Über mich": editorial two-column setting on the shared 12-column grid,
+// heading on the left, reading text on the right at a reading measure. No
+// offset here on purpose: the "Sucher" grid breaks only in a few deliberate
+// places (hero claim, Werkschau, Kontakt), not in every section. The portrait
+// is optional and currently empty (src/data/about.ts), so nothing is rendered
+// for it.
 import { about } from "../data/about";
 ---
 
-<section class="about">
-  <h2 class="about__heading" data-reveal="slide">
+<section class="about" aria-labelledby="about-heading">
+  <h2 id="about-heading" class="about__heading">
     Über mich
   </h2>
   <p class="about__bio" data-reveal="rise">
@@ -20,38 +20,34 @@ import { about } from "../data/about";
 <style>
   .about {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: var(--space-5);
-    padding-block: var(--space-7);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-gutter);
+    padding-block-start: var(--space-section);
   }
 
   .about__heading {
-    grid-column: 1;
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--font-size-lg);
-    margin: 0;
+    grid-column: 1 / span 4;
   }
 
+  /* Lead size, but body weight: 200 would be too thin for running text. The
+     h2 stays larger (heading > lead on every viewport). */
   .about__bio {
-    grid-column: 2;
-    max-width: var(--measure-md);
-    font-size: var(--font-size-lg);
-    line-height: var(--line-height-base);
-    margin: 0;
-    overflow-wrap: break-word;
+    grid-column: 5 / -1;
+    max-width: var(--measure-text);
+    font-size: var(--font-size-lead);
+    line-height: var(--line-height-body);
   }
 
-  /* Siehe docs/progress.md "Erkenntnisse": minmax(0, …) statt bloßer
-     fr-Werte, sonst schrumpft die Spur nicht unter ein langes Wort. */
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
   @media (max-width: 40rem) {
     .about {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .about__heading,
     .about__bio {
       grid-column: 1;
-      margin-top: var(--space-3);
     }
   }
 </style>

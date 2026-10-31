@@ -1,9 +1,10 @@
 # CLAUDE.md — Arbeitsregeln für dieses Repo
 
-Dieses Repo baut die persönliche Single-Page-Website von Basti: eine Visitenkarte für
-einen Video-/Filmschaffenden. Zielgruppe sind potenzielle Auftraggeber und Kontakte, die
-über ihn, seine Arbeiten und seinen Werdegang erfahren und ihn kontaktieren sollen. Die
-Seite ist deutschsprachig, besteht aus einer Seite (keine Unterseiten außer den
+Dieses Repo baut die persönliche Single-Page-Website von Basti: eine Bewerbungsmappe für
+eine Ausbildungsstelle im Video-/Medienbereich. Zielgruppe sind Ausbildende und
+Personalverantwortliche, die Bewerbungen sichten und schnell erfassen wollen, wer er ist,
+was er schon gemacht hat und wie man ihn erreicht; daneben Kontakte aus seinem Umfeld
+(Details: `PRODUCT.md`). Die Seite ist deutschsprachig, besteht aus einer Seite (keine Unterseiten außer den
 rechtlich nötigen) und wird statisch gehostet (Netlify/Vercel/Pages).
 
 Der Bauplan steht in `docs/TASKS.md`. Diese Datei ist das Regelwerk: Design-System,
@@ -98,40 +99,50 @@ Inhalte gehören nach `src/data/`, niemals direkt ins Markup der Sektionen.
 
 ## Design-System
 
-Verbindlicher Gestaltungsrahmen, wörtlich wie vom Auftraggeber festgelegt:
+Verbindlicher Gestaltungsrahmen. Die Verbote stehen wörtlich wie vom Auftraggeber
+festgelegt; Typografie, Farbe und Layout wurden am 2026-10-31 mit dem Nutzer für das
+System **„Sucher"** (Kamera-Sucher/Field-Monitor) neu gefasst. Richtungsvertrag:
+`.impeccable/surfaces/src-pages-index-astro.md`, Produktgrundlage: `PRODUCT.md`.
 
 > **Forbidden:** No Inter, Roboto, Arial, or default system fonts. No purple-to-blue
 > gradients, no centered default heroes, no three-card icon rows with identical padding.
 >
-> **Typography:** Choose expressive character fonts (e.g., Display-Fonts wie *Fraunces*,
-> *Space Grotesk*, *Bricolage Grotesque* oder *Syne* kombiniert mit einer sauberen
-> Grotesk für den Fließtext). Nutze extreme Gewichtungsunterschiede (z. B. 200 vs. 800).
+> **Typography:** Ausdruck entsteht durch extremen Gewichtskontrast und Präzision,
+> nicht durch eine auffällige Schrift. Eine saubere, selbst gehostete Grotesk an beiden
+> Gewichtsenden (200 vs. 800), eine Monospace nur für Messwerte.
 >
 > **Color & Theme:** Commit to a single dominant color with one sharp, high-contrast
 > accent. Store everything in CSS variables.
 >
-> **Layout & Spacing:** Avoid strict symmetrical grids everywhere. Emphasize whitespace,
-> asymmetric layouts, overlapping elements, or unexpected editorial flow.
+> **Layout & Spacing:** Avoid strict symmetrical grids everywhere. Emphasize whitespace
+> and a calmly broken grid: few, deliberate offsets instead of one in every section.
 
 Konkretisierung für dieses Projekt:
 
-- **Display-Font:** Bricolage Grotesque (Variable Font, Gewichtsachse 200–800,
-  optische Größenachse nutzen). Für große Headlines, Claims, Zahlen.
-- **Text-Font:** Archivo (Variable Font). Für Fließtext, Labels, Timeline-Einträge.
+- **Schrift:** Hanken Grotesk (Variable Font) als einzige Textschrift, Gewichte
+  200 / 400 / 800: 800 für Headlines, 200 für Sublines/Claims daneben, 400 nur für
+  Fließtext (200 ist bei 17 px Fließtext zu dünn). Nie die Stufen dazwischen.
+- **Messwerte:** Martian Mono (Variable Font) ausschließlich für Messwerte (Jahr, Rolle,
+  Dauer), in einer einzigen Label-Größe, Versalien, Tabellenziffern. Kein Mono als
+  „Technik-Kostüm" für andere Texte.
 - Beide als `woff2` in `src/fonts/` selbst gehostet, per `@font-face` eingebunden —
   keine `<link>`-Einbindung von fonts.googleapis.com.
-- Gewichte springen extrem (z. B. Headline 800 neben Subline 200), nie homöopathisch
-  abgestuft (300/400/500 nebeneinander ist zu brav für dieses System).
-- **Theme:** zwei vollständige Token-Sätze (hell/dunkel) in `tokens.css`, Start richtet
-  sich nach `prefers-color-scheme`, manueller Umschalter überschreibt und merkt sich die
-  Wahl. Jeweils eine dominante Grundfarbe plus ein einziger scharfer Akzent — kein
-  zweiter oder dritter Akzentton. Entschieden: **„Arbeitsindigo"** — ein warmer,
-  verwaschener Denim-Navy als Akzent auf einer warmen Stein-Fläche (hell) bzw. einem
-  warmen Lehm-Schwarz (dunkel). Werte siehe `docs/progress.md`, endgültig definiert in
-  `src/styles/tokens.css`.
-- **Layout:** Raster wird bewusst gebrochen — versetzte Spalten, überlappende Elemente,
-  unterschiedliche Spaltenbreiten zwischen Sektionen. Kein Abschnitt sieht aus wie der
-  vorherige nur mit anderem Text.
+- **Theme:** zwei vollständige Farbsätze (hell/dunkel) in `tokens.css`, je Rolle ein Paar
+  über `light-dark()` plus `@supports`-Rückfall für Browser ohne `light-dark()`. Start
+  richtet sich nach `prefers-color-scheme`, manueller Umschalter überschreibt und merkt
+  sich die Wahl. Kreideweiß (hell) bzw. Monitor-Schwarz (dunkel) als Fläche, Tinte nahezu
+  rein, **ein einziges Aufnahme-Rot** als Akzent, nur für „aktiv/aufnahmebereit"
+  (Fokusring, Mail-Kontakt mit Aufnahmepunkt, Fortschrittslinie). Kein zweiter Akzentton.
+- **Form:** Radius 0 überall; das einzige Runde ist der Aufnahmepunkt. Haarlinien-
+  Eckwinkel statt Kästen. Aktiv = geschlossener Rahmen (durchgezogene Linie), inaktiv =
+  Eckwinkel — Zustand über die Linienart, nicht über eine zweite Farbe.
+- **Raster:** jeder Abstand ein Vielfaches von 4 px (`--space-*`). Gemeinsames
+  12-Spalten-Raster, ruhig gebrochen: wenige bewusste Versatzbewegungen (Hero-Claim,
+  Werkschau, Kontakt) statt in jeder Sektion. Gemeinsamer Grundtakt `--space-section`,
+  Dichte variiert bewusst (luftige Werkschau, dichter Lebenslauf). Kein Abschnitt sieht
+  aus wie der vorherige nur mit anderem Text.
+- **Hierarchie:** `h2` (`--font-size-heading`) ist größer als jeder Text ihrer Sektion.
+  Keine Abschnittsnummern, keine Kicker über Überschriften.
 
 **So nicht** (konkrete Negativbeispiele, zur Selbstprüfung vor jedem Commit):
 1. Ein zentrierter Hero mit Logo oben, Headline mittig, Subline darunter, Button darunter
@@ -378,7 +389,7 @@ was in der Zwischenzeit passiert ist.
   <präzise Beschreibung der Gabelung + die erwogenen Lesarten/Optionen>
 
   Entscheide, wenn möglich, im Sinne des Projektziels aus CLAUDE.md (Design-System,
-  harte Regeln, bisherige Entscheidungen wie "Arbeitsindigo"). Bevorzuge die Option,
+  harte Regeln, bisherige Entscheidungen wie das Design-System "Sucher"). Bevorzuge die Option,
   die sich am leichtesten wieder ändern lässt, falls beide gleich gut vertretbar sind.
 
   Entscheide NICHT, sondern sag das klar, wenn:
@@ -455,7 +466,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Identität | Vollständiger Name / Künstlername | Hero, `Person`-Metadaten, Footer |
 | Identität | Claim/Einzeiler für den Hero | Hero |
 | Identität | Domain | Meta-Tags, Open-Graph-URLs, Sitemap-Basis |
-| Design | ~~Konkrete Akzentfarbe~~ — entschieden: Arbeitsindigo, siehe `docs/progress.md` | `tokens.css` |
+| Design | ~~Konkrete Akzentfarbe~~ — entschieden: Design-System „Sucher" (Aufnahme-Rot auf Kreideweiß/Monitor-Schwarz, 2026-10-31; ersetzt „Arbeitsindigo"), siehe `PRODUCT.md` und `src/styles/tokens.css` | `tokens.css` |
 | Über mich | Biografietext | Sektion „Über mich" |
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
 | Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Embed-URL (`player.vimeo.com/video/{id}` oder `www.youtube-nocookie.com/embed/{id}` — kein Watch-Link) | Werkschau |

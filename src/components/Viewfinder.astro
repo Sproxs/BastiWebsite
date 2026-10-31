@@ -1,0 +1,74 @@
+---
+// Viewfinder marks (design system "Sucher"): four hairline corner marks
+// around the parent element, which must be `position: relative`. Purely
+// decorative, hidden from assistive technology.
+//
+// - Default: corner marks only, the inactive / standby state.
+// - `focus`: also renders the closed frame (the active state) and takes part
+//   in the one authored motion moment (motion.css): the marks start slightly
+//   open and close into a frame while the subject is fully in view. Without
+//   motion (reduced motion, no support, no JS) the marks simply stay open.
+// - `flush`: the marks sit on the parent's edges instead of just outside.
+interface Props {
+  focus?: boolean;
+  flush?: boolean;
+}
+
+const { focus = false, flush = false } = Astro.props;
+---
+
+<span
+  class:list={["viewfinder", { "viewfinder--flush": flush }]}
+  aria-hidden="true"
+  data-viewfinder={focus ? "focus" : undefined}
+>
+  <span class="viewfinder__corners"></span>
+  {focus && <span class="viewfinder__frame" />}
+</span>
+
+<style>
+  .viewfinder {
+    position: absolute;
+    inset: calc(-1 * var(--viewfinder-offset));
+    pointer-events: none;
+  }
+
+  .viewfinder--flush {
+    inset: 0;
+  }
+
+  .viewfinder__corners,
+  .viewfinder__frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Eight hairline arms, two per corner, drawn as background layers so the
+     whole set is one element (one transform for the closing motion). */
+  .viewfinder__corners {
+    background:
+      linear-gradient(var(--color-ink), var(--color-ink)) left top /
+        var(--corner-arm) var(--line-hair),
+      linear-gradient(var(--color-ink), var(--color-ink)) left top /
+        var(--line-hair) var(--corner-arm),
+      linear-gradient(var(--color-ink), var(--color-ink)) right top /
+        var(--corner-arm) var(--line-hair),
+      linear-gradient(var(--color-ink), var(--color-ink)) right top /
+        var(--line-hair) var(--corner-arm),
+      linear-gradient(var(--color-ink), var(--color-ink)) left bottom /
+        var(--corner-arm) var(--line-hair),
+      linear-gradient(var(--color-ink), var(--color-ink)) left bottom /
+        var(--line-hair) var(--corner-arm),
+      linear-gradient(var(--color-ink), var(--color-ink)) right bottom /
+        var(--corner-arm) var(--line-hair),
+      linear-gradient(var(--color-ink), var(--color-ink)) right bottom /
+        var(--line-hair) var(--corner-arm);
+    background-repeat: no-repeat;
+  }
+
+  /* Closed frame = active state. Hidden at rest; motion.css fades it in. */
+  .viewfinder__frame {
+    border: var(--line-strong) solid var(--color-ink);
+    opacity: 0;
+  }
+</style>

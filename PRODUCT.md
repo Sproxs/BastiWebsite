@@ -1,0 +1,61 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Primary: Ausbilderinnen, Ausbilder und Personalverantwortliche von Betrieben, die eine
+Ausbildungsstelle im Video-/Medienbereich vergeben. Sie öffnen die Seite meist aus einer
+Bewerbung heraus (Link im Anschreiben oder Lebenslauf), vergleichen mehrere Bewerbungen
+und wollen schnell einschätzen: Wer ist das, was hat er schon gemacht, kann man ihm
+etwas anvertrauen?
+
+Secondary: Kontakte aus Bastis Umfeld, die seine Arbeiten sehen wollen.
+
+## Product Purpose
+
+Persönliche Single-Page-Website von Basti als Portfolio zur Bewerbung um eine
+Ausbildungsstelle. Erfolg heißt: Die Lesenden nehmen ihn als verlässlichen, ernsthaften
+Bewerber wahr, sehen seine bisherigen Videoarbeiten und nehmen Kontakt auf.
+
+## Positioning
+
+Ein Einsteiger ohne festgelegte Genre-Richtung, der bereits eigenständig Videos umgesetzt
+hat. Die Seite soll Verlässlichkeit vermitteln („mit dem läuft es ruhig und
+professionell"), nicht eine fertige künstlerische Handschrift behaupten.
+
+## Capabilities and Constraints
+
+- Deutschsprachig, eine Seite plus Impressum und Datenschutz, statisch gehostet (Astro).
+- Keine externen Requests vor Nutzerinteraktion (DSGVO ohne Cookie-Banner); Videos nur
+  als Zwei-Klick-Embed.
+- Regeln und Stack im Detail: `CLAUDE.md`.
+
+## Brand Commitments
+
+- Ton: ruhig, sorgfältig, glaubwürdig. Nicht laut, nicht effektverliebt — Bewegung und
+  Gestaltung dürfen nie von den Arbeiten ablenken (Nutzerangabe, 2026-10-31).
+- Gewünschter Gesamteindruck laut Nutzer: modern, minimalistisch, hohe Kontraste, edel.
+
+## Evidence on Hand
+
+Bestätigte Arbeiten (noch ohne Titel, Jahr, Poster oder Embed-URL): ein Reisevlog und ein
+Video von einem Autotreffen. Alle weiteren Inhalte (Name, Bio, Timeline, Kontakt) fehlen
+noch und sind im Platzhalter-Register von `CLAUDE.md` geführt. Nichts davon darf
+erfunden werden.
+
+## Product Principles
+
+1. Die Arbeiten führen, die Oberfläche tritt zurück.
+2. Verlässlichkeit zeigen statt behaupten: sauber, konsistent, fehlerfrei.
+3. Schnell erfassbar für jemanden, der viele Bewerbungen sichtet.
+4. Ehrlich mit dem Stand: Einsteiger, keine aufgeblasenen Ansprüche.
+
+## Accessibility & Inclusion
+
+WCAG AA in beiden Themes, Tastaturbedienbarkeit, `prefers-reduced-motion` schaltet
+Animation ab, ab 360 px Breite ohne horizontalen Scroll (Details: `CLAUDE.md`).

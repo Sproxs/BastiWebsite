@@ -32,26 +32,26 @@ const { name, address, contact } = legal.impressum;
 </SiteShell>
 
 <style>
+  /* Read mode: one reading column at the text measure, shifted off the page
+     axis by a fixed step of the 4px module. Headings and wrapping come from
+     base.css. */
   .legal {
-    max-width: var(--measure-md);
-    padding-block: var(--space-7);
-    /* Versetzt statt mittig: bricht die Achse der Startseite bewusst auf. */
-    margin-inline-start: var(--space-7);
+    max-width: var(--measure-text);
+    padding-block: var(--space-9) var(--space-section);
+    margin-inline-start: var(--space-8);
     min-width: 0;
   }
 
   .legal__title {
-    font-weight: var(--weight-bold);
     font-size: var(--font-size-display);
-    line-height: var(--line-height-tight);
-    margin: 0 0 var(--space-6);
-    overflow-wrap: anywhere;
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+    margin-block-end: var(--space-8);
   }
 
+  /* Subline at the other weight extreme: 200 next to the 800 title. */
   .legal__subtitle {
-    font-weight: var(--weight-thin);
-    font-size: var(--font-size-xl);
-    margin: 0 0 var(--space-4);
+    font-weight: var(--weight-light);
   }
 
   .legal__list {
@@ -59,21 +59,21 @@ const { name, address, contact } = legal.impressum;
   }
 
   .legal__list dt {
-    font-size: var(--font-size-sm);
-    font-weight: var(--weight-medium);
-    margin-top: var(--space-4);
+    margin-block-start: var(--space-5);
+    font-size: var(--font-size-small);
+    font-weight: var(--weight-heavy);
   }
 
   .legal__list dd {
-    margin: 0;
-    overflow-wrap: anywhere;
+    margin: var(--space-1) 0 0;
   }
 
-  /* Breakpoint-Literal: CSS erlaubt keine Custom Properties in
-     @media-Bedingungen. */
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
   @media (max-width: 40rem) {
     .legal {
       margin-inline-start: 0;
+      padding-block-start: var(--space-7);
     }
   }
 </style>

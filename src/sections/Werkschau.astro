@@ -1,41 +1,43 @@
 ---
-// Werkschau: Projektraster mit Poster-Frames + Zwei-Klick-Video-Embed
-// (Schritt 06 + 07 zusammengeführt, da das Embed die Poster-Fläche jeder
-// Karte ersetzt). Poster-Bild läuft echt über astro:assets — da jedes
-// Projekt in src/data/projects.ts aktuell nur einen TODO(content)-
-// Platzhalterpfad hat (ein roher String, den astro:assets ohnehin nicht
-// optimieren kann — dafür ist immer ein statischer Import zur Build-Zeit
-// nötig), dient ein einziges, unmissverständlich generisches
-// Platzhalterbild (src/assets/poster-placeholder.png) für alle Projekte,
-// bis echte Poster vorliegen (siehe docs/progress.md "Autonome
-// Entscheidungen"). Sobald ein echtes Poster feststeht: in projects.ts
-// statisch importieren und project.poster dort direkt auf den Import
-// setzen (Typ müsste dann von string auf ImageMetadata wechseln) — ein
-// String-Pfad reicht astro:assets grundsätzlich nicht.
-// Raster bewusst gestaffelt statt drei gleich breiter Karten in einer
-// Reihe (CLAUDE.md "So nicht", Punkt 2) — und bewusst anders als Hero/
-// Über-mich (siehe Nachtlauf-Protokoll).
+// Werkschau: one work per row, poster inside the viewfinder marks, title and
+// a mono readout (year · role) below it. Not a card grid: works alternate
+// between a left and an offset right position on the shared 12-column grid,
+// with generous space between them (this is the airy section; Lebenslauf is
+// the dense one). Alternation is cyclic (odd/even), so it keeps working for
+// the 3-6 projects the data model allows.
+//
+// Poster images run through astro:assets. Every project in
+// src/data/projects.ts still has only a TODO(content) path (a raw string that
+// astro:assets cannot optimise; it always needs a static import at build
+// time), so one clearly generic placeholder image
+// (src/assets/poster-placeholder.png) serves all projects until real posters
+// exist (see docs/progress.md "Autonome Entscheidungen"). Once a real poster
+// exists: import it statically in projects.ts and set project.poster to the
+// import (type changes from string to ImageMetadata).
 import { projects } from "../data/projects";
 import placeholderPoster from "../assets/poster-placeholder.png";
 import VideoEmbed from "../components/VideoEmbed.astro";
 ---
 
-<section class="works">
-  <h2 class="works__heading" data-reveal="slide">
+<section class="works" aria-labelledby="works-heading">
+  <h2 id="works-heading" class="works__heading">
     Werkschau
   </h2>
-  <div class="works__grid">
+  <div class="works__list">
     {projects.map((project) => (
-      <article class="work" data-reveal="zoom">
+      <article class="work">
         <VideoEmbed
           poster={placeholderPoster}
           title={project.title}
           videoUrl={project.videoUrl}
-        />
-        <h3 class="work__title">{project.title}</h3>
-        <p class="work__meta">
-          {project.year} · {project.role}
-        </p>
+        >
+          <div class="work__caption">
+            <h3 class="work__title">{project.title}</h3>
+            <p class="work__meta readout">
+              {project.year} · {project.role}
+            </p>
+          </div>
+        </VideoEmbed>
       </article>
     ))}
   </div>
@@ -43,79 +45,51 @@ import VideoEmbed from "../components/VideoEmbed.astro";
 
 <style>
   .works {
-    padding-block: var(--space-7);
+    padding-block-start: var(--space-section);
   }
 
-  .works__heading {
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--font-size-lg);
-    margin: 0 0 var(--space-6);
-  }
-
-  .works__grid {
+  .works__list {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--space-5);
+    column-gap: var(--space-gutter);
+    row-gap: var(--space-10);
   }
 
   .work {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-5);
     min-width: 0;
   }
 
-  .work__title {
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--font-size-base);
-    margin: 0;
-    overflow-wrap: break-word;
+  .work:nth-child(odd) {
+    grid-column: 1 / span 8;
   }
 
-  .work__meta {
-    font-size: var(--font-size-sm);
-    color: var(--color-ink);
-    margin: 0;
+  /* The offset: every second work moves to the right edge. */
+  .work:nth-child(even) {
+    grid-column: 5 / -1;
   }
 
-  /* Gestaffeltes Raster: unterschiedliche Spaltenbreiten und vertikaler
-     Versatz statt dreier gleicher Karten in einer Reihe. Zyklisch über
-     3n, damit die Staffelung auch bei vier bis sechs Projekten
-     weiterläuft (die Spanne aus docs/TASKS.md Schritt 06) statt ab
-     Karte 4 in die automatische Platzierung zu fallen. */
-  .work:nth-child(3n + 1) {
-    grid-column: 1 / 8;
+  .work__caption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack);
   }
 
-  .work:nth-child(3n + 2) {
-    grid-column: 8 / 13;
-    margin-top: var(--space-6);
-  }
-
-  .work:nth-child(3n) {
-    grid-column: 2 / 9;
-    margin-top: var(--space-7);
-  }
-
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
   @media (max-width: 40rem) {
-    .works__grid {
+    .works__list {
       grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-9);
     }
 
-    /* :nth-child(n) trifft jedes Kind und hebt die Spezifität dieser
-       Regel auf die der Versatz-Regeln oben an: `.work` allein ist
-       (0,1,0), `.work:nth-child(3n+1)` ist (0,2,0) — eine Pseudoklasse
-       zählt wie eine Klasse. (Astro ergänzt beim Scopen noch
-       `[data-astro-cid-…]`, das hebt beide gleichermaßen um eins an und
-       ändert am Verhältnis nichts.) Media Queries erhöhen die
-       Spezifität nicht. Ohne diese Angleichung wäre der Reset
-       wirkungslos und die Karten blieben auf dem Handy im versetzten
-       Mehrspalten-Raster stehen. */
+    /* Same specificity as the odd/even rules above (a pseudo-class counts
+       like a class; media queries do not add specificity), so the reset
+       wins by source order. */
     .work:nth-child(n) {
       grid-column: 1;
-      margin-top: 0;
     }
   }
 </style>

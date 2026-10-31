@@ -1,16 +1,15 @@
 ---
-// Kontakt: ausschließlich Links, kein Formular und kein Formular-Dienst
-// (docs/TASKS.md Schritt 09). Fünftes Layoutmuster der Seite: eine große
-// typografische Aussage (E-Mail) mit einer kleinen, versetzten Zeile aus
-// Profil-Links darunter — kein Spaltenraster wie Hero/Über-mich/Werkschau
-// und keine Zeilenliste wie der Lebenslauf.
+// Kontakt: links only, no form and no form service (docs/TASKS.md Schritt
+// 09). The heading sits on the left edge, the mail line and the profile links
+// are offset to the right half of the grid (the last deliberate shift of the
+// page). The mail address is the primary action: rec dot plus accent, like
+// the contact in the hero.
 //
-// Platzhalter werden NICHT als Link gerendert: `href="TODO(content): …"`
-// wäre eine relative URL und würde beim Klick auf einen 404 der eigenen
-// Domain führen; `mailto:TODO(content): …` wäre ein kaputter mailto.
-// Stattdessen erscheint der Platzhaltertext als reiner Text — dieselbe
-// Linie wie beim Video-Embed in Schritt 07 (siehe docs/progress.md
-// "Autonome Entscheidungen").
+// Placeholders are NOT rendered as links: `href="TODO(content): …"` would be
+// a relative URL and lead to a 404 on the own domain; `mailto:TODO(content):
+// …` would be a broken mailto. The placeholder text appears as plain text
+// instead, the same line as the video embed in Schritt 07 (see
+// docs/progress.md "Autonome Entscheidungen").
 import { contact } from "../data/contact";
 import { isHttpsUrl } from "../data/site";
 
@@ -19,85 +18,102 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 const emailIsUsable =
   !isPlaceholder(contact.email) && contact.email.includes("@");
 
-// Gleiche Validierung wie für sameAs im Person-JSON-LD (siehe site.ts).
+// Same validation as sameAs in the Person JSON-LD (see site.ts).
 const linkIsUsable = isHttpsUrl;
 ---
 
-<section class="contact">
-  <h2 class="contact__heading" data-reveal="slide">
+<section class="contact" aria-labelledby="contact-heading">
+  <h2 id="contact-heading" class="contact__heading">
     Kontakt
   </h2>
 
-  {emailIsUsable ? (
-    <a
-      class="contact__email"
-      data-reveal="blur"
-      href={`mailto:${contact.email}`}
-    >
-      {contact.email}
-    </a>
-  ) : (
-    <p class="contact__email contact__email--placeholder" data-reveal="blur">
-      {contact.email}
+  <div class="contact__body" data-reveal="slide">
+    <p class="contact__line">
+      <span class="rec-dot" aria-hidden="true"></span>
+      {emailIsUsable ? (
+        <a class="contact__email" href={`mailto:${contact.email}`}>
+          {contact.email}
+        </a>
+      ) : (
+        <span class="contact__email contact__email--placeholder">
+          {contact.email}
+        </span>
+      )}
     </p>
-  )}
 
-  <ul class="contact__links" role="list">
-    {contact.links.map((link) => (
-      <li class="contact__link-item" data-reveal="rise">
-        {linkIsUsable(link.url) ? (
-          <a
-            class="contact__link"
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {link.label}
-          </a>
-        ) : (
-          <span class="contact__link contact__link--placeholder">
-            {link.label} — {link.url}
-          </span>
-        )}
-      </li>
-    ))}
-  </ul>
+    <ul class="contact__links" role="list">
+      {contact.links.map((link) => (
+        <li class="contact__link-item">
+          {linkIsUsable(link.url) ? (
+            <a
+              class="contact__link"
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {link.label}
+              <span class="contact__external">(öffnet neuen Tab)</span>
+            </a>
+          ) : (
+            <span class="contact__link contact__link--placeholder">
+              {link.label} — {link.url}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
 
 <style>
   .contact {
-    padding-block: var(--space-7);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-gutter);
+    padding-block: var(--space-section);
   }
 
   .contact__heading {
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--font-size-lg);
-    margin: 0 0 var(--space-5);
+    grid-column: 1 / -1;
   }
 
+  .contact__body {
+    grid-column: 5 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .contact__line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  /* Lead size, light weight: large, but below the h2 (heading > lead). */
   .contact__email {
-    display: block;
+    display: inline-flex;
+    align-items: center;
     min-height: var(--touch-target-min);
-    font-family: var(--font-display);
-    font-weight: var(--weight-thin);
-    font-size: var(--font-size-xl);
-    line-height: var(--line-height-tight);
+    min-width: 0;
+    font-size: var(--font-size-lead);
+    font-weight: var(--weight-light);
+    line-height: var(--line-height-heading);
+  }
+
+  .contact__email--placeholder {
     color: var(--color-ink);
-    margin: 0;
-    overflow-wrap: anywhere;
   }
 
   .contact__links {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
-    margin: var(--space-6) 0 0;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
     padding: 0;
-    /* Versetzt statt bündig unter der E-Mail — bricht die Achse der
-       Sektion bewusst auf. */
-    padding-inline-start: var(--space-7);
   }
 
   .contact__link-item {
@@ -107,31 +123,34 @@ const linkIsUsable = isHttpsUrl;
   .contact__link {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-2);
     min-height: var(--touch-target-min);
     min-width: var(--touch-target-min);
-    font-size: var(--font-size-sm);
-    color: var(--color-ink);
     max-width: 100%;
-    overflow-wrap: anywhere;
+    font-size: var(--font-size-small);
+    color: var(--color-ink);
   }
 
-  /* Externe Links sichtbar als solche kennzeichnen. */
-  a.contact__link::after {
-    content: " ↗";
+  /* External links say so in words (no icon glyph), in the muted tone. */
+  .contact__external {
+    color: var(--color-muted);
   }
 
-  .contact__email--placeholder,
   .contact__link--placeholder {
-    /* Platzhalter sind kein Link — sie dürfen auch nicht wie einer
-       aussehen. */
+    /* Placeholders are not links and must not look like one. */
     text-decoration: none;
   }
 
-  /* Breakpoint-Literal: CSS erlaubt keine Custom Properties in
-     @media-Bedingungen. */
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
   @media (max-width: 40rem) {
-    .contact__links {
-      padding-inline-start: 0;
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact__heading,
+    .contact__body {
+      grid-column: 1;
     }
   }
 </style>

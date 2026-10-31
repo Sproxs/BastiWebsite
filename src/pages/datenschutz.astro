@@ -25,32 +25,33 @@ const paragraphs = legal.datenschutzText
 </SiteShell>
 
 <style>
+  /* Read mode: one reading column at the text measure, shifted off the page
+     axis by a fixed step of the 4px module. Headings and wrapping come from
+     base.css. */
   .legal {
-    max-width: var(--measure-md);
-    padding-block: var(--space-7);
-    /* Versetzt statt mittig: bricht die Achse der Startseite bewusst auf. */
-    margin-inline-start: var(--space-7);
+    max-width: var(--measure-text);
+    padding-block: var(--space-9) var(--space-section);
+    margin-inline-start: var(--space-8);
     min-width: 0;
   }
 
   .legal__title {
-    font-weight: var(--weight-bold);
     font-size: var(--font-size-display);
-    line-height: var(--line-height-tight);
-    margin: 0 0 var(--space-6);
-    overflow-wrap: anywhere;
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+    margin-block-end: var(--space-8);
   }
 
-  .legal__text {
-    margin: 0 0 var(--space-4);
-    overflow-wrap: anywhere;
+  .legal__text + .legal__text {
+    margin-block-start: var(--space-4);
   }
 
-  /* Breakpoint-Literal: CSS erlaubt keine Custom Properties in
-     @media-Bedingungen. */
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
   @media (max-width: 40rem) {
     .legal {
       margin-inline-start: 0;
+      padding-block-start: var(--space-7);
     }
   }
 </style>

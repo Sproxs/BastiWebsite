@@ -1,64 +1,109 @@
 ---
-// Hero: bewusst kein Bild/Video (siehe CLAUDE.md "Video-Konzept" — rein
-// typografisch). Asymmetrisch statt zentriert, extreme Gewichtsspanne
-// zwischen Name (800) und Claim (200), siehe docs/TASKS.md Schritt 04.
+// Hero, first viewport of the "Sucher" system (direction contract in
+// .impeccable/surfaces/src-pages-index-astro.md): corner marks around the
+// whole frame, the name in 800 top left across more than half the width, the
+// claim in 200 below it and offset to the right, the centre left free, and
+// the mail contact as the only red element bottom right. No image, no video
+// (CLAUDE.md "Video-Konzept": the hero is purely typographic).
+//
+// Placeholders are never rendered as links (same line as Kontakt.astro):
+// a mailto: with a TODO(content) value would be a broken link.
+import Viewfinder from "../components/Viewfinder.astro";
 import { site } from "../data/site";
+import { contact } from "../data/contact";
+
+const emailIsUsable =
+  !contact.email.startsWith("TODO(content)") && contact.email.includes("@");
 ---
 
-<section class="hero" data-hero>
-  <h1 class="hero__name" data-scrub="hero-name">
+<section class="hero" data-hero aria-labelledby="hero-name">
+  <Viewfinder flush />
+  <h1 id="hero-name" class="hero__name" data-scrub="hero">
     {site.name}
   </h1>
-  <p class="hero__claim" data-scrub="hero-claim">
+  <p class="hero__claim" data-scrub="hero">
     {site.claim}
+  </p>
+  <p class="hero__contact">
+    <span class="rec-dot" aria-hidden="true"></span>
+    {emailIsUsable ? (
+      <a class="hero__mail" href={`mailto:${contact.email}`}>
+        {contact.email}
+      </a>
+    ) : (
+      <span class="hero__mail hero__mail--placeholder">{contact.email}</span>
+    )}
   </p>
 </section>
 
 <style>
   .hero {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-5);
-    padding-block: var(--space-8) var(--space-7);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--space-gutter);
+    min-height: var(--size-viewfinder);
+    padding: var(--space-8) var(--space-gutter) var(--space-6);
   }
 
   .hero__name {
-    grid-column: 1 / -1;
-    font-family: var(--font-display);
-    font-weight: var(--weight-bold);
-    font-size: var(--font-size-hero);
-    line-height: var(--line-height-tight);
-    margin: 0;
-    overflow-wrap: break-word;
+    grid-column: 1 / span 9;
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
   }
 
+  /* Offset into the right half: the one deliberate shift of the first
+     viewport. */
   .hero__claim {
-    grid-column: 2 / -1;
-    font-family: var(--font-display);
-    font-weight: var(--weight-thin);
-    font-size: var(--font-size-xl);
-    line-height: var(--line-height-tight);
-    color: var(--color-ink);
-    margin: calc(-1 * var(--space-4)) 0 0;
-    overflow-wrap: break-word;
+    grid-column: 5 / -1;
+    margin-block-start: var(--space-6);
+    font-size: var(--font-size-heading);
+    font-weight: var(--weight-light);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
   }
 
-  /* Breakpoint ist ein notwendiges Literal: CSS erlaubt keine Custom
-     Properties in @media-Bedingungen, daher hier keine var()-Referenz
-     möglich — kein versehentlich übersehener Design-Wert. */
+  .hero__contact {
+    grid-column: 7 / -1;
+    grid-row: 4;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    font-size: var(--font-size-small);
+  }
+
+  .hero__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    min-width: 0;
+  }
+
+  .hero__mail--placeholder {
+    color: var(--color-ink);
+  }
+
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
   @media (max-width: 40rem) {
     .hero {
-      /* minmax(0, 1fr) statt 1fr: eine bloße 1fr-Spur hat implizit
-         min-width:auto (intrinsische Inhaltsbreite) und schrumpft nicht
-         unter ein langes Wort — exakt derselbe Mechanismus, der den
-         360px-Overflow verursacht hat (siehe main { min-width: 0 } in
-         base.css). */
       grid-template-columns: minmax(0, 1fr);
+      padding-block-start: var(--space-7);
     }
 
-    .hero__claim {
+    .hero__name,
+    .hero__claim,
+    .hero__contact {
       grid-column: 1;
-      margin-top: var(--space-3);
+    }
+
+    .hero__contact {
+      justify-self: start;
     }
   }
 </style>

@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-10-20
+Letzte Aktualisierung: 2026-10-31 (Schritt 16 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,9 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
+Schritt 17 — `Header.astro` mit mitlaufender Sprungnavigation (Gate siehe `docs/TASKS.md`). Erster Handgriff: `<header>` aus `SiteShell.astro` in `src/components/Header.astro` herauslösen; dabei Header-Innenabstand an `--space-gutter` angleichen (in Schritt 16 noch `--space-6`, Ränder leicht versetzt) und den ThemeToggle-Hover (noch `border-color`-Transition ohne `@media (hover)`) umbauen.
+
+Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
 ## Abgeschlossene Schritte
 
@@ -76,8 +78,28 @@ Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzh
 | 13 — Audit | 2026-10-14 | Bestanden (1. Prüfrunde) | `8107229` |
 | 14 — Deploy-Dokumentation | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 14" |
 | 15 — Cloudflare-Pages-Konfiguration | 2026-10-20 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 15" |
+| 16 — Design-System „Sucher" übernehmen | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 16" |
 
 ## Offene Entscheidungen des Nutzers
+
+- **Design-System „Sucher" — in Schritt 16 umgesetzt** (2026-10-31). Offen zur Bestätigung durch den Nutzer (vom Umsetzer reversibel entschieden): Mail-Kontakt zusätzlich unten rechts im Hero (`.hero__contact`, Adresse steht damit zweimal auf der Seite); externe Links tragen „(öffnet neuen Tab)" statt „↗" (erst sichtbar mit echten Links); `CLAUDE.md` „Animation & Motion" spricht noch von „ausdrucksstarker, ausgeprägter Bewegung" — Spannung zu `PRODUCT.md` „ruhig".
+  Ursprünglicher Eintrag:
+  Nutzer wollte das UI-System komplett erneuern (modern, minimalistisch, hohe Kontraste,
+  edel, ein Akzent). Dabei neu bestätigt: Die Seite ist eine **Bewerbungsmappe für eine
+  Ausbildungsstelle**, Zielgruppe sind Ausbildende statt Auftraggeber. Bestätigte
+  Arbeiten: ein Reisevlog und ein Autotreffen-Video (ohne Details). Siehe `PRODUCT.md`.
+  Gewählte Richtung (impeccable): Kamera-Sucher/Field-Monitor. Kreideweiß/Monitor-Schwarz,
+  ein Aufnahme-Rot, Radius 0, Hanken Grotesk 200/800 + Martian Mono für Messwerte.
+  Entwurf: `src/styles/tokens.next.css` (nirgends importiert); Richtungsvertrag:
+  `.impeccable/surfaces/src-pages-index-astro.md`. **Freigegeben** 2026-10-31 → als
+  Schritt 16 in `docs/TASKS.md` angelegt (Header: Schritt 17);
+  **Nachgeschärft 2026-10-31** nach Abgleich mit dem Audit (fehlende Befunde, 36 fehlende
+  Tokens im Entwurf, kein Fließtextgewicht, kein light-dark()-Rückfall). Entscheidungen
+  dazu: Auftraggeber-Zitat in CLAUDE.md wird für Sucher neu gefasst (Hanken Grotesk
+  bleibt); gebrochenes Raster bleibt, aber ruhiger; Header sticky mit
+  aria-current="location"; Fortschrittsbalken bleibt im Aufnahme-Rot. Selbst festgelegt
+  (in TASKS.md begründet): kein Hamburger-Menü, kein weiches Scrollen bei Ankern. dabei `CLAUDE.md` (Zielgruppe,
+  Design-System: Fonts, „Arbeitsindigo") anpassen, Fonts holen, Sektionen migrieren.
 
 - ~~**Akzentfarbe** (hell + dunkel)~~ — entschieden am 2026-10-11: **„Arbeitsindigo"**.
   Dem Nutzer wurden mehrere Richtungen als Artifact mit echten Hero-Mockups in Hell/Dunkel
@@ -128,7 +150,7 @@ Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzh
 - **2026-10-12 00:00, Schritt 06:** `astro:assets` verlangt echte Bilddateien, aber
   jedes `projects[].poster` ist nur ein `TODO(content)`-String. **Entscheidung:** eine
   einzige, unmissverständlich generische Platzhaltergrafik (`src/assets/
-  poster-placeholder.png`, flächig in Arbeitsindigo-Tönen, „PLATZHALTER"-Beschriftung,
+  poster-placeholder.png`, damals flächig in Arbeitsindigo-Tönen — seit Schritt 16 neu erzeugt in Monitor-Schwarz mit Eckwinkeln, ohne Streifen —, „PLATZHALTER"-Beschriftung,
   diagonales Streifenmuster — kein Mock-Still) wird echt über `astro:assets`
   (`<Image>`) eingebunden, solange `poster` mit `TODO(content)` beginnt; die
   Projektdaten selbst bleiben unverändert Platzhalter. Begründung: Der Gate-Satz
@@ -331,6 +353,8 @@ Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzh
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 16 (Sucher):** Fonts aus `@fontsource-variable/hanken-grotesk` 5.3.0 und `@fontsource-variable/martian-mono` 5.3.0 (`files/*-latin-wght-normal.woff2`, OFL 1.1), nur im Scratch-Ordner installiert, keine Projektabhängigkeit. `light-dark()`-Rückfall lässt sich in Chromium testen, indem man alle HTML/CSS-Antworten per `page.route` von `light-dark(` auf `light-dark-x(` umschreibt. Testwerte (z. B. Video-URL) nur per `page.route` ins HTML, nie in `src/data`. `setContent` lädt keine `file://`-Fonts — Grafiken (OG-Bild, Poster-Platzhalter) über eine HTML-Datei per `goto` erzeugen. Astro verschluckt den Zeilenumbruch zwischen zwei JSX-Ausdrücken (Footer zeigte „© 2026TODO…") — beide in einen Template-String. Lange Shell-Heredocs mit JS/Markdown brechen im Bash-Tool mit „unexpected EOF" ab — Dateien mit dem Write-Tool schreiben. Skills liegen in `.agents/skills/` (impeccable, emilkowalski), seit Schritt 16 versioniert.
+
 - Touch-Ziele: Token `--touch-target-min` (2.75rem) für alle Links/Buttons verwenden. Ein Prüf-Agent hat einmal `taskkill /IM node.exe` ausgeführt — Prüfern ausdrücklich verbieten, fremde Prozesse zu beenden.
 - `SiteShell.astro` (src/components) ist die gemeinsame Seitenhülle (Anti-FOUC-Script, Header, Footer mit Rechtslinks, `title`-Prop). Titel der Seiten enthalten fest „Basti" (Platzhalter) — bei Schritt 12 auf `site.name` umstellen, sobald Name existiert. Footer-Links sind absolut (`/impressum/`), setzen Hosting an der Domain-Wurzel voraus.
 - Motion: `html[data-motion="io"]` schaltet vom nativen `animation-timeline: view()`-Pfad auf den IntersectionObserver-Fallback (nur wenn `CSS.supports` false und kein reduced-motion). Alles in `@media (prefers-reduced-motion: no-preference)`. Scroll-gebundene Animationen mit Endzustand-Range <100 % lassen fokussierte/teilsichtbare Elemente halb eingeblendet — deshalb `:focus-within`-Ausnahme. Prüf-Server nie auf Port 4399 (fremder Prozess dort). Prüfer müssen dist frisch bauen (ein Prüfer testete einmal eine veraltete dist-Kopie).
@@ -382,6 +406,11 @@ Kein offener Bauschritt. Nächste Aufgaben: Inhalte von Basti einpflegen (Platzh
   Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
 ## Letzte Abnahmeprüfung
+
+### Schritt 16 (2026-10-31, eine Runde, frischer Agent)
+
+- Runde 1: bestanden, keine blockierenden Befunde. Geprüft u. a. per Playwright: 3 Seiten × 360/390/1440 px × 4 Theme-Zustände × mit/ohne emulierten `light-dark()`-Rückfall; 0 Kontrastfehler in 112 Kombinationen, 0 externe Requests, 0 Konsolenfehler, reduced motion ohne Animation, IO-Fallback ohne Hänger.
+- Hinweise ohne Regelverstoß: (1) Sektionsabstände zwischen den Sektionen sind gleich (`--space-section`), die Dichte variiert nur innerhalb (Werkschau `--space-10`, Lebenslauf `--space-5`) — streng gelesen nur teilweise „nicht jede Sektion bekommt denselben Abstand"; (2) ThemeToggle-Hover gehört zu Schritt 17; (3) langer TODO-Name bricht bei 360 px im Wort um (nur Platzhalter).
 
 ### Schritt 15 (2026-10-20, zwei Runden, jeweils frischer Agent)
 

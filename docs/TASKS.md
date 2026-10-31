@@ -567,3 +567,62 @@ Parallax-Ebenen, „magnetische" Buttons, Mauszeiger-Fadenkreuz, weiches Scrolle
 - Bewegungsprüfung nach `review-animations` ohne offenen Befund.
 
 **Status:** fertig — Abnahme bestanden (2026-10-31, 2. Prüfrunde), Commit siehe Git-Log ("Step 19")
+
+## 20 — Feinschliff Bewegung nach Nutzer-Feedback
+
+**Zweck:** Drei Punkte aus der Sichtung von Schritt 19 durch den Nutzer (2026-10-31)
+beheben. Analyse nach impeccable `animate` und emilkowalski `review-animations`/`animate`
+(Browser-Nachstellung mit verlangsamter Wiedergabe). Grenzen aus Schritt 19 gelten
+unverändert (nur `transform`/`opacity`/`filter`, Tokens, reduzierte Bewegung = aus,
+Tastatur sofort, Hover gegated, kein CLS, Header-Höhe unverändert).
+
+**Entscheidungen des Nutzers (2026-10-31):** alle drei Korrekturen wie vorgeschlagen;
+Punkt im Theme-Umschalter in beiden Zuständen rot gefüllt.
+
+**Umfang:**
+1. **Einschalt-Sequenz im Hero zu schnell, wirkt nicht.** Befund: Unschärfe 8px → 0 in
+   500 ms mit `--ease-out` ist nach ~150 ms praktisch weg (nur ein Flackern); Eckwinkel
+   schwingen nur 4 %; alles startet fast gleichzeitig, keine Ursache-Wirkung-Folge.
+   Neu: eine lesbare Abfolge von ca. 1,5 s gesamt (impeccable: bewusst gestalteter
+   Einstiegsmoment). (a) Eckwinkel starten deutlich weiter von ihrer Endlage entfernt als in
+   Schritt 19 (Startabstand je Ecke waagerecht und senkrecht mindestens doppelt so groß
+   wie mit `scale(1.04)`, bei jeder Breite ab 360 px) und „suchen" sichtbar (mehr als
+   eine Gegenbewegung) bevor sie einrasten. Nach oben begrenzt die Header-Linie den
+   Platz (Hero-Abstand `--space-4`): die Ecken dürfen sie nie berühren, deshalb darf die
+   Suche auch von innen (zu eng) beginnen und nach außen überschießen, ca. 0,7 s, `--ease-in-out`;
+   (b) erst wenn sie einrasten, zieht der Name Schärfe (stärkere Anfangsunschärfe,
+   ca. 0,7 s, `--ease-in-out`, weil eine Bewegung auf dem Bildschirm, keine
+   Ein-/Ausblendung); (c) der Claim folgt kurz versetzt; (d) zuletzt geht der
+   Aufnahmepunkt an. Text bleibt durchgehend `opacity: 1` (sofort lesbar, LCP). Alle
+   Werte als Tokens; Scrub (`data-scrub`) und Fokus-Moment unberührt.
+2. **Punkt im Theme-Umschalter wird im hellen Modus zum Kreis.** Befund: „aus" wird als
+   1px-Umriss eines 8px-Punkts gezeichnet und liest sich wie ein „o"/Fehler. Neu: der
+   Punkt ist in beiden Zuständen rot gefüllt (Nutzerentscheidung); den Zustand trägt
+   `aria-pressed`. Kommentar in `ThemeToggle.astro` anpassen.
+3. **Rahmen um die Video-Poster sieht beim Hover falsch aus.** Befund: Hover skaliert den
+   ganzen `.viewfinder` (Eckwinkel + geschlossener Rahmen) auf 0.98; bei ~860px
+   Posterbreite sind das ~17px je Seite, der Rahmen sitzt aber nur `--viewfinder-offset`
+   außerhalb und rutscht ins Bild, wird auf dunklem Poster zur schiefen, halb verdeckten
+   Kante, die Linie wird durch die Skalierung unscharf. Neu: beim Hover wird nichts am
+   Sucher skaliert; stattdessen rücken die vier Eckwinkel einzeln um einen festen
+   Abstand (Token, wenige px) nach innen (`translate`), unabhängig von der Postergröße,
+   ohne je ins Bild zu ragen; Linienstärke bleibt. Der geschlossene Rahmen des
+   Fokus-Moments bleibt in Lage und Stärke unverändert. REC-Zeile und vorrückender
+   Play-Knopf bleiben. Fokus-Moment (`data-viewfinder="focus"`) darf nicht brechen.
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund,
+  `npx prettier --check src`.
+- Einschalt-Sequenz: Bildfolge mit verlangsamter Wiedergabe zeigt die Reihenfolge
+  Eckwinkel suchen → einrasten → Name scharf → Claim → Punkt; Gesamtdauer 1,3–1,7 s;
+  Name nie unter `opacity: 1`.
+- Umschalter: Punkt hell und dunkel gefüllt rot (Screenshot beider Themes);
+  `aria-pressed` korrekt.
+- Poster-Hover: Screenshot Ruhe/Mitte/Ende bei 360 und 1440 px in beiden Themes — kein
+  Teil des Rahmens oder der Eckwinkel überlappt das Posterbild, Linien scharf (keine
+  Skalierung im berechneten `transform` des Suchers); Fokus-Moment weiter intakt.
+- Reduzierte Bewegung: nichts davon läuft; ohne JS alles scharf; CLS 0; Konsole leer;
+  nur eigene Domain; 360 px ohne horizontalen Scroll; Kontrast AA in beiden Themes.
+- Bewegungsprüfung nach `review-animations` ohne offenen Befund.
+
+**Status:** fertig — Abnahme bestanden (2026-10-31, 2. Prüfrunde), Commit siehe Git-Log ("Step 20")

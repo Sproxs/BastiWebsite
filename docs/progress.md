@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–19 fertig).
+Kein offener Bauschritt (01–20 fertig).
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -81,7 +81,8 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 16 — Design-System „Sucher" übernehmen | 2026-10-31 | Bestanden (1. Prüfrunde) | `152fa7b` |
 | 17 — Header neu mit Sprungnavigation | 2026-10-31 | Bestanden (1. Prüfrunde) | `85b698d` |
 | 18 — Rückfragen 16/17: deutsche Anker, „↗" | 2026-10-31 | Bestanden (1. Prüfrunde) | `bade2aa` |
-| 19 — Bewegungsschicht: Kamera-Effekte | 2026-10-31 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 19" |
+| 19 — Bewegungsschicht: Kamera-Effekte | 2026-10-31 | Bestanden (2. Prüfrunde) | `ecad119` |
+| 20 — Feinschliff Bewegung nach Nutzer-Feedback | 2026-10-31 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 20" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -360,6 +361,11 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 20) Windows mit ausgeschalteten „Animationseffekten" meldet `prefers-reduced-motion: reduce` → die Seite zeigt dann bewusst keine Bewegung. Beim Sichten DevTools → Rendering → `prefers-reduced-motion: no-preference` emulieren; in Playwright `reducedMotion: 'no-preference'` explizit setzen.
+- (Schritt 20) Hero-Sucher ist ein Größen-Container (`container-type: size` in motion.css), damit der Einschalt-Startabstand in `cqw`/`cqh` skaliert. Er muss absolut mit `inset: 0` positioniert bleiben, sonst verändert die Größeneinschränkung sein Layout.
+- (Schritt 20) Viewfinder hat vier eigene Ecken (`.viewfinder__corner--tl/tr/bl/br`, Richtung über `--vf-x`/`--vf-y`); Hover und Einschalt-Suche verschieben Ecken einzeln, der Fokus-Moment skaliert weiter den Träger `.viewfinder__corners`. Nie den ganzen `.viewfinder` skalieren (Rahmen rutscht ins Bild).
+- (Schritt 20) Einschalt-Animationen per `currentTime` ansteuern nur nach Filter `a.timeline === document.timeline` (Scroll-Timeline-Animationen werfen sonst).
+
 - (Schritt 19) Der Build-Minifier schreibt Zeit-Tokens um (`200ms` → `.2s`). Dauern im Script nie mit bloßem `parseFloat` lesen, sondern einheitenbewusst.
 - (Schritt 19) Sprünge (Anker-Klick/Enter, Hash beim Laden, `hashchange`, `popstate`) setzen `data-instant` auf `<html>` (motion.ts); motion.css schaltet damit im IO-Fallback alle Reveal-Übergänge ab, die nächste Eingabe nimmt es zurück. Analog `nav.dataset.instant` in Header.astro für den Gleitrahmen.
 - (Schritt 19) Verschluss-Balken sind Geschwister des Theme-Buttons, nicht Kinder: dessen `:active`-Transform würde sonst `position: fixed` einfangen.
@@ -425,6 +431,8 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
   Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
 ## Letzte Abnahmeprüfung
+
+2026-10-31 — Schritt 20: **BESTANDEN** (2. Prüfrunde). 1. Runde: nicht bestanden — Hero-Eckwinkel starteten auf Desktop kaum weiter offen als in Schritt 19; Vorgabe präzisiert (≥ 2× Startabstand, Suche darf von innen beginnen), behoben über `cqw`/`cqh` (×2,5 an jeder Breite, Header-Linie nie näher als in Ruhe). Randnotiz: Die Schärfe des Namens beginnt 100 ms vor dem Einrasten (bei Einrasten noch 98,6 % unscharf); bei wörtlicher Lesart Verzögerung auf 700 ms.
 
 2026-10-31 — Schritt 19: **BESTANDEN** (2. Prüfrunde). 1. Runde: nicht bestanden — im IO-Fallback blieben Überschriften nach einem Ankersprung ~400 ms unscharf; behoben über `data-instant`. `--ease-hover` für reine Hover-Zustände in TASKS.md ausdrücklich erlaubt. Hinweise ohne Regelverstoß: Enter während der 200-ms-Schließphase eines Mausklicks kehrt den Verschluss animiert um; Poster-Hover-Zeile zeigt bis zu echten Projektdaten nur „REC“. Ungetestet: Safari/Firefox, echte Touch-Geräte, Blur-Leistung auf schwachen Geräten.
 

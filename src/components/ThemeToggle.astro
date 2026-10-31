@@ -5,9 +5,12 @@
 //
 // A toggle button (aria-pressed): pressed = dark mode is on. The label stays
 // the same in both states (a changing label plus a pressed state would
-// contradict each other for screen readers). Visible state: the rec dot is
-// filled when pressed, an outline when not. aria-pressed is set by the
-// script; without JS the button cannot switch anything and says nothing.
+// contradict each other for screen readers). The rec dot is filled red in
+// both states (Schritt 20: an outlined dot read as an "o" or an error); the
+// state is carried by aria-pressed and by the page's own colours. The dot
+// does not blink here, it marks the control, not a recording. aria-pressed
+// is set by the script; without JS the button cannot switch anything and
+// says nothing.
 //
 // Shutter (docs/TASKS.md Schritt 19): with a pointer, two blades in monitor
 // black close from the top and the bottom (scaleY), the theme switches while
@@ -80,12 +83,6 @@
   .shutter__blade--bottom {
     bottom: 0;
     transform-origin: center bottom;
-  }
-
-  /* Not pressed (light): the dot as an outline only. */
-  .theme-toggle:not([aria-pressed="true"]) .theme-toggle__dot {
-    background: transparent;
-    box-shadow: inset 0 0 0 var(--line-hair) var(--color-accent);
   }
 </style>
 

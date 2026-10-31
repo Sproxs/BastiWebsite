@@ -218,22 +218,48 @@
   --motion-layer: 10;
 
   /* ---------- Camera effects (docs/TASKS.md Schritt 19) ---------- */
-  /* Power-on sequence in the hero, once on load, about 0.9s in total
-     (impeccable animate.md: 500-800ms for one authored focal entrance):
-     the marks hunt (open -> slightly past -> locked), the name pulls focus,
-     the claim follows, the rec dot comes on last. The opening scale reuses
-     --motion-lock-scale. */
-  --duration-boot-hunt: 350ms;
-  --duration-boot-settle: 150ms;
-  --duration-boot-focus: 500ms;
+  /* Power-on sequence in the hero, once on load, a readable chain of cause
+     and effect of about 1.55s (Schritt 20; impeccable animate.md: one
+     deliberately authored focal entrance):
+       0     - 700ms   the four marks start far off their locked position
+                       and hunt: too narrow -> out past locked -> back in a
+                       little -> lock (--ease-in-out per leg, movement on
+                       screen)
+       600   - 1300ms  as they lock, the name pulls focus (--ease-in-out)
+       750   - 1450ms  the claim follows, one stagger step later
+       1400  - 1550ms  the rec dot comes on last (--ease-out)
+     Each corner moves by translate only (lines stay sharp, no scale). The
+     distances are shares of the hero frame itself (container units on the
+     hero's viewfinder, motion.css): the start sits --motion-boot-open of
+     the frame's width and height inside the locked position, 2.5 times the
+     0.02 per side of the earlier scale(1.04) at every width. The hunt starts
+     inside because above the hero there is only its top margin
+     (--space-4): the top marks never rise above their locked position, so
+     they never come closer to the header hairline than at rest; sideways
+     and downwards they overshoot outwards (at most 1.5% of the frame width,
+     well within the page gutter, so no horizontal overflow). */
+  --duration-boot-hunt-in: 300ms;
+  --duration-boot-hunt-back: 200ms;
+  --duration-boot-lock: 200ms;
+  --motion-boot-open: 0.05;
+  --motion-boot-open-x: calc(var(--motion-boot-open) * 100cqw);
+  --motion-boot-open-y: calc(var(--motion-boot-open) * 100cqh);
+  /* Positions of the hunt as a share of the opening distance, measured
+     inwards from the locked position (1 = start, 0 = locked, negative =
+     outside): out past locked, then back in a little before locking. The
+     top marks' vertical overshoot is 0: no room above (see above). */
+  --motion-boot-hunt-over: -0.3;
+  --motion-boot-hunt-over-top: 0;
+  --motion-boot-hunt-back: 0.15;
+  --duration-boot-focus: 700ms;
   --duration-boot-rec: 150ms;
-  --motion-boot-hunt-over: 0.99;
-  --motion-boot-delay-name: 100ms;
-  --motion-boot-delay-claim: 250ms;
-  --motion-boot-delay-rec: 750ms;
-  /* Blur stays small (STANDARDS: under 20px, 2-5px softens), text and lines
-     only, never images. */
-  --motion-blur-boot: 8px;
+  --motion-boot-delay-name: 600ms;
+  --motion-boot-delay-claim: 750ms;
+  --motion-boot-delay-rec: 1400ms;
+  /* Blur stays bounded (STANDARDS: under 20px), text and lines only, never
+     images. The power-on blur scales with the text it softens (em): about
+     15px on the 96px name, 8px on the claim. */
+  --motion-blur-boot: 0.16em;
   --motion-blur-heading: 4px;
   /* Section headings are sharp once fully in view plus 20% of the viewport
      of further scrolling: well before the upper third, and reachable for
@@ -245,9 +271,12 @@
   --duration-rec-blink: 1s;
   --motion-rec-dim: 0.25;
   --motion-rec-hover-rate: 2.5;
-  /* Poster hover: the marks close in onto the poster, the play square
-     moves forward, the readout line drops in by one module. */
-  --motion-poster-contract: 0.98;
+  /* Poster hover: each corner mark moves in towards the poster by a fixed
+     distance (translate, independent of the poster size, no scale, so the
+     hairlines stay sharp). Less than --viewfinder-offset, so a mark never
+     reaches into the image. The play square moves forward, the readout line
+     drops in by one module. */
+  --motion-poster-contract: var(--space-1);
   --motion-play-advance: 1.06;
   --motion-distance-osd: var(--space-1);
   /* Theme-switch shutter: about 350ms, exit faster than entrance. */

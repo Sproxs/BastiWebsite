@@ -11,9 +11,11 @@
  * or blurs elements after motion.ts has set data-motion="io" /
  * data-reveal-state="pending".
  *
- * Camera effects (docs/TASKS.md Schritt 19):
- *   power-on    hero, once on load: the marks hunt and lock, the name pulls
- *               focus, the claim follows, the rec dot comes on ([data-boot])
+ * Camera effects (docs/TASKS.md Schritt 19, refined in Schritt 20):
+ *   power-on    hero, once on load, about 1.5s: the marks start far inside
+ *               their locked position, hunt and lock, only then the name
+ *               pulls focus, the claim follows, the rec dot comes on last
+ *               ([data-boot])
  *   rec         the rec dot next to the mail contact pulses like a recording
  *               light; only while in view (motion.ts sets data-rec-state),
  *               faster while the mail is hovered ([data-rec])
@@ -138,21 +140,72 @@
   }
 
   /* ---------- Power-on sequence (hero, once on load) ---------- */
-  /* Two animations instead of one with a mid keyframe: open -> slightly
-     past locked, then settle. The second one only fills forwards, so until
-     it starts the first one decides. */
-  @keyframes motion-boot-hunt {
+  /* The hunt in three legs instead of one animation with mid keyframes, so
+     every leg's length is a token: too narrow (start) -> out past locked ->
+     back in a little -> locked. Positions are shares of the opening
+     distance, counted inwards (tokens.css); each corner moves along its own
+     outward direction (--vf-x / --vf-y, set on the corner itself,
+     Viewfinder.astro), so -1 * direction * share points inwards. Only the
+     first leg fills backwards; the later ones only fill forwards, so until
+     a leg starts the one before it decides. */
+  @keyframes motion-boot-hunt-in {
     from {
-      transform: scale(var(--motion-lock-scale));
+      transform: translate(
+        calc(-1 * var(--vf-x) * var(--motion-boot-open-x)),
+        calc(-1 * var(--vf-y) * var(--motion-boot-open-y))
+      );
     }
     to {
-      transform: scale(var(--motion-boot-hunt-over));
+      transform: translate(
+        calc(
+          -1 * var(--vf-x) * var(--motion-boot-hunt-over) *
+            var(--motion-boot-open-x)
+        ),
+        calc(
+          -1 * var(--vf-y) * var(--vf-boot-over-y) * var(--motion-boot-open-y)
+        )
+      );
     }
   }
 
-  @keyframes motion-boot-settle {
+  @keyframes motion-boot-hunt-back {
     from {
-      transform: scale(var(--motion-boot-hunt-over));
+      transform: translate(
+        calc(
+          -1 * var(--vf-x) * var(--motion-boot-hunt-over) *
+            var(--motion-boot-open-x)
+        ),
+        calc(
+          -1 * var(--vf-y) * var(--vf-boot-over-y) * var(--motion-boot-open-y)
+        )
+      );
+    }
+    to {
+      transform: translate(
+        calc(
+          -1 * var(--vf-x) * var(--motion-boot-hunt-back) *
+            var(--motion-boot-open-x)
+        ),
+        calc(
+          -1 * var(--vf-y) * var(--motion-boot-hunt-back) *
+            var(--motion-boot-open-y)
+        )
+      );
+    }
+  }
+
+  @keyframes motion-boot-lock {
+    from {
+      transform: translate(
+        calc(
+          -1 * var(--vf-x) * var(--motion-boot-hunt-back) *
+            var(--motion-boot-open-x)
+        ),
+        calc(
+          -1 * var(--vf-y) * var(--motion-boot-hunt-back) *
+            var(--motion-boot-open-y)
+        )
+      );
     }
     to {
       transform: none;
@@ -195,20 +248,42 @@
     }
   }
 
-  /* The hero's viewfinder marks hunt and lock (movement on screen). */
-  [data-hero] > .viewfinder .viewfinder__corners {
-    animation:
-      motion-boot-hunt var(--duration-boot-hunt) var(--ease-in-out) both,
-      motion-boot-settle var(--duration-boot-settle) var(--ease-in-out)
-        var(--duration-boot-hunt) forwards;
+  /* The hero's viewfinder marks hunt and lock (movement on screen). The
+     viewfinder is a size container, so the opening distance is a share of
+     the hero frame (cqw / cqh in tokens.css). It is absolutely positioned
+     with inset 0, so size containment does not change its box. */
+  [data-hero] > .viewfinder {
+    container-type: size;
   }
 
-  /* Name, then claim, pull focus. Only blur, never opacity: the name is the
-     largest text in the first viewport (LCP) and is painted at once. On an
-     inner element, so the scroll scrub on the heading itself
-     ([data-scrub]) keeps its own animation. */
+  /* Vertical overshoot: outwards for the bottom marks, none for the top
+     marks (no room above the hero, see tokens.css). */
+  [data-hero] > .viewfinder .viewfinder__corner {
+    --vf-boot-over-y: var(--motion-boot-hunt-over);
+  }
+
+  [data-hero] > .viewfinder .viewfinder__corner--tl,
+  [data-hero] > .viewfinder .viewfinder__corner--tr {
+    --vf-boot-over-y: var(--motion-boot-hunt-over-top);
+  }
+
+  [data-hero] > .viewfinder .viewfinder__corner {
+    animation:
+      motion-boot-hunt-in var(--duration-boot-hunt-in) var(--ease-in-out) both,
+      motion-boot-hunt-back var(--duration-boot-hunt-back) var(--ease-in-out)
+        var(--duration-boot-hunt-in) forwards,
+      motion-boot-lock var(--duration-boot-lock) var(--ease-in-out)
+        calc(var(--duration-boot-hunt-in) + var(--duration-boot-hunt-back))
+        forwards;
+  }
+
+  /* Once the marks lock, the name and then the claim pull focus: a
+     movement on screen (focus pull), not an entrance, so --ease-in-out. Only
+     blur, never opacity: the name is the largest text in the first viewport
+     (LCP) and is painted at once. On an inner element, so the scroll scrub
+     on the heading itself ([data-scrub]) keeps its own animation. */
   [data-boot] {
-    animation: motion-boot-focus var(--duration-boot-focus) var(--ease-out)
+    animation: motion-boot-focus var(--duration-boot-focus) var(--ease-in-out)
       var(--motion-boot-delay-name) both;
   }
 

@@ -9,6 +9,12 @@
 //   open and close into a frame while the subject is fully in view. Without
 //   motion (reduced motion, no support, no JS) the marks simply stay open.
 // - `flush`: the marks sit on the parent's edges instead of just outside.
+//
+// Each corner is its own element (.viewfinder__corner), so a corner can move
+// on its own by a fixed distance (hero power-on, poster hover) without
+// scaling the set; --vf-x / --vf-y give its outward direction (-1 or 1) on
+// the element itself. The set as a whole (.viewfinder__corners) keeps the
+// focus moment's scale, so the two never overwrite each other.
 interface Props {
   focus?: boolean;
   flush?: boolean;
@@ -22,7 +28,12 @@ const { focus = false, flush = false } = Astro.props;
   aria-hidden="true"
   data-viewfinder={focus ? "focus" : undefined}
 >
-  <span class="viewfinder__corners"></span>
+  <span class="viewfinder__corners">
+    <span class="viewfinder__corner viewfinder__corner--tl"></span>
+    <span class="viewfinder__corner viewfinder__corner--tr"></span>
+    <span class="viewfinder__corner viewfinder__corner--bl"></span>
+    <span class="viewfinder__corner viewfinder__corner--br"></span>
+  </span>
   {focus && <span class="viewfinder__frame" />}
 </span>
 
@@ -43,27 +54,51 @@ const { focus = false, flush = false } = Astro.props;
     inset: 0;
   }
 
-  /* Eight hairline arms, two per corner, drawn as background layers so the
-     whole set is one element (one transform for the closing motion). */
-  .viewfinder__corners {
-    background:
-      linear-gradient(var(--color-ink), var(--color-ink)) left top /
-        var(--corner-arm) var(--line-hair),
-      linear-gradient(var(--color-ink), var(--color-ink)) left top /
-        var(--line-hair) var(--corner-arm),
-      linear-gradient(var(--color-ink), var(--color-ink)) right top /
-        var(--corner-arm) var(--line-hair),
-      linear-gradient(var(--color-ink), var(--color-ink)) right top /
-        var(--line-hair) var(--corner-arm),
-      linear-gradient(var(--color-ink), var(--color-ink)) left bottom /
-        var(--corner-arm) var(--line-hair),
-      linear-gradient(var(--color-ink), var(--color-ink)) left bottom /
-        var(--line-hair) var(--corner-arm),
-      linear-gradient(var(--color-ink), var(--color-ink)) right bottom /
-        var(--corner-arm) var(--line-hair),
-      linear-gradient(var(--color-ink), var(--color-ink)) right bottom /
-        var(--line-hair) var(--corner-arm);
+  /* Two hairline arms per corner, drawn as background layers of a box one
+     arm long, anchored at its corner of the set. */
+  .viewfinder__corner {
+    position: absolute;
+    width: var(--corner-arm);
+    height: var(--corner-arm);
+    background-image:
+      linear-gradient(var(--color-ink), var(--color-ink)),
+      linear-gradient(var(--color-ink), var(--color-ink));
+    background-size:
+      var(--corner-arm) var(--line-hair),
+      var(--line-hair) var(--corner-arm);
     background-repeat: no-repeat;
+  }
+
+  .viewfinder__corner--tl {
+    --vf-x: -1;
+    --vf-y: -1;
+    top: 0;
+    left: 0;
+    background-position: left top;
+  }
+
+  .viewfinder__corner--tr {
+    --vf-x: 1;
+    --vf-y: -1;
+    top: 0;
+    right: 0;
+    background-position: right top;
+  }
+
+  .viewfinder__corner--bl {
+    --vf-x: -1;
+    --vf-y: 1;
+    bottom: 0;
+    left: 0;
+    background-position: left bottom;
+  }
+
+  .viewfinder__corner--br {
+    --vf-x: 1;
+    --vf-y: 1;
+    bottom: 0;
+    right: 0;
+    background-position: right bottom;
   }
 
   /* Closed frame = active state. Hidden at rest; motion.css fades it in. */

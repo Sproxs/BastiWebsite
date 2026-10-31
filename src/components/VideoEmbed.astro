@@ -11,12 +11,16 @@
 // Platzhalter ist), zeigt der Klick eine Zwischenmeldung statt eines
 // kaputten <iframe> — kein <iframe src="..."> mit ungültiger URL, keine
 // Konsolenfehler.
-// Hover auf dem Poster (Schritt 19, nur feiner Zeiger): die Sucher-Marken
-// ziehen sich auf das Poster zusammen, eine Messwert-Zeile („REC" plus die
+// Hover auf dem Poster (Schritt 19/20, nur feiner Zeiger): die vier
+// Eckwinkel rücken einzeln um einen festen Abstand nach innen (translate,
+// keine Skalierung: Linien bleiben scharf, unabhängig von der Postergröße,
+// und bleiben außerhalb des Bildes), eine Messwert-Zeile („REC" plus die
 // vorhandenen Messwerte) erscheint, der Play-Knopf rückt leicht vor. Die
-// Zusammenziehung sitzt auf dem äußeren .viewfinder, der Fokus-Moment
-// (motion.css) auf dessen Kindern, so überschreibt keiner den anderen. Bei
-// Tastaturfokus steht die Messwert-Zeile sofort da, ohne Animation.
+// Bewegung sitzt auf den einzelnen Ecken (.viewfinder__corner), der
+// Fokus-Moment (motion.css) auf ihrem gemeinsamen Träger und dem Rahmen, so
+// überschreibt keiner den anderen; der geschlossene Rahmen bleibt in Lage
+// und Stärke unverändert. Bei Tastaturfokus steht die Messwert-Zeile sofort
+// da, ohne Animation.
 // Nach dem Klick geht der Tastaturfokus auf den geladenen Player bzw. die
 // Zwischenmeldung, damit er nicht an den Seitenanfang fällt (der Button,
 // der ihn hatte, existiert dann nicht mehr).
@@ -157,12 +161,18 @@ const osdLine = ["REC", ...readouts].join(" · ");
      Steht vor der Druck-Rückmeldung, damit :active bei gleicher Spezifität
      über die Quellreihenfolge gewinnt. */
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    .video-embed__stage :global(.viewfinder) {
+    .video-embed__stage :global(.viewfinder__corner) {
       transition: transform var(--duration-fast) var(--ease-hover);
     }
 
-    .video-embed__stage:has(.video-embed__trigger:hover) :global(.viewfinder) {
-      transform: scale(var(--motion-poster-contract));
+    /* Each corner against its own outward direction (--vf-x / --vf-y,
+       Viewfinder.astro), set on the corner itself. */
+    .video-embed__stage:has(.video-embed__trigger:hover)
+      :global(.viewfinder__corner) {
+      transform: translate(
+        calc(-1 * var(--vf-x) * var(--motion-poster-contract)),
+        calc(-1 * var(--vf-y) * var(--motion-poster-contract))
+      );
     }
 
     .video-embed__osd {

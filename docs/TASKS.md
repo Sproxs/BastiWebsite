@@ -626,3 +626,67 @@ Punkt im Theme-Umschalter in beiden Zuständen rot gefüllt.
 - Bewegungsprüfung nach `review-animations` ohne offenen Befund.
 
 **Status:** fertig — Abnahme bestanden (2026-10-31, 2. Prüfrunde), Commit siehe Git-Log ("Step 20")
+
+## 21 — Polish: Abstände mobil/desktop, Typografie-Hierarchie, generische Stylings
+
+**Zweck:** Polish-Durchgang über die ganze Startseite auf Wunsch des Nutzers (2026-10-31),
+nach impeccable `polish` und `typeset`. Verfeinerung, kein Redesign: Design-System
+„Sucher", Inhalte, Bewegung (Schritte 19/20) und Verhalten bleiben. Grundlage ist eine
+Messung im gebauten Stand bei 360/768/1440 px (`reducedMotion: reduce`, hell).
+Der Detektor `impeccable detect --json src` meldet keinen Befund.
+
+**Befunde und Umfang:**
+1. **Rollenkollision Claim/h2.** Der Hero-Claim (200) hat dieselbe Größe wie jede `h2`
+   (52 px bei 1440, 32 px bei 360). Neu: eigener Token für den Claim, deutlich zwischen
+   `--font-size-lead` und `--font-size-heading` (bei jeder Breite mindestens 15 % kleiner
+   als `h2`, größer als Lead). Der Claim bleibt Gewicht 200.
+2. **Name im Hero bricht bei 360 px mitten im Wort ohne Trennstrich** („TODO(conten|t)",
+   „Künstlernam|e"). Neu: kein Wortbruch ohne Trennstrich (`hyphens: auto` bei
+   `lang="de"`, `overflow-wrap` so, dass nur noch im Notfall gebrochen wird). Die
+   Display-Größe am unteren Ende so senken, dass sie bei 360 px höchstens ca. 44 px
+   beträgt, oben bleibt `6rem`. Das Display muss bei jeder Breite mindestens 1,4× `h2` sein.
+   Gilt sinngemäß für `h2`/`h3` (Überschriften: `text-wrap: balance`, Fließtext `pretty`,
+   falls nicht schon gesetzt).
+3. **Zeilenhöhe mehrzeiliger Titel.** Die Werkschau-`h3` übernimmt `--line-height-heading`
+   (1.05). Bei mehrzeiligen Projekttiteln (mobil wahrscheinlich) ist das zu eng. Neu:
+   ein Token für Titel-Zeilenhöhe (ca. 1.2) für `h3`. Display und `h2` bleiben eng.
+4. **Profil-Links in Kontakt zu klein und zu lose.** Sie sind 14 px (`--font-size-small`)
+   und haben ca. 52 px Zeilenabstand: der primäre Kontaktweg wirkt wie eine Fußnote und
+   zerfällt optisch. Neu: Profil-Links in Fließtextgröße. Sie bleiben ≥ 44 px Touch-Ziel,
+   aber die Liste wird ohne zusätzlichen Leerraum zwischen den Zielen gestapelt
+   (zusammengehörige Gruppe eng, Abstand zur Mail-Zeile größer als zwischen den Links).
+5. **Sektionstakt mobil zu groß.** `--space-section` ergibt bei 360 px 117,6 px
+   Abstand zwischen Sektionen, bei einer 32-px-`h2` und kurzen Sektionen (Über mich
+   247 px hoch). Neu: unteres Ende ca. 64–80 px bei 360 px, oberes Ende (Desktop, ca.
+   182 px bei 1440) unverändert. Der Grundtakt bleibt eine gemeinsame Variable.
+6. **Gruppierung Werkschau-Eintrag prüfen und angleichen:** Titel → Meta eng
+   (`--space-stack`), Meta → Hinweistext klar abgesetzt, Eintrag → nächster Eintrag
+   deutlich größer als jede Binnenlücke (Gestaltgesetz der Nähe). Gleiches Muster
+   für Lebenslauf-Stationen (Jahr/Titel/Beschreibung) prüfen. Nur angleichen, wo die
+   Messung eine Abweichung zeigt.
+7. **Generische Standard-Stylings:** Sektionen, Header, Footer, `ThemeToggle`,
+   `VideoEmbed` gegen `craft-floor.md` (impeccable) prüfen und gefundene Standardmuster
+   entfernen (z. B. Schatten, Rundungen, graue Allerwelts-Kleintexte ohne Rolle,
+   zentrierte Standard-Buttons, Standard-Fokusringe des Browsers, Standard-Unterstreichung
+   ohne gesetzte `text-underline-offset`/Stärke). Was im Design-System festgelegt ist
+   (Mono-Versalien für Messwerte, Eckwinkel, ein Rot), bleibt. Der Hinweistext zum
+   Zwei-Klick-Player bleibt wörtlich (Pflicht laut Video-Konzept). Der Platzhalter-Poster
+   bleibt, er wird durch Bastis Poster ersetzt.
+
+**Grenzen:** Alle Werte als Tokens in `tokens.css` (beide Themes, falls farbig); jeder
+Abstand ein Vielfaches von 4 px bzw. ein `clamp()` aus `--space-*`. Keine Texte ändern,
+keine neuen Elemente, keine Bewegung ändern. Header-Höhe und `--header-offset` bleiben
+unverändert. Diff möglichst klein (Richtwert < 300 Zeilen).
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund,
+  `npx prettier --check src`.
+- Gemessene Werte bei 360/768/1440 px (berechnete `font-size`/`line-height`/Abstände)
+  belegen die Punkte 1–6, inkl. Screenshots aller drei Breiten in beiden Themes.
+- 360 px: kein Wortbruch ohne Trennstrich in `h1`/`h2`/`h3`, kein horizontaler Scroll.
+- `impeccable detect --json src` ohne Befund.
+- Kontrast AA in beiden Themes, Fokusring sichtbar, Touch-Ziele ≥ 44 px, CLS 0,
+  Konsole leer, nur eigene Domain; reduzierte Bewegung und Einschalt-Sequenz unverändert
+  funktionsfähig.
+
+**Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit siehe Git-Log ("Step 21")

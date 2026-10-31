@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-10-31 (Schritte 16 und 17 fertig)
+Letzte Aktualisierung: 2026-10-31 (Schritte 16–21 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–20 fertig).
+Kein offener Bauschritt (01–21 fertig). Offen bleiben nur Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -83,6 +83,7 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 18 — Rückfragen 16/17: deutsche Anker, „↗" | 2026-10-31 | Bestanden (1. Prüfrunde) | `bade2aa` |
 | 19 — Bewegungsschicht: Kamera-Effekte | 2026-10-31 | Bestanden (2. Prüfrunde) | `ecad119` |
 | 20 — Feinschliff Bewegung nach Nutzer-Feedback | 2026-10-31 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 20" |
+| 21 — Polish: Abstände, Typo-Hierarchie, Standard-Stylings | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 21" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -430,7 +431,12 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
   passiert, in Runde 1 der Abnahme gefunden). Bei neuen Sektionen mit eigenen
   Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
+- **Typo-Rollen (Schritt 21):** Claim hat eigenen Token `--font-size-claim` (≈0,8× h2); Display-Untergrenze ist `--ratio-display-heading` (1.4) × h2 — h2 nicht verkleinern, ohne das Display mitzudenken. Überschriften `hyphens: auto` + `overflow-wrap: break-word` (Trennung hängt vom Browser-Wörterbuch ab). `--space-entry` (Werkschau-Eintragsabstand) muss immer ≤ `--space-section` bleiben.
+- **Veraltetes Prüfskript:** `scratchpad/pw/s19gate.mjs` meldet seit Schritt 20 zwölf FAIL („boot corners=none“, „poster hover viewfinder none“), weil es den ganzen Viewfinder statt der vier Ecken prüft — kein Rückschritt, Skript nicht mehr verwenden.
+
 ## Letzte Abnahmeprüfung
+
+2026-10-31 — Schritt 21: **BESTANDEN** (1. Prüfrunde), keine Befunde. Hinweis ohne Regelverstoß: bei 360/768 px brechen die langen `TODO(content)`-Profil-Links auf zwei Zeilen um und stehen ohne Lücke untereinander, die Grenze zwischen zwei Links ist dann nicht erkennbar; mit echten kurzen Linknamen voraussichtlich kein Thema, nach Inhaltslieferung ansehen.
 
 2026-10-31 — Schritt 20: **BESTANDEN** (2. Prüfrunde). 1. Runde: nicht bestanden — Hero-Eckwinkel starteten auf Desktop kaum weiter offen als in Schritt 19; Vorgabe präzisiert (≥ 2× Startabstand, Suche darf von innen beginnen), behoben über `cqw`/`cqh` (×2,5 an jeder Breite, Header-Linie nie näher als in Ruhe). Randnotiz: Die Schärfe des Namens beginnt 100 ms vor dem Einrasten (bei Einrasten noch 98,6 % unscharf); bei wörtlicher Lesart Verzögerung auf 700 ms.
 

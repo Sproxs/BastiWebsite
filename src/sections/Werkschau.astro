@@ -64,7 +64,7 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--space-gutter);
-    row-gap: var(--space-10);
+    row-gap: var(--space-entry);
   }
 
   .work {
@@ -94,7 +94,6 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
   @media (max-width: 40rem) {
     .works__list {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--space-9);
     }
 
     /* Same specificity as the odd/even rules above (a pseudo-class counts

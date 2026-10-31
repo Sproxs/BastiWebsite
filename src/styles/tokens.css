@@ -88,7 +88,12 @@
 
   /* Semantic rhythm: more space above a heading than below it. */
   --space-gutter: clamp(var(--space-4), 4vw, var(--space-8));
-  --space-section: clamp(var(--space-9), 6rem + 6vw, var(--space-11));
+  /* Section rhythm: about 72px at 360px (short mobile sections, 32px h2),
+     unchanged about 182px at 1440px. */
+  --space-section: clamp(var(--space-8), 2.25rem + 10.2vw, var(--space-11));
+  /* Between entries of a list (works): always more than any gap inside an
+     entry and always less than the section rhythm. */
+  --space-entry: clamp(var(--space-8), 1rem + 7.8vw, var(--space-10));
   --space-heading-after: var(--space-6);
   --space-stack: var(--space-3); /* inside a block: title -> meta -> text */
 
@@ -153,16 +158,28 @@
   --weight-heavy: 800;
   --weight-mono: 400;
 
-  /* Scale: label < small < body < lead < heading < display (max 6rem). */
+  /* Scale: label < small < body < lead < claim < heading < display
+     (max 6rem). The claim sits between lead and heading (at least 15%
+     below the h2 at every width), so it never reads as a second h2. The
+     display never drops below 1.4 x heading (--ratio-display-heading); its
+     lower end is about 44px, so a long name still fits at 360px. */
   --font-size-label: 0.75rem;
   --font-size-small: 0.875rem;
   --font-size-body: 1.0625rem;
   --font-size-lead: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --font-size-claim: clamp(1.625rem, 1.2rem + 1.9vw, 2.625rem);
   --font-size-heading: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
-  --font-size-display: clamp(3rem, 1.8rem + 6vw, 6rem);
+  --ratio-display-heading: 1.4;
+  --font-size-display: clamp(
+    calc(var(--ratio-display-heading) * var(--font-size-heading)),
+    1.3rem + 6.5vw,
+    6rem
+  );
 
   --line-height-display: 0.95;
   --line-height-heading: 1.05;
+  /* Titles that may run over several lines (h3, claim, contact mail). */
+  --line-height-title: 1.2;
   --line-height-body: 1.6;
   --line-height-label: 1.3;
 

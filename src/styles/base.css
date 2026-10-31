@@ -45,6 +45,8 @@
 html {
   /* color-scheme is set only in tokens.css. */
   scrollbar-color: var(--color-line) var(--color-bg);
+  /* No grey rounded tap box from the browser (radius 0 everywhere). */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -91,6 +93,10 @@ h3 {
   letter-spacing: var(--tracking-heading);
   margin: 0;
   text-wrap: balance;
+  /* A word that does not fit is hyphenated (lang="de"), and only broken
+     without a hyphen as a last resort (no mid-word break at 360px). */
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 /* Section headings: one size and one gap below them across the whole site.
@@ -102,6 +108,7 @@ h2 {
 
 h3 {
   font-size: var(--font-size-lead);
+  line-height: var(--line-height-title);
 }
 
 p {

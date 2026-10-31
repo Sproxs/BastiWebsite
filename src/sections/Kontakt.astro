@@ -112,18 +112,20 @@ const linkIsUsable = isHttpsUrl;
     min-width: 0;
     font-size: var(--font-size-lead);
     font-weight: var(--weight-light);
-    line-height: var(--line-height-heading);
+    line-height: var(--line-height-title);
   }
 
   .contact__email--placeholder {
     color: var(--color-ink);
   }
 
+  /* One group: the touch targets stack directly (each already 44px high),
+     the gap to the mail line above (--space-6) stays larger. */
   .contact__links {
     list-style: none;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
+    flex-direction: column;
+    align-items: flex-start;
     margin: 0;
     padding: 0;
   }
@@ -139,7 +141,6 @@ const linkIsUsable = isHttpsUrl;
     min-height: var(--touch-target-min);
     min-width: var(--touch-target-min);
     max-width: 100%;
-    font-size: var(--font-size-small);
     color: var(--color-ink);
   }
 

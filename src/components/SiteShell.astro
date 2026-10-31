@@ -1,10 +1,10 @@
 ---
-// Gemeinsame Seitenhülle: <html>, Theme-Anti-FOUC, Header mit ThemeToggle,
+// Gemeinsame Seitenhülle: <html>, Theme-Anti-FOUC, Header (Header.astro),
 // <main> und Footer mit Links zu den beiden Rechtsseiten. Wird von der
 // Startseite und den Unterseiten (Impressum/Datenschutz) benutzt.
 import "../styles/tokens.css";
 import "../styles/base.css";
-import ThemeToggle from "./ThemeToggle.astro";
+import Header from "./Header.astro";
 import hankenUrl from "../fonts/hanken-grotesk-variable.woff2?url";
 import martianUrl from "../fonts/martian-mono-variable.woff2?url";
 import { site, isHttpsUrl } from "../data/site";
@@ -17,12 +17,18 @@ interface Props {
   description?: string;
   /** Zeigt im Header einen Rückweg zur Startseite (nur auf Unterseiten). */
   showBackLink?: boolean;
+  /** Sprungnavigation zu den Sektionen im Header (nur Startseite). */
+  showSectionNav?: boolean;
+  /** Fortschrittslinie an der Header-Unterkante (nur Startseite). */
+  showProgress?: boolean;
 }
 
 const {
   title,
   description = site.description,
   showBackLink = false,
+  showSectionNav = false,
+  showProgress = false,
 } = Astro.props;
 const year = new Date().getFullYear();
 
@@ -99,14 +105,11 @@ const personJsonLd = JSON.stringify({
     <script type="application/ld+json" set:html={personJsonLd} />
   </head>
   <body>
-    <header class="site-header">
-      {showBackLink && (
-        <a class="site-header__back" href="/">
-          ← Zur Startseite
-        </a>
-      )}
-      <ThemeToggle />
-    </header>
+    <Header
+      showBackLink={showBackLink}
+      showSectionNav={showSectionNav}
+      showProgress={showProgress}
+    />
     <main class="page">
       <slot />
     </main>
@@ -125,25 +128,6 @@ const personJsonLd = JSON.stringify({
 </html>
 
 <style>
-  .site-header {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-4);
-    padding: var(--space-5) var(--space-6);
-  }
-
-  /* Rückweg steht links, der Umschalter bleibt rechts. */
-  .site-header__back {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch-target-min);
-    margin-inline-end: auto;
-    font-size: var(--font-size-small);
-    font-weight: var(--weight-body);
-    color: var(--color-ink);
-  }
-
   .page {
     width: 100%;
     max-width: var(--measure-page);

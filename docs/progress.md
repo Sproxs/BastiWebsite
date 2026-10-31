@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-10-31 (Schritt 16 fertig)
+Letzte Aktualisierung: 2026-10-31 (Schritte 16 und 17 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 17 — `Header.astro` mit mitlaufender Sprungnavigation (Gate siehe `docs/TASKS.md`). Erster Handgriff: `<header>` aus `SiteShell.astro` in `src/components/Header.astro` herauslösen; dabei Header-Innenabstand an `--space-gutter` angleichen (in Schritt 16 noch `--space-6`, Ränder leicht versetzt) und den ThemeToggle-Hover (noch `border-color`-Transition ohne `@media (hover)`) umbauen.
+Kein offener Bauschritt (01–17 fertig). Offene Nutzerfragen siehe „Offene Entscheidungen".
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -78,11 +78,13 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 13 — Audit | 2026-10-14 | Bestanden (1. Prüfrunde) | `8107229` |
 | 14 — Deploy-Dokumentation | 2026-10-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 14" |
 | 15 — Cloudflare-Pages-Konfiguration | 2026-10-20 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 15" |
-| 16 — Design-System „Sucher" übernehmen | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 16" |
+| 16 — Design-System „Sucher" übernehmen | 2026-10-31 | Bestanden (1. Prüfrunde) | `152fa7b` |
+| 17 — Header neu mit Sprungnavigation | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 17" |
 
 ## Offene Entscheidungen des Nutzers
 
 - **Design-System „Sucher" — in Schritt 16 umgesetzt** (2026-10-31). Offen zur Bestätigung durch den Nutzer (vom Umsetzer reversibel entschieden): Mail-Kontakt zusätzlich unten rechts im Hero (`.hero__contact`, Adresse steht damit zweimal auf der Seite); externe Links tragen „(öffnet neuen Tab)" statt „↗" (erst sichtbar mit echten Links); `CLAUDE.md` „Animation & Motion" spricht noch von „ausdrucksstarker, ausgeprägter Bewegung" — Spannung zu `PRODUCT.md` „ruhig".
+  Aus Schritt 17 zusätzlich offen: Anker-ids englisch (`#about`, `#works`, `#cv`, `#contact`, nach CLAUDE.md-Code-Regel) oder deutsch, weil in der Adresszeile sichtbar? Änderung nur in `src/data/sections.ts`. Umschalter-Label „Dunkel" oder z. B. „Dunkelmodus"? Eine Zeile in `ThemeToggle.astro`.
   Ursprünglicher Eintrag:
   Nutzer wollte das UI-System komplett erneuern (modern, minimalistisch, hohe Kontraste,
   edel, ein Akzent). Dabei neu bestätigt: Die Seite ist eine **Bewerbungsmappe für eine
@@ -353,6 +355,8 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 17 (Header):** `--header-offset` ist an die Header-Struktur gekoppelt (1 bzw. 2 Zeilen à 44 px + Polster + Haarlinie, Umschaltung bei 40rem) — neue Header-Elemente oder längere Labels bei 360 px nachmessen. `scroll-margin-top` steht global in `base.css` (Sektionen und fokussierbare Elemente, inkl. Fokusring-Zuschlag). Sektions-ids und Navigationsbeschriftungen kommen aus `src/data/sections.ts`. Fortschrittslinie wird jetzt in `Header.astro` gerendert, Styling bleibt in `motion.css`. `.control-marks` (base.css) dupliziert das Eckwinkel-Muster aus `Viewfinder.astro`. IO-Fallback testen: per `addInitScript` `CSS.supports` für `animation-timeline` auf false. Ungetestet: Safari/Firefox, echtes Touch, Screenreader-Ausgabe von `aria-pressed`.
+
 - **Schritt 16 (Sucher):** Fonts aus `@fontsource-variable/hanken-grotesk` 5.3.0 und `@fontsource-variable/martian-mono` 5.3.0 (`files/*-latin-wght-normal.woff2`, OFL 1.1), nur im Scratch-Ordner installiert, keine Projektabhängigkeit. `light-dark()`-Rückfall lässt sich in Chromium testen, indem man alle HTML/CSS-Antworten per `page.route` von `light-dark(` auf `light-dark-x(` umschreibt. Testwerte (z. B. Video-URL) nur per `page.route` ins HTML, nie in `src/data`. `setContent` lädt keine `file://`-Fonts — Grafiken (OG-Bild, Poster-Platzhalter) über eine HTML-Datei per `goto` erzeugen. Astro verschluckt den Zeilenumbruch zwischen zwei JSX-Ausdrücken (Footer zeigte „© 2026TODO…") — beide in einen Template-String. Lange Shell-Heredocs mit JS/Markdown brechen im Bash-Tool mit „unexpected EOF" ab — Dateien mit dem Write-Tool schreiben. Skills liegen in `.agents/skills/` (impeccable, emilkowalski), seit Schritt 16 versioniert.
 
 - Touch-Ziele: Token `--touch-target-min` (2.75rem) für alle Links/Buttons verwenden. Ein Prüf-Agent hat einmal `taskkill /IM node.exe` ausgeführt — Prüfern ausdrücklich verbieten, fremde Prozesse zu beenden.
@@ -406,6 +410,11 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
   Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
 ## Letzte Abnahmeprüfung
+
+### Schritt 17 (2026-10-31, eine Runde, frischer Agent)
+
+- Runde 1: bestanden, keine blockierenden Befunde. Playwright gegen `dist/`: Anker mit/ohne JS bei 360/390/1440, Direktaufrufe, `aria-current` hoch/runter, Unterseiten, Fortschrittslinie, Tastaturpfad vor/zurück, Umschalter (Reload, Systemwechsel), Touch-Emulation ohne Hover, Kontrast, Netzwerk, Konsole, reduced motion, Regression Schritt 16; review-animations: Approve.
+- Hinweise: `--header-offset` rechnet unter 40rem mit zwei Zeilen — bei 320 px dreizeilig (149 px vs. 105 px Offset, unter der 360-px-Grenze), zwischen 480 und 640 px nur etwas mehr Luft; jede Taste (auch Tab/Bild-ab) schaltet den Rahmen wieder auf animiert, Sprung per Enter bleibt sofort.
 
 ### Schritt 16 (2026-10-31, eine Runde, frischer Agent)
 

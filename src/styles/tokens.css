@@ -105,6 +105,26 @@
      its bounding box is not its visual centre. */
   --optical-nudge: 3px;
 
+  /* Corner marks at control size (header links, theme toggle): short enough
+     that the four marks stay four marks around a 44px control. */
+  --corner-arm-control: var(--space-2);
+
+  /* ---------- Header (Header.astro) ---------- */
+  --header-pad-block: var(--space-2);
+  /* Height the sticky header can cover: one row of controls. Below the
+     40rem breakpoint (see the media query after this block) the toggle wraps
+     under the section links, so two rows. Used as scroll-margin-top for
+     section anchors and focusable elements, so nothing lands under it. */
+  --header-offset: calc(
+    var(--touch-target-min) + 2 * var(--header-pad-block) + var(--line-hair)
+  );
+  /* Stacking: the sticky header paints above the content scrolling under
+     it (transformed content creates its own stacking contexts). */
+  --layer-header: 20;
+  /* Active-section detection (read at runtime by Header.astro): a 1% band
+     at 35% of the viewport height. The section crossing it is "current". */
+  --nav-observer-margin: -35% 0px -64% 0px;
+
   /* ---------- Measure ---------- */
   --measure-text: 68ch;
   --measure-page: 90rem;
@@ -151,6 +171,9 @@
      press feedback 100-160ms, scroll reveal 600ms (RECIPES "Scroll reveal"),
      stagger 30-80ms. */
   --duration-fast: 160ms;
+  /* State indicator (current section frame): RECIPES "Tab indicator", 250ms.
+     It leaves faster (--duration-fast) than it arrives. */
+  --duration-state: 250ms;
   --duration-slow: 600ms;
   --duration-none: 0s;
   /* prefers-reduced-motion: reduce (base.css) collapses every remaining
@@ -158,8 +181,15 @@
   --duration-reduced: 0.001ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Hover (STANDARDS "Easing": hover / colour change -> ease). */
+  --ease-hover: ease;
   --motion-stagger: 60ms;
+  /* Press feedback on every pressable control (RECIPES "Button press"). */
   --motion-press-scale: 0.97;
+  /* Header controls: the frame of the current section closes in from
+     slightly open (the control-size version of --motion-lock-scale; 1.04
+     would be under a pixel on a 44px control). */
+  --motion-lock-scale-control: 1.1;
 
   /* Scroll choreography (motion.css, motion.ts). Distances stay small: the
      motion supports the work, it never competes with it. */
@@ -179,6 +209,18 @@
   --motion-io-margin: 0px 0px -10% 0px;
   --motion-progress-height: var(--line-strong);
   --motion-layer: 10;
+}
+
+/* Narrow viewports: the theme toggle wraps below the section links, the
+   header has two rows. Breakpoint literal: CSS does not allow custom
+   properties in @media conditions (same breakpoint as the sections). */
+@media (max-width: 40rem) {
+  :root {
+    --header-offset: calc(
+      2 * var(--touch-target-min) + 2 * var(--header-pad-block) +
+        var(--line-hair)
+    );
+  }
 }
 
 /* ---------- Fallback for browsers without light-dark() ---------- */

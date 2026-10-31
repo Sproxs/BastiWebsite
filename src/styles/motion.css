@@ -124,9 +124,12 @@
     }
   }
 
+  /* Rendered by Header.astro on the start page: it runs along the header's
+     lower hairline (and covers it as it grows), inside the sticky header,
+     so it neither hides content nor is hidden by the header. */
   .scroll-progress {
-    position: fixed;
-    inset: 0 0 auto 0;
+    position: absolute;
+    inset: auto 0 calc(-1 * var(--line-hair)) 0;
     height: var(--motion-progress-height);
     z-index: var(--motion-layer);
     background: var(--color-accent);

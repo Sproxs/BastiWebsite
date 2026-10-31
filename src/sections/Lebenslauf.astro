@@ -8,11 +8,12 @@
 // <time datetime="YYYY">. With the current TODO(content) text a datetime
 // attribute would be invalid, hence a neutral <span> for now.
 import { timeline } from "../data/timeline";
+import { sections } from "../data/sections";
 ---
 
-<section class="cv" aria-labelledby="cv-heading">
+<section id={sections.cv.id} class="cv" aria-labelledby="cv-heading">
   <h2 id="cv-heading" class="cv__heading">
-    Lebenslauf
+    {sections.cv.label}
   </h2>
   <ol class="cv__list" role="list">
     {timeline.map((entry) => (

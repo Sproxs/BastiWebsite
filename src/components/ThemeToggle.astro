@@ -1,66 +1,77 @@
 ---
-// Theme switch: light/dark, persisted to localStorage. Respects the OS
+// Theme switch: dark mode on/off, persisted to localStorage. Respects the OS
 // preference by default (see tokens.css); this control only ever writes an
 // explicit override. No external service involved.
+//
+// A toggle button (aria-pressed): pressed = dark mode is on. The label stays
+// the same in both states (a changing label plus a pressed state would
+// contradict each other for screen readers). Visible state: the rec dot is
+// filled when pressed, an outline when not. aria-pressed is set by the
+// script; without JS the button cannot switch anything and says nothing.
 ---
 
-<button
-  type="button"
-  class="theme-toggle"
-  id="theme-toggle"
-  aria-label="Hell/Dunkel: Farbmodus wechseln"
->
-  <span class="theme-toggle__dot" aria-hidden="true"></span>
-  <span class="theme-toggle__label">Hell/Dunkel</span>
+<button type="button" class="theme-toggle control-marks" id="theme-toggle">
+  <span class="theme-toggle__dot rec-dot" aria-hidden="true"></span>
+  <span class="theme-toggle__label">Dunkel</span>
 </button>
 
 <style>
+  /* Radius 0, no box: the rec dot and the label, with the shared header
+     control vocabulary (.control-marks in base.css: corner marks on hover,
+     press feedback). The negative end margin lines the label up with the
+     right edge of the page text; margin-start auto keeps it at the right end
+     when it wraps to a row of its own on narrow screens. */
   .theme-toggle {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    margin-inline: auto calc(-1 * var(--space-2));
+    padding-inline: var(--space-2);
     font-family: var(--font-sans);
     font-weight: var(--weight-body);
     font-size: var(--font-size-small);
     color: var(--color-ink);
     background: transparent;
-    border: var(--line-hair) solid var(--color-line);
+    border: 0;
     border-radius: var(--radius-none);
-    min-height: var(--touch-target-min);
-    min-width: var(--touch-target-min);
-    padding: var(--space-2) var(--space-4);
     cursor: pointer;
-    transition: border-color var(--duration-fast) var(--ease-out);
   }
 
-  .theme-toggle:hover {
-    border-color: var(--color-accent);
-  }
-
-  .theme-toggle__dot {
-    width: var(--size-rec-dot);
-    height: var(--size-rec-dot);
-    border-radius: var(--radius-dot);
-    background: var(--color-accent);
-    flex-shrink: 0;
+  /* Not pressed (light): the dot as an outline only. */
+  .theme-toggle:not([aria-pressed="true"]) .theme-toggle__dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--line-hair) var(--color-accent);
   }
 </style>
 
 <script>
   const STORAGE_KEY = "theme";
+  const root = document.documentElement;
   const button = document.getElementById("theme-toggle");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
   function currentTheme(): "light" | "dark" {
-    const attr = document.documentElement.getAttribute("data-theme");
+    const attr = root.getAttribute("data-theme");
     if (attr === "light" || attr === "dark") return attr;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return systemDark.matches ? "dark" : "light";
   }
+
+  function announce(): void {
+    button?.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+  }
+
+  announce();
+
+  // No explicit choice yet: the OS setting can change while the page is
+  // open, and the pressed state has to follow it.
+  systemDark.addEventListener("change", announce);
 
   button?.addEventListener("click", () => {
     const next = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
+    root.setAttribute("data-theme", next);
+    announce();
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {

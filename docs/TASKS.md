@@ -392,7 +392,7 @@ betreffen. Gestaltet und geprüft nach dem impeccable-Skill (`.agents/skills/imp
 - `.agents/skills/impeccable/scripts/impeccable detect --json src` ohne unbegründeten
   Befund.
 
-**Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit siehe Git-Log ("Step 16")
+**Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit 152fa7b
 
 ---
 
@@ -447,4 +447,4 @@ Hamburger-Menü.
 - 360 px ohne horizontalen Scroll; Kontrast AA in beiden Themes.
 - Bewegungsprüfung nach `review-animations` ohne offenen Befund.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit siehe Git-Log ("Step 17")

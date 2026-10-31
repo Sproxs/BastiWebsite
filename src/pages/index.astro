@@ -12,8 +12,7 @@ import Lebenslauf from "../sections/Lebenslauf.astro";
 import Kontakt from "../sections/Kontakt.astro";
 ---
 
-<SiteShell title={site.name}>
-  <div class="scroll-progress" aria-hidden="true"></div>
+<SiteShell title={site.name} showSectionNav showProgress>
   <Hero />
   <UeberMich />
   <Werkschau />

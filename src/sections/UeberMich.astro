@@ -6,11 +6,12 @@
 // is optional and currently empty (src/data/about.ts), so nothing is rendered
 // for it.
 import { about } from "../data/about";
+import { sections } from "../data/sections";
 ---
 
-<section class="about" aria-labelledby="about-heading">
+<section id={sections.about.id} class="about" aria-labelledby="about-heading">
   <h2 id="about-heading" class="about__heading">
-    Über mich
+    {sections.about.label}
   </h2>
   <p class="about__bio" data-reveal="rise">
     {about.bio}

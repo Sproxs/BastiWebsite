@@ -17,11 +17,12 @@
 import { projects } from "../data/projects";
 import placeholderPoster from "../assets/poster-placeholder.png";
 import VideoEmbed from "../components/VideoEmbed.astro";
+import { sections } from "../data/sections";
 ---
 
-<section class="works" aria-labelledby="works-heading">
+<section id={sections.works.id} class="works" aria-labelledby="works-heading">
   <h2 id="works-heading" class="works__heading">
-    Werkschau
+    {sections.works.label}
   </h2>
   <div class="works__list">
     {projects.map((project) => (

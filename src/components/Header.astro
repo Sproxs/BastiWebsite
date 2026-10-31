@@ -1,0 +1,226 @@
+---
+// Site header, design system "Sucher". Sticky on every page, opaque
+// (--color-bg), one hairline at its lower edge.
+//
+// - Start page: jump navigation to the sections (plain anchor links, works
+//   without JS) and the scroll progress line on the lower edge.
+// - Sub pages (Impressum, Datenschutz): the way back to the start page; no
+//   section links, so nothing points into the void.
+// - Every page: the theme toggle, after the navigation in the tab order.
+//
+// Current section: the script below marks the link of the section that
+// crosses a thin band at 35% of the viewport with aria-current="location",
+// shown as a closed frame (line style, not a second colour; .control-marks
+// in base.css). Without JS there is no marker, and nothing wrong.
+// No smooth scrolling: anchors are also triggered from the keyboard, and
+// keyboard-triggered actions are not animated.
+import ThemeToggle from "./ThemeToggle.astro";
+import { sectionNav } from "../data/sections";
+
+interface Props {
+  /** Way back to the start page (sub pages only). */
+  showBackLink?: boolean;
+  /** Jump navigation to the sections (start page only). */
+  showSectionNav?: boolean;
+  /** Scroll progress line on the lower edge (start page only). */
+  showProgress?: boolean;
+}
+
+const {
+  showBackLink = false,
+  showSectionNav = false,
+  showProgress = false,
+} = Astro.props;
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    {showBackLink && (
+      <a class="site-header__back control-marks" href="/">
+        ← Zur Startseite
+      </a>
+    )}
+    {showSectionNav && (
+      <nav class="site-nav" aria-label="Abschnitte" data-section-nav>
+        <ul class="site-nav__list" role="list">
+          {sectionNav.map((section) => (
+            <li class="site-nav__item">
+              <a class="site-nav__link control-marks" href={`#${section.id}`}>
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <ThemeToggle />
+  </div>
+  {showProgress && <div class="scroll-progress" aria-hidden="true" />}
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-header);
+    flex: none;
+    background: var(--color-bg);
+    border-block-end: var(--line-hair) solid var(--color-line);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-5);
+    width: 100%;
+    max-width: var(--measure-page);
+    margin-inline: auto;
+    padding: var(--header-pad-block) var(--space-gutter);
+  }
+
+  /* The way back sits left, the toggle stays right. The negative inline
+     margin lines the label (not the padded box) up with the page text. */
+  .site-header__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    margin-inline: calc(-1 * var(--space-2)) auto;
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-small);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .site-nav {
+    margin-inline: calc(-1 * var(--space-2)) auto;
+    min-width: 0;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-small);
+    color: var(--color-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* A jump (click or Enter on a link) and the first state after load switch
+     the frame at once; only scrolling animates it. Removed again on the
+     next user input (script below). */
+  .site-nav[data-instant] .site-nav__link::after {
+    transition-duration: var(--duration-none);
+  }
+
+  /* Narrow: the links take the first row, the toggle wraps to the right end
+     of the second (--header-offset in tokens.css covers both rows). */
+  @media (max-width: 40rem) {
+    .site-nav__list {
+      column-gap: 0;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-section-nav]");
+
+  if (nav) {
+    const root = document.documentElement;
+    const rootMargin = getComputedStyle(root)
+      .getPropertyValue("--nav-observer-margin")
+      .trim();
+
+    const pairs = Array.from(
+      nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'),
+    )
+      .map((link) => ({
+        link,
+        section: document.getElementById(
+          decodeURIComponent(link.hash.slice(1)),
+        ),
+      }))
+      .filter(
+        (pair): pair is { link: HTMLAnchorElement; section: HTMLElement } =>
+          pair.section !== null,
+      );
+
+    const crossing = new Set<Element>();
+    let atEnd = false;
+    let current: HTMLAnchorElement | null = null;
+
+    const setCurrent = (link: HTMLAnchorElement | null): void => {
+      if (link === current) return;
+      current?.removeAttribute("aria-current");
+      link?.setAttribute("aria-current", "location");
+      current = link;
+    };
+
+    // The last section that crosses the band wins. At the very end of the
+    // page the last section is current even if it is too short to reach
+    // the band (otherwise "Kontakt" could never be marked).
+    const resolve = (): void => {
+      if (atEnd && pairs.length > 0) {
+        setCurrent(pairs[pairs.length - 1].link);
+        return;
+      }
+      let found: HTMLAnchorElement | null = null;
+      for (const pair of pairs) {
+        if (crossing.has(pair.section)) found = pair.link;
+      }
+      setCurrent(found);
+    };
+
+    // First state after load (also with #hash in the URL): no animation.
+    nav.dataset.instant = "";
+
+    const band = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) crossing.add(entry.target);
+          else crossing.delete(entry.target);
+        }
+        resolve();
+      },
+      { rootMargin },
+    );
+    for (const pair of pairs) band.observe(pair.section);
+
+    const footer = document.querySelector(".site-footer");
+    if (footer) {
+      new IntersectionObserver(
+        ([entry]) => {
+          atEnd = entry.intersectionRatio >= 1;
+          resolve();
+        },
+        { threshold: 1 },
+      ).observe(footer);
+    }
+
+    // A jump through the navigation switches the frame at once (the jump
+    // itself is instant too). The next user input hands back to the
+    // animated, scroll-driven updates.
+    nav.addEventListener("click", (event) => {
+      if ((event.target as Element).closest("a")) nav.dataset.instant = "";
+    });
+    const settle = (): void => {
+      delete nav.dataset.instant;
+    };
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(type, settle, { passive: true });
+    }
+  }
+</script>

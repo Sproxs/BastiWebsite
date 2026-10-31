@@ -44,6 +44,9 @@ const emailIsUsable =
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     column-gap: var(--space-gutter);
     min-height: var(--size-viewfinder);
+    /* Clear of the sticky header's hairline, so the top corner marks read
+       as the frame's own corners, not as ticks hanging off that line. */
+    margin-block-start: var(--space-4);
     padding: var(--space-8) var(--space-gutter) var(--space-6);
   }
 

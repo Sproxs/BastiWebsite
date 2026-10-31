@@ -147,6 +147,102 @@ img {
   background: var(--color-accent);
 }
 
+/* Sticky header (Header.astro): section anchors and anything that takes
+   focus stop below it instead of under it, also when tabbing backwards.
+   Focusable elements keep room for their focus ring as well, plus one
+   hairline that absorbs sub-pixel rounding of the scroll position. */
+section[id] {
+  scroll-margin-top: var(--header-offset);
+}
+
+a,
+button,
+iframe,
+[tabindex] {
+  scroll-margin-top: calc(
+    var(--header-offset) + var(--focus-ring-offset) + var(--focus-ring-width) +
+      var(--line-hair)
+  );
+}
+
+/*
+ * Header controls (Header.astro, ThemeToggle.astro): the viewfinder
+ * vocabulary at control size, the same marks as Viewfinder.astro with a
+ * shorter arm (--corner-arm-control).
+ * - Hover (fine pointer only): the corner marks appear. Opacity only.
+ * - Current (aria-current, the section in view): the marks close into a
+ *   frame. The frame contracts from slightly open while it fades in and
+ *   leaves faster than it arrives (--duration-state in, --duration-fast out).
+ * - Press: a slight scale down (RECIPES "Button press").
+ * Only opacity and transform are animated; focus (outline) is never
+ * transitioned and appears at once. Reduced motion: no press scale, and the
+ * global rule below collapses the fades.
+ */
+.control-marks {
+  position: relative;
+}
+
+.control-marks::before,
+.control-marks::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.control-marks::before {
+  background:
+    linear-gradient(var(--color-ink), var(--color-ink)) left top /
+      var(--corner-arm-control) var(--line-hair),
+    linear-gradient(var(--color-ink), var(--color-ink)) left top /
+      var(--line-hair) var(--corner-arm-control),
+    linear-gradient(var(--color-ink), var(--color-ink)) right top /
+      var(--corner-arm-control) var(--line-hair),
+    linear-gradient(var(--color-ink), var(--color-ink)) right top /
+      var(--line-hair) var(--corner-arm-control),
+    linear-gradient(var(--color-ink), var(--color-ink)) left bottom /
+      var(--corner-arm-control) var(--line-hair),
+    linear-gradient(var(--color-ink), var(--color-ink)) left bottom /
+      var(--line-hair) var(--corner-arm-control),
+    linear-gradient(var(--color-ink), var(--color-ink)) right bottom /
+      var(--corner-arm-control) var(--line-hair),
+    linear-gradient(var(--color-ink), var(--color-ink)) right bottom /
+      var(--line-hair) var(--corner-arm-control);
+  background-repeat: no-repeat;
+  transition: opacity var(--duration-fast) var(--ease-hover);
+}
+
+.control-marks::after {
+  border: var(--line-hair) solid var(--color-ink);
+  transform: scale(var(--motion-lock-scale-control));
+  transition-property: opacity, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.control-marks[aria-current]::after {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-state);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .control-marks:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .control-marks {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .control-marks:active {
+    transform: scale(var(--motion-press-scale));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

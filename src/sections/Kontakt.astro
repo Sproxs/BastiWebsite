@@ -12,6 +12,7 @@
 // docs/progress.md "Autonome Entscheidungen").
 import { contact } from "../data/contact";
 import { isHttpsUrl } from "../data/site";
+import { sections } from "../data/sections";
 
 const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 
@@ -22,9 +23,13 @@ const emailIsUsable =
 const linkIsUsable = isHttpsUrl;
 ---
 
-<section class="contact" aria-labelledby="contact-heading">
+<section
+  id={sections.contact.id}
+  class="contact"
+  aria-labelledby="contact-heading"
+>
   <h2 id="contact-heading" class="contact__heading">
-    Kontakt
+    {sections.contact.label}
   </h2>
 
   <div class="contact__body" data-reveal="slide">

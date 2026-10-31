@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 19 — Bewegungsschicht ausbauen (sieben Kamera-Effekte, vom Nutzer am 2026-10-31 gewählt). Gates siehe `docs/TASKS.md`.
+Kein offener Bauschritt (01–19 fertig).
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -80,7 +80,8 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 15 — Cloudflare-Pages-Konfiguration | 2026-10-20 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 15" |
 | 16 — Design-System „Sucher" übernehmen | 2026-10-31 | Bestanden (1. Prüfrunde) | `152fa7b` |
 | 17 — Header neu mit Sprungnavigation | 2026-10-31 | Bestanden (1. Prüfrunde) | `85b698d` |
-| 18 — Rückfragen 16/17: deutsche Anker, „↗" | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 18" |
+| 18 — Rückfragen 16/17: deutsche Anker, „↗" | 2026-10-31 | Bestanden (1. Prüfrunde) | `bade2aa` |
+| 19 — Bewegungsschicht: Kamera-Effekte | 2026-10-31 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 19" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -359,6 +360,13 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 19) Der Build-Minifier schreibt Zeit-Tokens um (`200ms` → `.2s`). Dauern im Script nie mit bloßem `parseFloat` lesen, sondern einheitenbewusst.
+- (Schritt 19) Sprünge (Anker-Klick/Enter, Hash beim Laden, `hashchange`, `popstate`) setzen `data-instant` auf `<html>` (motion.ts); motion.css schaltet damit im IO-Fallback alle Reveal-Übergänge ab, die nächste Eingabe nimmt es zurück. Analog `nav.dataset.instant` in Header.astro für den Gleitrahmen.
+- (Schritt 19) Verschluss-Balken sind Geschwister des Theme-Buttons, nicht Kinder: dessen `:active`-Transform würde sonst `position: fixed` einfangen.
+- (Schritt 19) Timecode-Breakpoints 26rem/38rem sind für die heutigen Nav-Beschriftungen gemessen; bei geänderten Abschnittsnamen neu messen (sonst wird der Header eine Zeile höher).
+- (Schritt 19) Prüfung des IO-Pfads in Chromium: per Init-Skript `CSS.supports` für `animation-timeline` auf false setzen.
+- Bekannt, seit Schritt 17: `--header-offset` (105 px) passt nicht exakt zur Header-Höhe zwischen ~434 und 640 px (61 px, zu großzügig) und unter ~338 px (149 px, unter der 360-px-Mindestbreite).
+
 - (Schritt 18) `astro build --outDir` in den Temp-Ordner scheitert mit EXDEV (Temp auf C:, Repo auf D:). Testvarianten in das git-ignorierte `dist/` bauen und danach sauber neu bauen. Testdaten-Änderungen danach per `git diff` auf leer prüfen.
 - (Schritt 18) Sektions-ids und `${id}-heading` kommen ausschließlich aus `src/data/sections.ts`; Header und Scroll-Spy lesen sie daraus — ids nie in Sektionen ausschreiben.
 
@@ -417,6 +425,8 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
   Grid-/Flex-Containern immer direkt mitdenken, nicht erst in der Prüfung finden lassen.
 
 ## Letzte Abnahmeprüfung
+
+2026-10-31 — Schritt 19: **BESTANDEN** (2. Prüfrunde). 1. Runde: nicht bestanden — im IO-Fallback blieben Überschriften nach einem Ankersprung ~400 ms unscharf; behoben über `data-instant`. `--ease-hover` für reine Hover-Zustände in TASKS.md ausdrücklich erlaubt. Hinweise ohne Regelverstoß: Enter während der 200-ms-Schließphase eines Mausklicks kehrt den Verschluss animiert um; Poster-Hover-Zeile zeigt bis zu echten Projektdaten nur „REC“. Ungetestet: Safari/Firefox, echte Touch-Geräte, Blur-Leistung auf schwachen Geräten.
 
 2026-10-31 — Schritt 18: **BESTANDEN** (1. Prüfrunde), keine Befunde. Hinweis (erledigt): progress.md nannte `#arbeiten` als Beispiel statt `#werkschau`. Offen zur Ansicht: der „↗" bekommt evtl. eine eigene kurze Unterstreichung.
 

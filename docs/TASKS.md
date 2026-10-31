@@ -497,8 +497,9 @@ Parallax-Ebenen, „magnetische" Buttons, Mauszeiger-Fadenkreuz, weiches Scrolle
 - `prefers-reduced-motion: reduce` schaltet jede neue Animation ab (nicht nur
   „sanfter" — CLAUDE.md geht dem Skill vor); Inhalte stehen dann sofort im Endzustand.
 - Jede Dauer, Kurve, Distanz, Unschärfe und Taktung ist ein Token in `tokens.css`, beide
-  Themes; Kurven aus dem bestehenden Satz (`--ease-out`, `--ease-in-out`), keine
-  geratenen Werte.
+  Themes; Kurven aus dem bestehenden Satz (`--ease-out`, `--ease-in-out`; für reine
+  Hover-Zustände `--ease-hover` nach review-animations STANDARDS „hover → ease“, seit
+  Schritt 17 im Einsatz), keine geratenen Werte.
 - Hover nur hinter `@media (hover: hover) and (pointer: fine)`; tastaturausgelöste
   Aktionen werden nicht animiert (Ergebnis erscheint sofort).
 - Ohne JavaScript ist nichts versteckt oder unscharf; das Ergebnis jeder Animation ist
@@ -565,4 +566,4 @@ Parallax-Ebenen, „magnetische" Buttons, Mauszeiger-Fadenkreuz, weiches Scrolle
 - 360 px ohne horizontalen Scroll; Kontrast AA in beiden Themes.
 - Bewegungsprüfung nach `review-animations` ohne offenen Befund.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-10-31, 2. Prüfrunde), Commit siehe Git-Log ("Step 19")

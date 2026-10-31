@@ -6,6 +6,11 @@
 // the mail contact as the only red element bottom right. No image, no video
 // (CLAUDE.md "Video-Konzept": the hero is purely typographic).
 //
+// Power-on sequence (motion.css, docs/TASKS.md Schritt 19): the name and the
+// claim pull focus on an inner element (.hero__focus), because the heading
+// itself already carries the scroll scrub ([data-scrub]); the rec dot comes
+// on last and then pulses ([data-rec]).
+//
 // Placeholders are never rendered as links (same line as Kontakt.astro):
 // a mailto: with a TODO(content) value would be a broken link.
 import Viewfinder from "../components/Viewfinder.astro";
@@ -19,13 +24,17 @@ const emailIsUsable =
 <section class="hero" data-hero aria-labelledby="hero-name">
   <Viewfinder flush />
   <h1 id="hero-name" class="hero__name" data-scrub="hero">
-    {site.name}
+    <span class="hero__focus" data-boot="name">
+      {site.name}
+    </span>
   </h1>
   <p class="hero__claim" data-scrub="hero">
-    {site.claim}
+    <span class="hero__focus" data-boot="claim">
+      {site.claim}
+    </span>
   </p>
   <p class="hero__contact">
-    <span class="rec-dot" aria-hidden="true"></span>
+    <span class="rec-dot" aria-hidden="true" data-rec></span>
     {emailIsUsable ? (
       <a class="hero__mail" href={`mailto:${contact.email}`}>
         {contact.email}
@@ -59,6 +68,11 @@ const emailIsUsable =
 
   /* Offset into the right half: the one deliberate shift of the first
      viewport. */
+  /* Block box, so the power-on blur applies to the whole text block. */
+  .hero__focus {
+    display: block;
+  }
+
   .hero__claim {
     grid-column: 5 / -1;
     margin-block-start: var(--space-6);

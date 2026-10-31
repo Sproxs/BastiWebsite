@@ -18,6 +18,10 @@ import { projects } from "../data/projects";
 import placeholderPoster from "../assets/poster-placeholder.png";
 import VideoEmbed from "../components/VideoEmbed.astro";
 import { sections } from "../data/sections";
+
+// Measured values for the poster hover line (VideoEmbed): only real values,
+// a TODO(content) placeholder is left out rather than shown or invented.
+const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 ---
 
 <section
@@ -25,7 +29,7 @@ import { sections } from "../data/sections";
   class="works"
   aria-labelledby={`${sections.works.id}-heading`}
 >
-  <h2 id={`${sections.works.id}-heading`} class="works__heading">
+  <h2 id={`${sections.works.id}-heading`} class="works__heading" data-sharpen>
     {sections.works.label}
   </h2>
   <div class="works__list">
@@ -35,6 +39,9 @@ import { sections } from "../data/sections";
           poster={placeholderPoster}
           title={project.title}
           videoUrl={project.videoUrl}
+          readouts={[project.year, project.role].filter(
+            (value) => !isPlaceholder(value),
+          )}
         >
           <div class="work__caption">
             <h3 class="work__title">{project.title}</h3>

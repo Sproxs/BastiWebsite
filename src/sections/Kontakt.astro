@@ -28,13 +28,17 @@ const linkIsUsable = isHttpsUrl;
   class="contact"
   aria-labelledby={`${sections.contact.id}-heading`}
 >
-  <h2 id={`${sections.contact.id}-heading`} class="contact__heading">
+  <h2
+    id={`${sections.contact.id}-heading`}
+    class="contact__heading"
+    data-sharpen
+  >
     {sections.contact.label}
   </h2>
 
   <div class="contact__body" data-reveal="slide">
     <p class="contact__line">
-      <span class="rec-dot" aria-hidden="true"></span>
+      <span class="rec-dot" aria-hidden="true" data-rec></span>
       {emailIsUsable ? (
         <a class="contact__email" href={`mailto:${contact.email}`}>
           {contact.email}

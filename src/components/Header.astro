@@ -14,6 +14,21 @@
 // in base.css). Without JS there is no marker, and nothing wrong.
 // No smooth scrolling: anchors are also triggered from the keyboard, and
 // keyboard-triggered actions are not animated.
+//
+// Camera effects (docs/TASKS.md Schritt 19), only with JS and without
+// prefers-reduced-motion: reduce:
+// - Sliding frame: instead of switching from link to link, one frame of four
+//   hairlines glides to the current link while scrolling. The vertical sides
+//   move with translate, the horizontal ones with translate + scaleX, so no
+//   line changes its thickness. A jump through the navigation and the first
+//   state after load place it at once. Without it (no JS, reduced motion) the
+//   per-link frame of .control-marks stays as before.
+// - Timecode (start page, next to the progress line): HH:MM:SS:FF at
+//   --motion-timecode-fps, derived from the scroll position
+//   (--motion-timecode-px-per-frame). Decorative, aria-hidden. It must never
+//   add a header row (--header-offset): it is only shown where it fits into
+//   an existing row, measured for the current section labels (see the media
+//   queries below).
 import ThemeToggle from "./ThemeToggle.astro";
 import { sectionNav } from "../data/sections";
 
@@ -51,7 +66,18 @@ const {
             </li>
           ))}
         </ul>
+        <span class="site-nav__glide" aria-hidden="true">
+          <span class="site-nav__edge site-nav__edge--h" />
+          <span class="site-nav__edge site-nav__edge--h" />
+          <span class="site-nav__edge site-nav__edge--v" />
+          <span class="site-nav__edge site-nav__edge--v" />
+        </span>
       </nav>
+    )}
+    {showProgress && (
+      <span class="timecode readout" aria-hidden="true" data-timecode>
+        00:00:00:00
+      </span>
     )}
     <ThemeToggle />
   </div>
@@ -93,6 +119,7 @@ const {
   }
 
   .site-nav {
+    position: relative;
     margin-inline: calc(-1 * var(--space-2)) auto;
     min-width: 0;
   }
@@ -126,6 +153,102 @@ const {
     transition-duration: var(--duration-none);
   }
 
+  /* Sliding frame (script below sets data-glide). It replaces the per-link
+     frame; the hover corner marks (::before) stay. Fades in where it
+     appears, glides between links, fades out faster than it came. */
+  .site-nav__glide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav[data-glide] .site-nav__glide {
+    display: block;
+  }
+
+  .site-nav[data-glide] .site-nav__link::after {
+    display: none;
+  }
+
+  .site-nav__glide[data-state="on"] {
+    opacity: 1;
+    transition-duration: var(--duration-state);
+  }
+
+  /* All four edges start at the top left corner of the nav; the script
+     moves them onto the current link. Horizontal edges span the nav and are
+     scaled down to the link width (scaleX keeps their height); vertical
+     edges have the link height (every link is one touch target high). */
+  .site-nav__edge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--color-ink);
+    transform-origin: left top;
+  }
+
+  .site-nav__edge--h {
+    width: 100%;
+    height: var(--line-hair);
+  }
+
+  .site-nav__edge--v {
+    width: var(--line-hair);
+    height: var(--touch-target-min);
+  }
+
+  .site-nav__glide[data-state="on"] .site-nav__edge {
+    transition: transform var(--duration-state) var(--ease-in-out);
+  }
+
+  /* Jump and first state: the sliding frame is placed at once as well.
+     After the rules above, which have the same specificity. */
+  .site-nav[data-instant] .site-nav__glide,
+  .site-nav[data-instant] .site-nav__edge {
+    transition-duration: var(--duration-none);
+  }
+
+  /* Timecode: a mono readout (label size, tabular figures, muted, AA in
+     both themes). Shown by the script; where it is shown, it sits right
+     next to the theme toggle, so the toggle drops its own auto margin
+     (only there: elsewhere the toggle keeps its place). */
+  .timecode {
+    display: none;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  /* Where it fits without a new row: in the toggle's own row while the
+     header has two (below 340px: three) rows, and next to the section links
+     once all of it fits into one row. In between (one row, but no room) it
+     stays hidden. Breakpoint literals: CSS does not allow custom properties
+     in @media conditions; measured in the browser for the section labels in
+     src/data/sections.ts. Re-measure when they change. */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 26rem) {
+    .timecode[data-live] {
+      display: inline-flex;
+    }
+
+    .timecode[data-live] + :global(.theme-toggle) {
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 38rem) {
+    .timecode[data-live] {
+      display: inline-flex;
+    }
+
+    .timecode[data-live] + :global(.theme-toggle) {
+      margin-inline-start: 0;
+    }
+  }
+
   /* Narrow: the links take the first row, the toggle wraps to the right end
      of the second (--header-offset in tokens.css covers both rows). */
   @media (max-width: 40rem) {
@@ -136,13 +259,15 @@ const {
 </style>
 
 <script>
+  const root = document.documentElement;
+  const token = (name: string): string =>
+    getComputedStyle(root).getPropertyValue(name).trim();
+  const motionAllowed = !window.matchMedia("(prefers-reduced-motion: reduce)")
+    .matches;
   const nav = document.querySelector<HTMLElement>("[data-section-nav]");
 
   if (nav) {
-    const root = document.documentElement;
-    const rootMargin = getComputedStyle(root)
-      .getPropertyValue("--nav-observer-margin")
-      .trim();
+    const rootMargin = token("--nav-observer-margin");
 
     const pairs = Array.from(
       nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'),
@@ -162,12 +287,89 @@ const {
     let atEnd = false;
     let current: HTMLAnchorElement | null = null;
 
+    // ---------- Sliding frame ----------
+    const glide = motionAllowed
+      ? nav.querySelector<HTMLElement>(".site-nav__glide")
+      : null;
+    const [top, bottom, left, right] = Array.from(
+      glide?.querySelectorAll<HTMLElement>(".site-nav__edge") ?? [],
+    );
+    interface Box {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    }
+    const boxes = new Map<HTMLAnchorElement, Box>();
+    let navWidth = 0;
+    let hair = 0;
+    let shown = false;
+
+    // Read phase: every link box relative to the nav, in one pass.
+    const measure = (): void => {
+      const navBox = nav.getBoundingClientRect();
+      navWidth = navBox.width;
+      hair = top?.getBoundingClientRect().height ?? 0;
+      for (const { link } of pairs) {
+        const box = link.getBoundingClientRect();
+        boxes.set(link, {
+          x: box.left - navBox.left,
+          y: box.top - navBox.top,
+          w: box.width,
+          h: box.height,
+        });
+      }
+    };
+
+    // Write phase: transforms straight onto the four edges.
+    const place = (link: HTMLAnchorElement): void => {
+      const box = boxes.get(link);
+      if (!box || !top || !bottom || !left || !right || navWidth === 0) return;
+      const scale = box.w / navWidth;
+      top.style.transform = `translate(${box.x}px, ${box.y}px) scaleX(${scale})`;
+      bottom.style.transform = `translate(${box.x}px, ${box.y + box.h - hair}px) scaleX(${scale})`;
+      left.style.transform = `translate(${box.x}px, ${box.y}px)`;
+      right.style.transform = `translate(${box.x + box.w - hair}px, ${box.y}px)`;
+    };
+
+    const showGlide = (link: HTMLAnchorElement | null): void => {
+      if (!glide) return;
+      if (!link) {
+        shown = false;
+        glide.dataset.state = "off";
+        return;
+      }
+      place(link);
+      if (shown) return;
+      // Appearing: the edges are placed while the frame is off (transform
+      // not transitioned), then it fades in there. Two frames, so the new
+      // position is styled before the state changes.
+      shown = true;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (shown) glide.dataset.state = "on";
+        }),
+      );
+    };
+
     const setCurrent = (link: HTMLAnchorElement | null): void => {
       if (link === current) return;
       current?.removeAttribute("aria-current");
       link?.setAttribute("aria-current", "location");
       current = link;
+      showGlide(link);
     };
+
+    if (glide) {
+      measure();
+      nav.dataset.glide = "";
+      // Layout changes (viewport, font swap): re-measure, re-place at once.
+      new ResizeObserver(() => {
+        measure();
+        nav.dataset.instant = "";
+        if (current) place(current);
+      }).observe(nav);
+    }
 
     // The last section that crosses the band wins. At the very end of the
     // page the last section is current even if it is too short to reach
@@ -222,5 +424,49 @@ const {
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
       window.addEventListener(type, settle, { passive: true });
     }
+  }
+
+  // ---------- Timecode ----------
+  const timecode = document.querySelector<HTMLElement>("[data-timecode]");
+
+  if (timecode && motionAllowed) {
+    const fps = Number.parseFloat(token("--motion-timecode-fps"));
+    const pxPerFrame = Number.parseFloat(
+      token("--motion-timecode-px-per-frame"),
+    );
+    const pad = (value: number): string => String(value).padStart(2, "0");
+    let shownText = timecode.textContent?.trim() ?? "";
+    let ticking = false;
+
+    const update = (): void => {
+      ticking = false;
+      // Read
+      const frames = Math.floor(Math.max(0, window.scrollY) / pxPerFrame);
+      const seconds = Math.floor(frames / fps);
+      const text = [
+        Math.floor(seconds / 3600),
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+        frames % fps,
+      ]
+        .map(pad)
+        .join(":");
+      // Write, only when the value changed
+      if (text === shownText) return;
+      timecode.textContent = text;
+      shownText = text;
+    };
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+    timecode.dataset.live = "";
   }
 </script>

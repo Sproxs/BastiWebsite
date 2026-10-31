@@ -11,6 +11,12 @@
 // Platzhalter ist), zeigt der Klick eine Zwischenmeldung statt eines
 // kaputten <iframe> — kein <iframe src="..."> mit ungültiger URL, keine
 // Konsolenfehler.
+// Hover auf dem Poster (Schritt 19, nur feiner Zeiger): die Sucher-Marken
+// ziehen sich auf das Poster zusammen, eine Messwert-Zeile („REC" plus die
+// vorhandenen Messwerte) erscheint, der Play-Knopf rückt leicht vor. Die
+// Zusammenziehung sitzt auf dem äußeren .viewfinder, der Fokus-Moment
+// (motion.css) auf dessen Kindern, so überschreibt keiner den anderen. Bei
+// Tastaturfokus steht die Messwert-Zeile sofort da, ohne Animation.
 // Nach dem Klick geht der Tastaturfokus auf den geladenen Player bzw. die
 // Zwischenmeldung, damit er nicht an den Seitenanfang fällt (der Button,
 // der ihn hatte, existiert dann nicht mehr).
@@ -25,9 +31,13 @@ interface Props {
   poster: ImageMetadata;
   title: string;
   videoUrl: string;
+  /** Vorhandene Messwerte (Jahr, Rolle) für die Hover-Zeile; Platzhalter
+      sind bereits herausgefiltert (Werkschau.astro). */
+  readouts?: string[];
 }
 
-const { poster, title, videoUrl } = Astro.props;
+const { poster, title, videoUrl, readouts = [] } = Astro.props;
+const osdLine = ["REC", ...readouts].join(" · ");
 ---
 
 <div class="video-embed" data-video-url={videoUrl} data-title={title}>
@@ -45,6 +55,10 @@ const { poster, title, videoUrl } = Astro.props;
         height={450}
       />
       <span class="video-embed__play" aria-hidden="true"></span>
+      <span class="video-embed__osd readout" aria-hidden="true">
+        <span class="rec-dot"></span>
+        {osdLine}
+      </span>
     </button>
     <Viewfinder focus />
   </div>
@@ -110,6 +124,68 @@ const { poster, title, videoUrl } = Astro.props;
     border-style: solid;
     border-width: var(--space-3) 0 var(--space-3) var(--space-4);
     border-color: transparent transparent transparent var(--color-bg);
+  }
+
+  /* Messwert-Zeile wie ein Monitor-Overlay: auf eigener Fläche, damit der
+     Kontrast nicht vom Postermotiv abhängt (muted auf bg, AA in beiden
+     Themes). In Ruhe unsichtbar. */
+  .video-embed__osd {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-3));
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-bg);
+    text-align: start;
+    opacity: 0;
+  }
+
+  .video-embed__trigger:focus-visible .video-embed__osd {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .video-embed__trigger:hover .video-embed__osd {
+      opacity: 1;
+    }
+  }
+
+  /* Bewegung zum Hover, nur mit feinem Zeiger und ohne reduzierte Bewegung.
+     Steht vor der Druck-Rückmeldung, damit :active bei gleicher Spezifität
+     über die Quellreihenfolge gewinnt. */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .video-embed__stage :global(.viewfinder) {
+      transition: transform var(--duration-fast) var(--ease-hover);
+    }
+
+    .video-embed__stage:has(.video-embed__trigger:hover) :global(.viewfinder) {
+      transform: scale(var(--motion-poster-contract));
+    }
+
+    .video-embed__osd {
+      transform: translateY(calc(-1 * var(--motion-distance-osd)));
+      transition-property: opacity, transform;
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .video-embed__trigger:hover .video-embed__osd {
+      transform: none;
+    }
+
+    .video-embed__trigger:hover .video-embed__play {
+      transform: scale(var(--motion-play-advance));
+    }
+  }
+
+  /* Tastaturfokus: die Zeile steht sofort da (keine Animation auf
+     tastaturausgelöste Aktionen). */
+  .video-embed__trigger:focus-visible .video-embed__osd {
+    transform: none;
+    transition-duration: var(--duration-none);
   }
 
   /* Druck-Rückmeldung (emilkowalski: scale 0.97, 100-160 ms, ease-out). */

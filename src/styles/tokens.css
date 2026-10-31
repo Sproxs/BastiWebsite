@@ -55,6 +55,10 @@
   --dark-accent: #ff4d4f;
   --light-on-accent: #ffffff;
   --dark-on-accent: #0b0b0c;
+  /* shutter blades on a theme switch (ThemeToggle.astro): the same monitor
+     black in both themes, a camera shutter is not themed */
+  --light-shutter: var(--dark-bg);
+  --dark-shutter: var(--dark-bg);
 
   /* ---------- Colour roles ---------- */
   --color-bg: light-dark(var(--light-bg), var(--dark-bg));
@@ -63,6 +67,7 @@
   --color-line: light-dark(var(--light-line), var(--dark-line));
   --color-accent: light-dark(var(--light-accent), var(--dark-accent));
   --color-on-accent: light-dark(var(--light-on-accent), var(--dark-on-accent));
+  --color-shutter: light-dark(var(--light-shutter), var(--dark-shutter));
   /* browser surfaces (selection, caret, scrollbar) */
   --color-selection-bg: var(--color-accent);
   --color-selection-ink: var(--color-on-accent);
@@ -121,6 +126,8 @@
   /* Stacking: the sticky header paints above the content scrolling under
      it (transformed content creates its own stacking contexts). */
   --layer-header: 20;
+  /* The theme-switch shutter covers everything, the header included. */
+  --layer-shutter: 30;
   /* Active-section detection (read at runtime by Header.astro): a 1% band
      at 35% of the viewport height. The section crossing it is "current". */
   --nav-observer-margin: -35% 0px -64% 0px;
@@ -164,7 +171,7 @@
   --tracking-body: 0;
   --tracking-label: 0.08em; /* mono readouts, uppercase */
 
-  /* ---------- Motion: calm, strong ease-out ---------- */
+  /* ---------- Motion: expressive, strong ease-out ---------- */
   /* Curves and durations from the emilkowalski skills
      (.agents/skills/animate, review-animations/STANDARDS.md):
      strong ease-out for entering, strong ease-in-out for on-screen movement,
@@ -209,6 +216,46 @@
   --motion-io-margin: 0px 0px -10% 0px;
   --motion-progress-height: var(--line-strong);
   --motion-layer: 10;
+
+  /* ---------- Camera effects (docs/TASKS.md Schritt 19) ---------- */
+  /* Power-on sequence in the hero, once on load, about 0.9s in total
+     (impeccable animate.md: 500-800ms for one authored focal entrance):
+     the marks hunt (open -> slightly past -> locked), the name pulls focus,
+     the claim follows, the rec dot comes on last. The opening scale reuses
+     --motion-lock-scale. */
+  --duration-boot-hunt: 350ms;
+  --duration-boot-settle: 150ms;
+  --duration-boot-focus: 500ms;
+  --duration-boot-rec: 150ms;
+  --motion-boot-hunt-over: 0.99;
+  --motion-boot-delay-name: 100ms;
+  --motion-boot-delay-claim: 250ms;
+  --motion-boot-delay-rec: 750ms;
+  /* Blur stays small (STANDARDS: under 20px, 2-5px softens), text and lines
+     only, never images. */
+  --motion-blur-boot: 8px;
+  --motion-blur-heading: 4px;
+  /* Section headings are sharp once fully in view plus 20% of the viewport
+     of further scrolling: well before the upper third, and reachable for
+     the last heading at the end of the page. */
+  --motion-range-sharpen-start: entry 0%;
+  --motion-range-sharpen-end: entry calc(100% + 20vh);
+  /* Rec indicator next to the mail contact: a calm pulse (half a period
+     per direction, alternate), faster while the mail is hovered. */
+  --duration-rec-blink: 1s;
+  --motion-rec-dim: 0.25;
+  --motion-rec-hover-rate: 2.5;
+  /* Poster hover: the marks close in onto the poster, the play square
+     moves forward, the readout line drops in by one module. */
+  --motion-poster-contract: 0.98;
+  --motion-play-advance: 1.06;
+  --motion-distance-osd: var(--space-1);
+  /* Theme-switch shutter: about 350ms, exit faster than entrance. */
+  --duration-shutter-close: 200ms;
+  --duration-shutter-open: 150ms;
+  /* Header timecode HH:MM:SS:FF, derived from the scroll position. */
+  --motion-timecode-fps: 25;
+  --motion-timecode-px-per-frame: 2;
 }
 
 /* Narrow viewports: the theme toggle wraps below the section links, the
@@ -235,6 +282,7 @@
     --color-line: var(--light-line);
     --color-accent: var(--light-accent);
     --color-on-accent: var(--light-on-accent);
+    --color-shutter: var(--light-shutter);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -245,6 +293,7 @@
       --color-line: var(--dark-line);
       --color-accent: var(--dark-accent);
       --color-on-accent: var(--dark-on-accent);
+      --color-shutter: var(--dark-shutter);
     }
   }
 
@@ -255,5 +304,6 @@
     --color-line: var(--dark-line);
     --color-accent: var(--dark-accent);
     --color-on-accent: var(--dark-on-accent);
+    --color-shutter: var(--dark-shutter);
   }
 }

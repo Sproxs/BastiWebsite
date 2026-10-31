@@ -1,23 +1,36 @@
 /*
- * Motion layer, design system "Sucher". Calm: the motion supports the work,
- * it never competes with it (PRODUCT.md). Only transform and opacity are
- * animated (CLAUDE.md allows transform/opacity/filter; no filter is used, so
- * nothing that contains an <img> is ever filtered). Everything is gated
- * behind prefers-reduced-motion: no-preference, so with "reduce" no rule
- * below applies and content stays in its final, static state. Without JS
- * nothing is hidden: the native path is pure CSS, and the
- * IntersectionObserver fallback only hides elements after motion.ts has set
- * data-motion="io" / data-reveal-state="pending".
+ * Motion layer, design system "Sucher". Expressive and camera-made: the page
+ * behaves like a viewfinder that powers on, hunts for focus and records, but
+ * the motion never pulls attention away from the work (PRODUCT.md). Only
+ * transform, opacity and filter are animated (CLAUDE.md); filter (blur) is
+ * used on text only, never on anything that contains an <img>. Everything is
+ * gated behind prefers-reduced-motion: no-preference, so with "reduce" no
+ * rule below applies and content stays in its final, static state. Without
+ * JS nothing is hidden or blurred for good: the native path is pure CSS that
+ * ends in the normal state, and the IntersectionObserver fallback only hides
+ * or blurs elements after motion.ts has set data-motion="io" /
+ * data-reveal-state="pending".
  *
- * One authored moment (direction contract): the viewfinder marks around each
+ * Camera effects (docs/TASKS.md Schritt 19):
+ *   power-on    hero, once on load: the marks hunt and lock, the name pulls
+ *               focus, the claim follows, the rec dot comes on ([data-boot])
+ *   rec         the rec dot next to the mail contact pulses like a recording
+ *               light; only while in view (motion.ts sets data-rec-state),
+ *               faster while the mail is hovered ([data-rec])
+ *   sharpen     every section heading pulls focus as it scrolls in
+ *               ([data-sharpen])
+ * Elsewhere: the sliding frame in the header navigation and the timecode
+ * (Header.astro), the poster hover (VideoEmbed.astro), the shutter on a
+ * theme switch (ThemeToggle.astro).
+ *
+ * The authored moment from Schritt 11 stays: the viewfinder marks around each
  * poster close into a frame while the poster is fully in view, and open
  * again as it leaves ([data-viewfinder="focus"], Viewfinder.astro).
- * Every other section gets its own, quieter entrance:
+ * Section entrances:
  *   hero        scrub out: name and claim drift up and fade as they leave
  *   Über mich   rise:  the bio rises a little
  *   Lebenslauf  rule:  each row's hairline draws in, the row fades in
  *   Kontakt     slide: the mail line and links slide in from the left
- * Section headings do not animate.
  *
  * Curves and durations (tokens.css) come from the emilkowalski skills:
  * --ease-out for entering, --ease-in-out for the on-screen movement of the
@@ -124,6 +137,109 @@
     }
   }
 
+  /* ---------- Power-on sequence (hero, once on load) ---------- */
+  /* Two animations instead of one with a mid keyframe: open -> slightly
+     past locked, then settle. The second one only fills forwards, so until
+     it starts the first one decides. */
+  @keyframes motion-boot-hunt {
+    from {
+      transform: scale(var(--motion-lock-scale));
+    }
+    to {
+      transform: scale(var(--motion-boot-hunt-over));
+    }
+  }
+
+  @keyframes motion-boot-settle {
+    from {
+      transform: scale(var(--motion-boot-hunt-over));
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes motion-boot-focus {
+    from {
+      filter: blur(var(--motion-blur-boot));
+    }
+    to {
+      filter: none;
+    }
+  }
+
+  @keyframes motion-boot-on {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes motion-rec-blink {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: var(--motion-rec-dim);
+    }
+  }
+
+  @keyframes motion-sharpen {
+    from {
+      filter: blur(var(--motion-blur-heading));
+    }
+    to {
+      filter: none;
+    }
+  }
+
+  /* The hero's viewfinder marks hunt and lock (movement on screen). */
+  [data-hero] > .viewfinder .viewfinder__corners {
+    animation:
+      motion-boot-hunt var(--duration-boot-hunt) var(--ease-in-out) both,
+      motion-boot-settle var(--duration-boot-settle) var(--ease-in-out)
+        var(--duration-boot-hunt) forwards;
+  }
+
+  /* Name, then claim, pull focus. Only blur, never opacity: the name is the
+     largest text in the first viewport (LCP) and is painted at once. On an
+     inner element, so the scroll scrub on the heading itself
+     ([data-scrub]) keeps its own animation. */
+  [data-boot] {
+    animation: motion-boot-focus var(--duration-boot-focus) var(--ease-out)
+      var(--motion-boot-delay-name) both;
+  }
+
+  [data-boot="claim"] {
+    animation-delay: var(--motion-boot-delay-claim);
+  }
+
+  /* Rec indicator: a calm pulse. Paused until motion.ts reports the dot in
+     view (data-rec-state="live"), paused again when it leaves; without JS
+     it stays a steady dot. */
+  [data-rec] {
+    animation: motion-rec-blink var(--duration-rec-blink) var(--ease-in-out)
+      infinite alternate paused;
+  }
+
+  /* In the hero the dot comes on last in the power-on sequence, then
+     pulses. */
+  [data-hero] [data-rec] {
+    animation:
+      motion-boot-on var(--duration-boot-rec) var(--ease-out)
+        var(--motion-boot-delay-rec) backwards,
+      motion-rec-blink var(--duration-rec-blink) var(--ease-in-out)
+        calc(var(--motion-boot-delay-rec) + var(--duration-boot-rec)) infinite
+        alternate;
+    animation-play-state: running, paused;
+  }
+
+  [data-rec][data-rec-state="live"] {
+    animation-play-state: running;
+  }
+
   /* Rendered by Header.astro on the start page: it runs along the header's
      lower hairline (and covers it as it grows), inside the sticky header,
      so it neither hides content nor is hidden by the header. */
@@ -198,6 +314,16 @@
       animation-timing-function: var(--ease-in-out);
     }
 
+    /* Section headings pull focus as they scroll in (blur only). */
+    html:not([data-motion="io"]) [data-sharpen] {
+      animation-name: motion-sharpen;
+      animation-timing-function: var(--ease-out);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: var(--motion-range-sharpen-start)
+        var(--motion-range-sharpen-end);
+    }
+
     /* Keyboard focus inside an element: final state at once (no half-faded
        focus ring). Transforms do not affect layout, so no shift. */
     html:not([data-motion="io"]) [data-reveal]:focus-within {
@@ -221,6 +347,14 @@
     transition-delay: calc(var(--motion-index, 0) * var(--motion-stagger));
   }
 
+  html[data-motion="io"] [data-sharpen] {
+    transition: filter var(--duration-slow) var(--ease-out);
+  }
+
+  html[data-motion="io"] [data-sharpen][data-reveal-state="pending"] {
+    filter: blur(var(--motion-blur-heading));
+  }
+
   html[data-motion="io"] [data-reveal][data-reveal-state="pending"] {
     opacity: var(--motion-opacity-from);
   }
@@ -237,6 +371,16 @@
     [data-reveal="rule"][data-reveal-state="pending"]
     .cv__rule {
     transform: scaleX(0);
+  }
+
+  /* Jump (anchor, hash at load, back/forward; motion.ts sets data-instant
+     until the next user input): skipped and target elements are in their
+     final state at once. After the rules above, same specificity or more. */
+  html[data-motion="io"][data-instant] [data-reveal],
+  html[data-motion="io"][data-instant] [data-reveal="rule"] .cv__rule,
+  html[data-motion="io"][data-instant] [data-sharpen] {
+    transition-duration: var(--duration-none);
+    transition-delay: var(--duration-none);
   }
 
   html[data-motion="io"] [data-reveal]:focus-within {

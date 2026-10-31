@@ -8,12 +8,27 @@
 // contradict each other for screen readers). Visible state: the rec dot is
 // filled when pressed, an outline when not. aria-pressed is set by the
 // script; without JS the button cannot switch anything and says nothing.
+//
+// Shutter (docs/TASKS.md Schritt 19): with a pointer, two blades in monitor
+// black close from the top and the bottom (scaleY), the theme switches while
+// they are closed, then they open again (about 350ms). Purely decorative:
+// aria-hidden, pointer-events: none, it never blocks input. Keyboard
+// activation (event.detail === 0) and prefers-reduced-motion: reduce switch
+// at once without it. A click while the blades are closing reverses them
+// and cancels that switch (two clicks, two toggles); a click while they open
+// switches at once. aria-pressed always follows the theme actually shown.
+// The blades are a sibling of the button, not inside it: the button's press
+// transform would otherwise become the containing block of position: fixed.
 ---
 
 <button type="button" class="theme-toggle control-marks" id="theme-toggle">
   <span class="theme-toggle__dot rec-dot" aria-hidden="true"></span>
   <span class="theme-toggle__label">Dunkel</span>
 </button>
+<div class="shutter" aria-hidden="true" data-shutter>
+  <span class="shutter__blade shutter__blade--top"></span>
+  <span class="shutter__blade shutter__blade--bottom"></span>
+</div>
 
 <style>
   /* Radius 0, no box: the rec dot and the label, with the shared header
@@ -37,6 +52,34 @@
     border: 0;
     border-radius: var(--radius-none);
     cursor: pointer;
+  }
+
+  /* Shutter blades: at rest scaled to nothing at the top and bottom edge.
+     Each blade is half the viewport plus one hairline, so no seam of the
+     page shows between them when closed. */
+  .shutter {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-shutter);
+    pointer-events: none;
+  }
+
+  .shutter__blade {
+    position: absolute;
+    inset-inline: 0;
+    height: calc(50% + var(--line-hair));
+    background: var(--color-shutter);
+    transform: scaleY(0);
+  }
+
+  .shutter__blade--top {
+    top: 0;
+    transform-origin: center top;
+  }
+
+  .shutter__blade--bottom {
+    bottom: 0;
+    transform-origin: center bottom;
   }
 
   /* Not pressed (light): the dot as an outline only. */
@@ -68,7 +111,7 @@
   // open, and the pressed state has to follow it.
   systemDark.addEventListener("change", announce);
 
-  button?.addEventListener("click", () => {
+  function switchTheme(): void {
     const next = currentTheme() === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
     announce();
@@ -78,5 +121,74 @@
       // localStorage unavailable (private mode, blocked storage) — the
       // toggle still works for the current view, it just won't persist.
     }
+  }
+
+  // ---------- Shutter ----------
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const blades = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-shutter] .shutter__blade"),
+  );
+  const styles = getComputedStyle(root);
+  const token = (name: string): string => styles.getPropertyValue(name).trim();
+  // Durations are time tokens; the build's CSS minifier may rewrite "200ms"
+  // as ".2s", so the unit is read, not assumed. The curve is a cubic-bezier().
+  const toMs = (value: string): number =>
+    value.endsWith("ms")
+      ? Number.parseFloat(value)
+      : Number.parseFloat(value) * 1000;
+  const closeMs = toMs(token("--duration-shutter-close"));
+  const openMs = toMs(token("--duration-shutter-open"));
+  const easing = token("--ease-out");
+  const closed = [{ transform: "scaleY(0)" }, { transform: "none" }];
+  const open = [{ transform: "none" }, { transform: "scaleY(0)" }];
+
+  type Phase = "idle" | "closing" | "opening";
+  let phase: Phase = "idle";
+  let closing: Animation[] = [];
+
+  function runShutter(): void {
+    phase = "closing";
+    const run = blades.map((blade) =>
+      blade.animate(closed, { duration: closeMs, easing, fill: "forwards" }),
+    );
+    closing = run;
+    run[0].onfinish = () => {
+      if (run[0].playbackRate < 0) {
+        // Reversed by a second click: back open, no switch.
+        for (const animation of run) animation.cancel();
+        phase = "idle";
+        return;
+      }
+      // Closed: switch now, then open.
+      switchTheme();
+      phase = "opening";
+      const opening = blades.map((blade) =>
+        blade.animate(open, { duration: openMs, easing }),
+      );
+      for (const animation of run) animation.cancel();
+      opening[0].onfinish = () => {
+        phase = "idle";
+      };
+    };
+  }
+
+  button?.addEventListener("click", (event) => {
+    if (phase === "closing") {
+      // Interrupt: the blades turn back (or close again on a third click).
+      // Whether the switch happens follows the direction they end in.
+      for (const animation of closing) animation.reverse();
+      return;
+    }
+    if (phase === "opening") {
+      switchTheme();
+      return;
+    }
+    const keyboard = event.detail === 0;
+    if (keyboard || reduce.matches || blades.length === 0) {
+      phase = "idle";
+      switchTheme();
+      return;
+    }
+    runShutter();
   });
 </script>

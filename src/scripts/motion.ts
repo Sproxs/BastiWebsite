@@ -1,9 +1,13 @@
 /*
- * Motion layer fallback. Browsers with native scroll-driven animations
- * (animation-timeline: view()) are handled purely by motion.css and this
- * script does nothing there. Everywhere else it switches the page to the
- * IntersectionObserver path. With prefers-reduced-motion: reduce it does
- * nothing at all. All numbers come from tokens.css (read as CSS variables).
+ * Motion layer script. Two jobs:
+ * - Fallback: browsers with native scroll-driven animations
+ *   (animation-timeline: view()) are handled purely by motion.css. Everywhere
+ *   else start() switches the page to the IntersectionObserver path.
+ * - Rec indicators (both paths): the rec dot next to the mail contact pulses
+ *   only while it is in view, and faster while the mail is hovered with a
+ *   fine pointer (recIndicators()).
+ * With prefers-reduced-motion: reduce it does nothing at all. All numbers
+ * come from tokens.css (read as CSS variables).
  *
  * Layout reads and style writes are kept apart, both at start and on every
  * scroll frame: first every measurement (getBoundingClientRect, offsetTop,
@@ -17,6 +21,51 @@ const root = document.documentElement;
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const native = CSS.supports("animation-timeline: view()");
 
+const readToken = (name: string): string =>
+  getComputedStyle(root).getPropertyValue(name).trim();
+
+function recIndicators(): void {
+  // ---------- Read phase ----------
+  const rate = Number.parseFloat(readToken("--motion-rec-hover-rate"));
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const dots = Array.from(document.querySelectorAll<HTMLElement>("[data-rec]"));
+
+  // Change the speed of the running pulse, not its duration:
+  // updatePlaybackRate keeps the current position, so there is no jump.
+  const setRate = (dot: HTMLElement, value: number): void => {
+    for (const animation of dot.getAnimations()) {
+      if (
+        animation instanceof CSSAnimation &&
+        animation.animationName === "motion-rec-blink"
+      ) {
+        animation.updatePlaybackRate(value);
+      }
+    }
+  };
+
+  // ---------- Write phase ----------
+  // Loops pause outside the viewport (motion.css runs the pulse only with
+  // data-rec-state="live").
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      (entry.target as HTMLElement).dataset.recState = entry.isIntersecting
+        ? "live"
+        : "idle";
+    }
+  });
+
+  for (const dot of dots) {
+    visibility.observe(dot);
+    // The mail (link or placeholder text) follows the dot in the same line.
+    const mail = dot.nextElementSibling;
+    if (!mail) continue;
+    mail.addEventListener("pointerenter", () => {
+      if (finePointer.matches) setRate(dot, rate);
+    });
+    mail.addEventListener("pointerleave", () => setRate(dot, 1));
+  }
+}
+
 function start(): void {
   // ---------- Read phase ----------
   const styles = getComputedStyle(root);
@@ -27,8 +76,9 @@ function start(): void {
   );
   const rootMargin = token("--motion-io-margin");
 
+  // Reveals and section headings (data-sharpen: blurred while pending).
   const items = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-reveal]"),
+    document.querySelectorAll<HTMLElement>("[data-reveal], [data-sharpen]"),
   );
   const frames = Array.from(
     document.querySelectorAll<HTMLElement>('[data-viewfinder="focus"]'),
@@ -95,6 +145,49 @@ function start(): void {
   );
   for (const frame of frames) focusObserver.observe(frame);
 
+  // Jumps are not animated: after an anchor jump (click or Enter on an
+  // in-page link, a hash in the URL at load, back/forward between hashes)
+  // the skipped and the target elements stand in their final state at once.
+  // data-instant on <html> turns the reveal transitions off (motion.css);
+  // like the header navigation, the next user input hands back to the
+  // animated, scroll-driven reveals. Transitions a jump catches already
+  // running (history traversal may scroll before its events arrive) are
+  // finished on the spot.
+  const jump = (): void => {
+    root.dataset.instant = "";
+    for (const el of items) {
+      for (const animation of el.getAnimations({ subtree: true })) {
+        if (animation instanceof CSSTransition) animation.finish();
+      }
+    }
+  };
+  if (window.location.hash) jump();
+  document.addEventListener(
+    "click",
+    (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>(
+        "a[href]",
+      );
+      if (
+        link &&
+        link.hash &&
+        link.origin === window.location.origin &&
+        link.pathname === window.location.pathname
+      ) {
+        jump();
+      }
+    },
+    { capture: true },
+  );
+  window.addEventListener("hashchange", jump);
+  window.addEventListener("popstate", jump);
+  const settle = (): void => {
+    delete root.dataset.instant;
+  };
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    window.addEventListener(type, settle, { passive: true, capture: true });
+  }
+
   // Keyboard focus reveals the element (and its reveal ancestors) at once.
   document.addEventListener("focusin", (event) => {
     let el = (event.target as Element).closest<HTMLElement>("[data-reveal]");
@@ -125,9 +218,12 @@ function start(): void {
     // IntersectionObserver only reports transitions, so elements skipped by
     // an anchor/scroll jump (or stuck in the bottom margin at the page end)
     // are revealed here.
+    // After a jump, everything now in view is final in the first frame
+    // (the observer reports only after that frame is painted).
+    const jumping = "instant" in root.dataset;
     waiting.forEach((el, i) => {
       const top = tops[i];
-      if (top < 0 || (y >= max && top < height)) reveal(el);
+      if (top < 0 || ((jumping || y >= max) && top < height)) reveal(el);
     });
     if (heroEnd > 0) {
       const p = Math.min(1, y / heroEnd);
@@ -150,4 +246,5 @@ function start(): void {
   update();
 }
 
+if (!reduce) recIndicators();
 if (!reduce && !native) start();

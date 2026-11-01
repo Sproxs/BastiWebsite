@@ -154,34 +154,54 @@ img {
   background: var(--color-accent);
 }
 
-/* Glass, three strengths (tint and blur in tokens.css). Only for an overlay
-   over an image or content scrolling underneath, where the blur keeps the
-   text readable over a busy backdrop: never as decoration on a calm
-   surface. Check the contrast of the text against the worst backdrop
-   before using one (docs/TASKS.md Schritt 22). */
+/* Glass, three strengths (tint, blur and colour boost in tokens.css). Only
+   for an overlay over an image or content scrolling underneath, where the
+   blur keeps the text readable over a busy backdrop: never as decoration
+   on a calm surface. Check the contrast of the text against the worst
+   backdrop before using one (docs/TASKS.md Schritt 22/23).
+   The light (::before, Schritt 23): a faint sheen from top to bottom, under
+   the content (isolation keeps the negative z-index inside the glass). The
+   element must be positioned (relative, absolute or sticky) so the light
+   fills exactly its box. */
 .glass-light,
 .glass-medium,
 .glass-dark {
+  isolation: isolate;
   border: var(--line-hair) solid var(--color-glass-edge);
   border-radius: var(--radius-none);
 }
 
+.glass-light::before,
+.glass-medium::before,
+.glass-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--color-glass-sheen), transparent);
+}
+
 .glass-light {
   background: var(--color-glass-light);
-  -webkit-backdrop-filter: blur(var(--glass-blur-light));
-  backdrop-filter: blur(var(--glass-blur-light));
+  -webkit-backdrop-filter: blur(var(--glass-blur-light))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-light)) saturate(var(--glass-saturate));
 }
 
 .glass-medium {
   background: var(--color-glass-medium);
-  -webkit-backdrop-filter: blur(var(--glass-blur-medium));
-  backdrop-filter: blur(var(--glass-blur-medium));
+  -webkit-backdrop-filter: blur(var(--glass-blur-medium))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-medium))
+    saturate(var(--glass-saturate));
 }
 
 .glass-dark {
   background: var(--color-glass-dark);
-  -webkit-backdrop-filter: blur(var(--glass-blur-dark));
-  backdrop-filter: blur(var(--glass-blur-dark));
+  -webkit-backdrop-filter: blur(var(--glass-blur-dark))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-dark)) saturate(var(--glass-saturate));
 }
 
 /* Without backdrop blur the backdrop would show through unblurred: fall

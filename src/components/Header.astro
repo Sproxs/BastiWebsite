@@ -106,6 +106,57 @@ const {
     border-block-end: none;
   }
 
+  /* Glass as a state (Schritt 23): at the very top nothing runs under the
+     header, so it lies flat; the sheen (the glass ::before, base.css) comes
+     on once content scrolls underneath. Only its opacity changes,
+     the glass surface itself is always there (the contrast never drops).
+     The resting state is off, so wherever the light is not explicitly
+     switched on the header stays flat: also on a page too short to scroll,
+     where the native scroll timeline is inactive. Native: tied to the
+     scroll position over --glass-lit-range. Without scroll-driven
+     animations the script below sets data-lit; without JS there as well,
+     the header simply stays flat. */
+  .site-header__glass::before {
+    opacity: 0;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .site-header__glass::before {
+      animation: header-glass-lit linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 var(--glass-lit-range);
+    }
+  }
+
+  .site-header__glass[data-lit="on"]::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header__glass[data-lit-live]::before {
+      transition: opacity var(--duration-state) var(--ease-out);
+    }
+  }
+
+  /* Reduced motion: the state switches at the first scrolled pixel, without
+     a fade. */
+  @media (prefers-reduced-motion: reduce) {
+    .site-header__glass::before {
+      animation-timing-function: steps(1, jump-end);
+      animation-range: 0 var(--line-hair);
+    }
+  }
+
+  @keyframes header-glass-lit {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
   .site-header__inner {
     display: flex;
     flex-wrap: wrap;
@@ -436,6 +487,41 @@ const {
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
       window.addEventListener(type, settle, { passive: true });
     }
+  }
+
+  // ---------- Glass as a state (fallback) ----------
+  // Browsers with scroll-driven animations switch the header glass in CSS.
+  // Elsewhere: lit as soon as the page is scrolled at all. A scroll handler
+  // like the other scroll-bound fallbacks (motion.ts, the timecode), here
+  // because the header is on every page and the state also switches under
+  // reduced motion (then without a fade, see the styles above).
+  const glass = document.querySelector<HTMLElement>(".site-header__glass");
+
+  if (glass && !CSS.supports("animation-timeline: scroll()")) {
+    let lit: boolean | null = null;
+    let pending = false;
+
+    const updateGlass = (): void => {
+      pending = false;
+      const next = window.scrollY > 0;
+      if (next === lit) return;
+      lit = next;
+      glass.dataset.lit = next ? "on" : "off";
+    };
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(updateGlass);
+      },
+      { passive: true },
+    );
+    // First state without a fade: style it, then allow the transition.
+    updateGlass();
+    void getComputedStyle(glass, "::before").opacity;
+    glass.dataset.litLive = "";
   }
 
   // ---------- Timecode ----------

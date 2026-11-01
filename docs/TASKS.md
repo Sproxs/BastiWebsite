@@ -773,3 +773,122 @@ Radius 0.
   horizontalen Scroll.
 
 **Status:** fertig — Abnahme bestanden (2026-11-01, 2. Prüfrunde), Commit siehe Git-Log ("Step 22")
+
+## 23 — Glas sichtbarer machen, Play-Knopf und Zwei-Klick-Hinweis als Glas
+
+**Zweck:** Rückmeldung des Nutzers zu Schritt 22 (2026-11-01): Das Glas ist zu
+unauffällig. Analyse nach impeccable (`bolder`, `animate`, `craft-floor`): Glas wird nur
+durch das sichtbar, was dahinter liegt. Die Seite ist fast überall eine einfarbige Fläche.
+Mehr Durchsicht kostet Lesbarkeit (bei 80 % fällt `muted` im dunklen Theme unter AA).
+Deshalb bekommt das Glas eigene Erkennungsmerkmale, die Deckkraft bleibt. Zusätzlich wird
+es dort eingesetzt, wo immer ein Bild dahinter liegt.
+
+**Entscheidungen des Nutzers (2026-11-01):** alle drei Maßnahmen für die Sichtbarkeit
+(Farbverstärkung, Lichtkante, Glas als Zustand), Deckkraft unverändert. Zusätzliche
+Einsatzstellen: Play-Knopf auf Postern, Zwei-Klick-Hinweis als Glasleiste aufs Poster,
+mobile Navigation unten (eigener Schritt 24).
+
+**Umfang:**
+1. **Farbverstärkung und stärkerer Blur:** Die Glass-Klassen bekommen
+   `backdrop-filter: blur(...) saturate(...)`, beide Werte als Tokens. Die
+   Sättigung liegt bei ca. 1,6–1,8. Der Blur je Stufe wird deutlich stärker, ca.
+   8 / 14 / 20 px. Die Flächen-Deckkraft (95/88/80 %) bleibt. `-webkit-`-Präfix und
+   Rückfall wie in Schritt 22, im `dist`-CSS nachweisen.
+2. **Lichtverlauf:** ein kaum sichtbarer Lichtverlauf von oben nach unten (Token, je
+   Theme). Kein Schatten-Halo, Radius 0. Der Verlauf fließt in die Kontrastrechnung ein.
+   Die Kanten bleiben die feine 0.08-Kante aus Schritt 22.
+   ~~Hellere Glanzlinie oben (1px)~~: **entfällt** (Nutzerentscheidung 2026-11-01 nach
+   Sichtung). Keine zusätzliche Linie oben, weder innen noch außen.
+3. **Glas als Zustand (Header):** Ganz oben auf der Seite (nichts läuft unter dem Header
+   durch) wirkt der Header flach: der Lichtverlauf ist aus. Sobald Inhalt unter dem
+   Header liegt, blendet er ein.
+   - Technik: bevorzugt `animation-timeline: scroll()` mit kurzem Bereich. Rückfall ohne
+     Scroll-Timeline: ein passiver, per `requestAnimationFrame` gedrosselter
+     Scroll-Handler im Header-Script, der einen Zustand setzt. `motion.ts` läuft nur auf
+     der Startseite und nicht bei reduzierter Bewegung, der Header-Zustand gilt aber auf
+     allen Seiten (Klarstellung der Hauptsitzung nach der Umsetzung).
+   - Animiert wird nur `opacity` des Lichtverlaufs. Die Glasfläche
+     selbst bleibt immer da, damit der Kontrast nie absinkt.
+   - Ohne JS und bei `prefers-reduced-motion: reduce` springt der Zustand ohne Übergang.
+4. **Play-Knopf als Glas** (`VideoEmbed.astro`): Der schwarze Play-Kasten wird zu
+   `glass-medium` direkt über dem Posterbild. Er bleibt eckig (Radius 0), das Dreieck in
+   Tintenfarbe. Sein Vorrücken beim Hover/Fokus aus Schritt 19 bleibt. Das Dreieck muss
+   als Nicht-Text-Kontrast mindestens 3:1 gegen die effektive Fläche halten.
+5. ~~Zwei-Klick-Hinweis als Glasleiste aufs Poster~~ — **entfällt** (Nutzerentscheidung
+   2026-11-01 nach Sichtung des Zwischenstands): Der Hinweis bleibt wie vor Schritt 23
+   grauer Text unter der Bildunterschrift, ohne Glas. Der Hinweis-Teil von
+   `VideoEmbed.astro` und `Werkschau.astro` ist identisch mit dem Stand vor Schritt 23.
+
+**Grenzen:**
+- Nur `transform`, `opacity` und `filter` animieren; `backdrop-filter` wird nicht animiert.
+- Alle Werte als Tokens, beide Themes.
+- Header-Höhe und `--header-offset` unverändert. Kein CLS.
+- Keine Texte ändern.
+- Verschluss-Effekt, Einschalt-Sequenz, Timecode, gleitender Rahmen und
+  Fortschrittslinie bleiben unverändert.
+- Kein `backdrop-filter` direkt auf `.site-header` (Containing Block des Shutters).
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund,
+  `npx prettier --check src`, `impeccable detect --json src` ohne Befund; Präfixe im
+  `dist`-CSS belegt.
+- Kontrast im ungünstigsten Fall je Einsatzstelle × Theme × Textfarbe, gerechnet mit
+  Lichtverlauf, über Schwarz, Weiß, beiden Rottönen, Seitentext **und gesättigten
+  Primärfarben** (Rot, Grün, Blau). Text ≥ 4,5:1, Fokusring, Aufnahmepunkt und
+  Play-Dreieck ≥ 3:1. Zusätzlich an Screenshot-Pixeln nachgemessen.
+- Screenshots bei 360 und 1440 px in beiden Themes:
+  - Header ganz oben (flach) und gescrollt (Glas mit Lichtkante), über Poster und über Text;
+  - Poster in Ruhe, beim Hover und mit Fokus;
+  - Rückfall ohne `backdrop-filter`.
+- Reduzierte Bewegung: kein Übergang; ohne JS lesbar.
+- Fokusring sichtbar, Touch-Ziele ≥ 44 px, Konsole leer, nur eigene Domain, 360 px ohne
+  horizontalen Scroll.
+- Netzwerk: vor dem Klick keine Anfrage an Vimeo/YouTube.
+
+**Status:** fertig — Abnahme bestanden (2026-11-01, 2. Prüfrunde), Commit siehe Git-Log ("Step 23")
+
+## 24 — Mobile Navigation als Glasleiste unten
+
+**Zweck:** Nutzerentscheidung (2026-11-01). Auf schmalen Bildschirmen liegt die
+Sprungnavigation als Glasleiste unten im Daumenbereich, der Header oben wird flacher.
+Baut auf Schritt 23 auf.
+
+**Umfang:**
+1. **Navigation unten:** Unterhalb der bestehenden Header-Schwelle (heute zweizeilig
+   unter ca. 40rem) wird dieselbe `<nav>` per CSS zur festen Leiste am unteren Rand
+   (`glass-medium`, Lichtkante oben).
+   - Kein zweites Nav-Element im DOM, Tab-Reihenfolge und `aria-current` unverändert.
+   - Sie berücksichtigt `env(safe-area-inset-bottom)`.
+   - 4 Ziele je ≥ 44×44 px.
+2. **Header oben mobil einzeilig** (Theme-Umschalter, Timecode, Fortschrittslinie wie
+   bisher). `--header-offset` wird für mobil neu berechnet und stimmt mit der gemessenen
+   Höhe überein. Damit ist auch die bekannte Abweichung zwischen ca. 434 und 640 px
+   (progress.md) mit abgedeckt.
+3. **Nichts wird verdeckt** (WCAG 2.4.11). Header-Höhe = `--header-offset` auch auf
+   Impressum/Datenschutz (Befund aus Abnahme 23: dort bei 360 px 61 px gegenüber 105 px):
+   - `scroll-padding-bottom` bzw. der Abstand am Seitenende ist so gesetzt, dass Sprungziele,
+     fokussierte Elemente und Footer-Links (Impressum/Datenschutz) nie unter der Leiste
+     liegen. Auch der letzte Inhalt der Seite ist erreichbar.
+   - Gilt auch auf Impressum und Datenschutz.
+4. **Gleitender Nav-Rahmen** funktioniert in der unteren Leiste genauso (Bewegung auf der
+   x-Achse, reduzierte Bewegung = sofort).
+5. **Kontrast** der Links auf der Leiste im ungünstigsten Fall (wie Schritt 23).
+
+**Grenzen:**
+- Desktop-Header unverändert.
+- Nur `transform`, `opacity` und `filter` animieren. Kein CLS.
+- Verschluss-Effekt deckt weiter den ganzen Viewport ab, auch die untere Leiste.
+- Keine Texte ändern.
+- Ohne JS funktionieren die Anker.
+
+**Gate:**
+- Build, `astro check`, `prettier`, `impeccable detect` wie üblich.
+- 320/360/390/430/640/768 px: Header-Höhe = `--header-offset`; Sprung zu jeder Sektion
+  landet sichtbar unter dem Header; der letzte Footer-Link ist voll sichtbar und
+  klickbar; Tab durch die Seite: kein Fokus unter der Leiste.
+- Screenshots 360 px hell und dunkel, oben, Mitte und Ende; 1440 px unverändert gegenüber
+  vorher.
+- Kontrast AA, Touch-Ziele ≥ 44 px, Konsole leer, nur eigene Domain, kein horizontaler
+  Scroll, reduzierte Bewegung ohne Übergänge.
+
+**Status:** offen

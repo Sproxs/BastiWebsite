@@ -58,7 +58,7 @@ const osdLine = ["REC", ...readouts].join(" · ");
         width={800}
         height={450}
       />
-      <span class="video-embed__play" aria-hidden="true"></span>
+      <span class="video-embed__play glass-medium" aria-hidden="true"></span>
       <span class="video-embed__osd readout glass-medium" aria-hidden="true">
         <span class="rec-dot"></span>
         {osdLine}
@@ -104,17 +104,16 @@ const osdLine = ["REC", ...readouts].join(" · ");
     height: auto;
   }
 
-  /* Play-Fläche: ein Quadrat in Tinte (Radius 0, kein Rot: Rot bleibt
-     dem Kontakt und dem Fokus vorbehalten). Die Kante in Flächenfarbe
-     hält es auf beliebigen Postermotiven sichtbar. */
+  /* Play-Fläche: ein Quadrat aus Glas (.glass-medium, Schritt 23) direkt
+     über dem Bild, Radius 0, das Dreieck in Tinte (kein Rot: Rot bleibt
+     dem Kontakt und dem Fokus vorbehalten). Die Glasfläche (Seitenfarbe
+     zu 88 %) hält das Dreieck auf jedem Postermotiv über 3:1. */
   .video-embed__play {
     position: absolute;
     inset: 0;
     margin: auto;
     width: var(--size-play);
     height: var(--size-play);
-    background: var(--color-ink);
-    border: var(--line-hair) solid var(--color-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -127,7 +126,7 @@ const osdLine = ["REC", ...readouts].join(" · ");
     margin-left: var(--optical-nudge);
     border-style: solid;
     border-width: var(--space-3) 0 var(--space-3) var(--space-4);
-    border-color: transparent transparent transparent var(--color-bg);
+    border-color: transparent transparent transparent var(--color-ink);
   }
 
   /* Messwert-Zeile wie ein Monitor-Overlay: auf Glas (.glass-medium,

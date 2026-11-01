@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–22 fertig). Offen bleiben nur Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
+Schritt 24 — Mobile Navigation als Glasleiste unten. Gate siehe TASKS.md. Erster Handgriff: Header-Schwelle und `--header-offset` messen (auch Unterseiten).
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -85,6 +85,7 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 20 — Feinschliff Bewegung nach Nutzer-Feedback | 2026-10-31 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 20" |
 | 21 — Polish: Abstände, Typo-Hierarchie, Standard-Stylings | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 21" |
 | 22 — Glass-Utilities (Header, Poster-OSD) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 22" |
+| 23 — Glas sichtbarer (Blur+Sättigung, Lichtverlauf, Header-Zustand, Play-Knopf) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 23" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -439,7 +440,12 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 - **Build-Ziele (Schritt 22):** Astro setzt `build.target: esnext`, dadurch streicht Lightning CSS Vendor-Präfixe. `astro.config.mjs` setzt `vite.build.cssTarget` explizit (Vite-8-Standardliste inkl. safari16.4) und `lightningcss.exclude: Features.LightDark`, sonst wird `light-dark()` umgeschrieben. Bei Astro-/Vite-Update prüfen. Präfixe immer im `dist/`-CSS nachweisen, nicht im Quelltext.
 - **Scratchpad:** `scratchpad/headbuild/node_modules` ist eine Junction auf das Repo-`node_modules` — nur mit `rmdir` (nicht rekursiv) entfernen.
 
+- **Glas-Licht (Schritt 23):** Lichtverlauf liegt als `::before` der `.glass-*`-Klassen (`isolation: isolate`, `z-index: -1`) — Glas-Elemente müssen positioniert sein. Header-Verlauf: Grundwert opacity 0, `scroll(root)`-Animation hebt an (inaktive Timeline auf nicht scrollbaren Seiten ⇒ flach); Rückfall ohne Timeline: rAF-Scroll-Handler im Header-Script setzt `data-lit`. Akzentrot als *Text* auf Glas käme dunkel nur auf 3,99:1 — nie Akzenttext auf Glas.
+- **Nutzergeschmack Glas (2026-11-01):** keine zusätzlichen Linien/Leisten (Glanzlinie oben und Hinweis-Glasleiste wurden nach Sichtung wieder entfernt). Zurückhaltend bleiben.
+
 ## Letzte Abnahmeprüfung
+
+2026-11-01 — Schritt 23: **BESTANDEN** (2. Prüfrunde). Während der Umsetzung vom Nutzer gestrichen: Zwei-Klick-Hinweis als Glasleiste (bleibt grauer Text unter dem Poster) und Glanzlinie oben (nur Lichtverlauf bleibt). 1. Prüfrunde: nicht bestanden — auf Seiten ohne Scrollbereich blieb der Header-Lichtverlauf an (inaktive Scroll-Timeline → Basis-opacity 1); behoben über Grundwert 0. Hinweis: Auf Unterseiten ist der Header bei 360 px 61 px hoch, `--header-offset` aber 105 px (vermutlich älter als Schritt 23) — in Schritt 24 mitprüfen.
 
 2026-11-01 — Schritt 22: **BESTANDEN** (2. Prüfrunde). Vorher: 1. Umsetzung mit 0.05–0.2 Tönung fiel im Kontrast-Gate durch (Header ≈1:1, OSD ≤2,5:1), Nutzer entschied Umkehrung (Fläche 95/88/80 % Seitenfarbe). 1. Prüfrunde: nicht bestanden — Minifier strich `-webkit-backdrop-filter` im Build; behoben über `vite.build.cssTarget` in `astro.config.mjs`. Ungetestet: echtes Safari 16.4–17, Firefox.
 

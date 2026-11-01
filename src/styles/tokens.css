@@ -73,6 +73,12 @@
   --dark-glass-dark: rgb(11 11 12 / 0.8);
   --light-glass-edge: rgb(14 14 13 / 0.08);
   --dark-glass-edge: rgb(255 255 255 / 0.08);
+  /* Light on the glass (Schritt 23): a faint sheen fading from top to
+     bottom. It only ever adds white: it raises the contrast of the dark text
+     in the light theme and is counted in the dark theme's worst case (muted
+     >= 4.5 on medium). */
+  --light-glass-sheen: rgb(255 255 255 / 0.4);
+  --dark-glass-sheen: rgb(255 255 255 / 0.04);
 
   /* ---------- Colour roles ---------- */
   --color-bg: light-dark(var(--light-bg), var(--dark-bg));
@@ -97,6 +103,10 @@
   --color-glass-edge: light-dark(
     var(--light-glass-edge),
     var(--dark-glass-edge)
+  );
+  --color-glass-sheen: light-dark(
+    var(--light-glass-sheen),
+    var(--dark-glass-sheen)
   );
   /* browser surfaces (selection, caret, scrollbar) */
   --color-selection-bg: var(--color-accent);
@@ -149,10 +159,19 @@
      that the four marks stay four marks around a 44px control. */
   --corner-arm-control: var(--space-2);
 
-  /* Glass (base.css .glass-*): backdrop blur per strength. */
-  --glass-blur-light: 6px;
-  --glass-blur-medium: 10px;
-  --glass-blur-dark: 16px;
+  /* Glass (base.css .glass-*): backdrop blur per strength, plus one colour
+     boost for all three (Schritt 23): whatever lies behind shows through as
+     a stronger, softer colour field, so the glass reads as glass without
+     letting more of the backdrop through. Saturation keeps luminance for
+     greys and clips saturated colours, so the contrast worst cases (black,
+     white) stay the same. */
+  --glass-blur-light: 8px;
+  --glass-blur-medium: 14px;
+  --glass-blur-dark: 20px;
+  --glass-saturate: 1.7;
+  /* Header glass as a state (Header.astro): flat at the very top, the
+     sheen fades in over this much scrolling once content runs underneath. */
+  --glass-lit-range: var(--space-6);
 
   /* ---------- Header (Header.astro) ---------- */
   --header-pad-block: var(--space-2);
@@ -368,6 +387,7 @@
     --color-glass-medium: var(--light-glass-medium);
     --color-glass-dark: var(--light-glass-dark);
     --color-glass-edge: var(--light-glass-edge);
+    --color-glass-sheen: var(--light-glass-sheen);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -383,6 +403,7 @@
       --color-glass-medium: var(--dark-glass-medium);
       --color-glass-dark: var(--dark-glass-dark);
       --color-glass-edge: var(--dark-glass-edge);
+      --color-glass-sheen: var(--dark-glass-sheen);
     }
   }
 
@@ -398,5 +419,6 @@
     --color-glass-medium: var(--dark-glass-medium);
     --color-glass-dark: var(--dark-glass-dark);
     --color-glass-edge: var(--dark-glass-edge);
+    --color-glass-sheen: var(--dark-glass-sheen);
   }
 }

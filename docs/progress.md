@@ -55,7 +55,9 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–24 fertig). Offen bleiben nur Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
+Schritt 25 — Reise-Galerie: Grundlage mit festem Sucher (Wisch-Reihe), danach 26 (Seitwärts-Fahrt am Desktop). Konzept am 2026-11-01 mit dem Nutzer erarbeitet (brainstorming + impeccable + emil-design-eng) und freigegeben: `docs/superpowers/specs/2026-11-01-reise-galerie-design.md`. Gate: siehe TASKS.md. Erster Handgriff: Konzept und `.agents/skills/impeccable/reference/craft-floor.md` lesen, dann `src/data/gallery.ts` mit Platzhaltern anlegen. Hinweis: Die Skills `impeccable` und `emil-design-eng` liegen unter `.agents/skills/` und sind nicht über das Skill-Tool registriert, also direkt lesen bzw. `.agents/skills/impeccable/scripts/impeccable context` ausführen.
+
+Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 

@@ -892,3 +892,157 @@ Baut auf Schritt 23 auf.
   Scroll, reduzierte Bewegung ohne Übergänge.
 
 **Status:** fertig — Abnahme bestanden (2026-11-01, 1. Prüfrunde), Commit siehe Git-Log ("Step 24")
+
+## 25 — Reise-Galerie: Grundlage mit festem Sucher (Wisch-Reihe)
+
+**Zweck:** Nutzerentscheidung (2026-11-01). Am Ende der Werkschau zeigt eine kleine
+Fotoausstellung 6–10 Fotos der Reise, aus der auch der Reisevlog stammt. Sie soll
+Persönlichkeit zeigen. Konzept (verbindlich, bei Unklarheit dort nachlesen):
+`docs/superpowers/specs/2026-11-01-reise-galerie-design.md`. Dieser Schritt baut Daten,
+Komponente und die **Wisch-Reihe mit festem Sucher auf allen Breiten**. Die Seitwärts-Fahrt
+am Desktop folgt in Schritt 26 und baut darauf auf.
+
+**Umfang:**
+1. **Daten** `src/data/gallery.ts`:
+   ```ts
+   export interface GalleryPhoto {
+     image: ImageMetadata; // statischer Import, bis zur Lieferung das Platzhalterbild
+     place: string; // Ortsname, sonst "TODO(content): Ort"
+     alt: string; // sonst "TODO(content): Alt-Text"
+     focus?: string; // optional, wird zu object-position (z. B. "50% 30%")
+   }
+   export const gallery: {
+     heading: string; // "TODO(content): Überschrift der Reise-Galerie"
+     relatedProjectId?: string; // id des Vlog-Projekts, bis dahin weggelassen
+     photos: GalleryPhoto[]; // 7 Platzhalter-Einträge
+   };
+   ```
+   Platzhalterbild `src/assets/gallery-placeholder.png`, 3:2, klar generisch (gleiche
+   Machart wie `poster-placeholder.png`; erzeugt z. B. per `sharp` aus `node_modules`).
+2. **Vlog-Kennung:** `Project` in `src/data/projects.ts` bekommt `id?: string`.
+   `Werkschau.astro` setzt sie, falls vorhanden, als `id` auf das `<article>`. Die
+   Platzhalterprojekte bekommen **keine** `id`.
+3. **Komponente** `src/components/TravelGallery.astro`, in `Werkschau.astro` nach
+   `.works__list` eingebunden, innerhalb der `<section id="werkschau">`:
+   - Wrapper `<div class="gallery" role="region" aria-labelledby="galerie-heading"
+     data-gallery>` mit eigener Luft nach oben (`--space-section`).
+   - `<h3 id="galerie-heading" data-sharpen>` mit `gallery.heading`, kleiner als das
+     `h2` „Werkschau“.
+   - Bühne `.gallery__stage`: Darin liegt **ein** fester `Viewfinder` über der Mitte
+     (neues Prop `frame?: boolean` rendert `.viewfinder__frame`, **ohne**
+     `data-viewfinder="focus"`, damit der vertikale Fokusmoment nicht greift).
+   - Reihe `.gallery__track`: `<ul>` aus `<li><figure>`. Das Bild läuft über `<Image>` aus
+     `astro:assets`, ist 3:2 mit `object-fit: cover` und `object-position` aus `focus`.
+     Ab dem zweiten Bild `loading="lazy"`. Jede Figur hat ein `figcaption` mit dem Ort,
+     visuell versteckt (neue Utility `.visually-hidden` in `base.css`).
+   - Die Reihe ist ein horizontaler Scroll-Container mit `scroll-snap-type: x mandatory`
+     und `scroll-snap-align: center`. Seitliches Innen-Padding sorgt dafür, dass erstes und
+     letztes Foto mittig einrasten können. Sie hat `tabindex="0"` und einen sichtbaren
+     Fokusring. Die Scrollbar ist dezent bzw. ausgeblendet, das Wischen bleibt nativ.
+   - Messwert-Zeile `<p class="gallery__readout readout" aria-hidden="true"
+     data-gallery-readout hidden>`, Format `ORT · n/N`, linksbündig an der Rahmenkante.
+4. **Zustand (JS)** als eigenes Modul `src/scripts/gallery.ts`, gestartet aus
+   `index.astro` wie `motion.ts`:
+   - Ermittelt pro Scroll-Frame (rAF-gedrosselt, erst lesen, dann schreiben), welches Foto
+     der Rahmenmitte am nächsten ist.
+   - Setzt am Wrapper `data-gallery-state="locked"`, wenn dieses Foto bis auf eine
+     Toleranz mittig sitzt (Token), sonst `"between"`, dazu `data-current="<index>"`.
+   - Schreibt `Ort · n/N` in die Messwert-Zeile und entfernt deren `hidden`. Liegt ein
+     Ort nur als `TODO(content)` vor, zeigt die Zeile nur `n/N`.
+   - Läuft auch bei reduzierter Bewegung, denn ein Textwechsel ist keine Bewegung.
+5. **Zustandsdarstellung (CSS, `motion.css`, nur unter `no-preference`):**
+   - `locked`: Der Rahmen ist geschlossen, das aktuelle Foto voll, die anderen auf
+     `--gallery-dim-opacity`.
+   - `between`: Eckwinkel, alle Fotos auf `--gallery-dim-opacity`.
+   - Nur Transitions, keine Keyframes. Schließen mit `--duration-state` /
+     `--ease-in-out`, Öffnen mit `--duration-fast`, Deckkraft mit `--ease-hover`.
+   - Bei reduzierter Bewegung und ohne JS: Eckwinkel statisch, alle Fotos voll.
+6. **Vlog-Verweis:** nach der Reihe eine Zeile „Die Reise als Video“ als Link auf
+   `#<relatedProjectId>`. Er wird **nur** gerendert, wenn `relatedProjectId` gesetzt ist
+   und ein Projekt mit dieser `id` existiert.
+7. **Tokens** in `tokens.css` (hell und dunkel, wo farbrelevant): Fotobreite bzw.
+   -höhe der Bühne je Breakpoint, Abstand zwischen Fotos, `--gallery-dim-opacity`,
+   Mitten-Toleranz für `locked`.
+8. **Doku:**
+   - Platzhalter-Register in `CLAUDE.md`: Reise-Fotos, Orte, Alt-Texte, Überschrift und
+     Vlog-Zuordnung (`relatedProjectId` + `id` am Vlog-Projekt).
+   - `PRODUCT.md` „Evidence on Hand“: Fotos der Vlog-Reise.
+   - Surface-Brief `.impeccable/surfaces/src-pages-index-astro.md`, STORY: die Galerie
+     nach den Videos.
+
+**Grenzen:**
+- Keine Sticky-Fahrt, keine `animation-timeline` für die Galerie (Schritt 26).
+- `sections.ts`, `sectionNav` und `Header.astro` unverändert, Navigation bleibt bei 4
+  Zielen.
+- Kein `blur` auf Fotos, keine Hover-Effekte, kein Rot und kein Glas in der Galerie,
+  kein Stagger, keine Lightbox, keine Pfeile oder Punkte.
+- Messwert-Zeile wechselt ohne Animation.
+- Nur `transform`/`opacity` animieren, CLS = 0.
+- Vor jeder UI-Änderung `.agents/skills/impeccable/reference/craft-floor.md` lesen.
+
+**Gate:**
+- `npm run build` ohne Warnungen, `npx astro check`, `npx prettier --check .`,
+  `.agents/skills/impeccable/scripts/impeccable detect --json` auf die geänderten
+  UI-Dateien.
+- 320/360/390/430/768/1440 px:
+  - Die Reihe rastet je Foto mittig ein, der Rahmen sitzt deckungsgleich auf dem
+    eingerasteten Foto, `n/N` stimmt am ersten, mittleren und letzten Foto.
+  - Kein horizontaler Seiten-Scroll, untere Nav unverändert, „Werkschau“ ist während der
+    Galerie aktiv.
+- Reduzierte Bewegung (emuliert): keine Transitions, alle Fotos voll, Zeile aktualisiert
+  sich.
+- Ohne JS: Reihe wischbar, alle Fotos voll, keine Messwert-Zeile sichtbar.
+- Tastatur: Tab erreicht die Reihe mit sichtbarem Fokusring, Pfeiltasten scrollen. Das
+  `h3` folgt in der Überschriftenhierarchie auf das `h2` „Werkschau“.
+- Vlog-Link wird mit den Platzhalterdaten **nicht** gerendert. Mit Test-`id` +
+  `relatedProjectId` springt er unter den Header. Testwerte danach zurücknehmen, mit
+  `git diff` prüfen.
+- Kontrast AA hell und dunkel (Messwert-Zeile, Verweis), Touch-Ziele ≥ 44 px, Konsole
+  leer, Netzwerk nur eigene Domain. Screenshots 360 px und 1440 px, hell und dunkel.
+- `dist/`: neue `TODO(content)` nur an den registrierten Stellen.
+
+**Status:** offen
+
+## 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop
+
+**Zweck:** Nutzerentscheidung (2026-11-01, Konzept siehe Schritt 25). Ab Tablet bleibt
+die Galerie-Bühne beim Scrollen stehen, und die Fotos fahren durch den festen Sucher.
+Baut auf Schritt 25 auf; Zustände, Messwert-Zeile und Daten bleiben unverändert.
+
+**Umfang:**
+1. **Gekoppelte Fahrt** ab dem Tablet-Breakpoint, nur unter
+   `@supports (animation-timeline: view())` und `prefers-reduced-motion: no-preference`:
+   - Ein hoher Außencontainer gibt die Scroll-Strecke vor (Token „Strecke je Foto“ ×
+     Anzahl, Anzahl als `style="--gallery-count: N"` aus den Daten). Darin liegt die Bühne
+     mit `position: sticky` unter dem Header (`--header-offset`).
+   - Die Reihe wird zur nicht scrollbaren Zeile, `translateX` läuft **linear** über eine
+     benannte `view-timeline` des Außencontainers. Start: Foto 1 mittig im Rahmen. Ende:
+     letztes Foto mittig. Danach scrollt die Seite normal weiter zum Lebenslauf.
+2. **Zustand im Fahrmodus:** `gallery.ts` misst die Mitte gegen die *transformierten*
+   Positionen (`getBoundingClientRect`), sodass `locked`/`between` und `n/N` genau wie in
+   der Wisch-Reihe funktionieren.
+3. **Rückfall:** Ohne `animation-timeline` (z. B. Firefox), bei reduzierter Bewegung und
+   unterhalb des Breakpoints bleibt die Wisch-Reihe aus Schritt 25. Kein JS-Nachbau der
+   Fahrt.
+4. **Tokens:** Strecke je Foto, ggf. Bühnenhöhe im Fahrmodus.
+
+**Grenzen:**
+- Nur `transform`/`opacity`, CLS = 0, kein horizontaler Seiten-Scroll.
+- Nav und Fortschrittslinie nicht umbauen. Nur prüfen, dass sie bei der längeren
+  Werkschau stimmen.
+- Bestehende Kamera-Effekte (Schritte 19/20) bleiben unverändert und stören die Fahrt nicht.
+- Keine Texte ändern.
+
+**Gate:**
+- Build, `astro check`, `prettier`, `impeccable detect` wie in Schritt 25.
+- 768/1024/1440 px (Chromium): Die Bühne bleibt stehen, alle Fotos laufen nacheinander
+  mittig durch den Rahmen. Rahmen geschlossen bei mittigem Foto, Eckwinkel dazwischen,
+  `n/N` stimmt. Kein Festhängen, keine Leerstrecke vor dem ersten oder nach dem letzten
+  Foto. Screenshots bei Anfang, Mitte und Ende, hell und dunkel.
+- Die Sprungnavigation zu „Werkschau“ und „Lebenslauf“ landet korrekt, die
+  Fortschrittslinie läuft stetig.
+- Firefox (oder `animation-timeline` per DevTools deaktiviert) und reduzierte Bewegung:
+  Wisch-Reihe aus Schritt 25, voll funktionsfähig.
+- CLS = 0 (Performance-Panel), Konsole leer, nur eigene Domain.
+
+**Status:** offen

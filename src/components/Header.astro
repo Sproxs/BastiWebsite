@@ -26,6 +26,11 @@
 //   line changes its thickness. A jump through the navigation and the first
 //   state after load place it at once. Without it (no JS, reduced motion) the
 //   per-link frame of .control-marks stays as before.
+// - Narrow viewports (Schritt 24): below 40rem the same <nav> becomes a
+//   fixed glass bar at the lower edge, in thumb reach (styles below). The
+//   header above keeps one row (way back or timecode, theme toggle). DOM,
+//   tab order and aria-current stay the same; the sliding frame measures
+//   the links wherever they are, so it glides along the bar (x axis).
 // - Timecode (start page, next to the progress line): HH:MM:SS:FF at
 //   --motion-timecode-fps, derived from the scroll position
 //   (--motion-timecode-px-per-frame). Decorative, aria-hidden. It must never
@@ -61,6 +66,7 @@ const {
     )}
     {showSectionNav && (
       <nav class="site-nav" aria-label="Abschnitte" data-section-nav>
+        <span class="site-nav__glass glass-medium" aria-hidden="true" />
         <ul class="site-nav__list" role="list">
           {sectionNav.map((section) => (
             <li class="site-nav__item">
@@ -286,13 +292,12 @@ const {
     white-space: nowrap;
   }
 
-  /* Where it fits without a new row: in the toggle's own row while the
-     header has two (below 340px: three) rows, and next to the section links
-     once all of it fits into one row. In between (one row, but no room) it
-     stays hidden. Breakpoint literals: CSS does not allow custom properties
-     in @media conditions; measured in the browser for the section labels in
-     src/data/sections.ts. Re-measure when they change. */
-  @media (prefers-reduced-motion: no-preference) and (max-width: 26rem) {
+  /* It never adds a header row (--header-offset): from 40rem up it fits
+     next to the section links (measured for the labels in
+     src/data/sections.ts, re-measure when they change), below that the
+     links sit in the bottom bar and the header row holds only the timecode
+     and the toggle. */
+  @media (prefers-reduced-motion: no-preference) {
     .timecode[data-live] {
       display: inline-flex;
     }
@@ -302,21 +307,62 @@ const {
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) and (min-width: 38rem) {
-    .timecode[data-live] {
-      display: inline-flex;
-    }
-
-    .timecode[data-live] + :global(.theme-toggle) {
-      margin-inline-start: 0;
-    }
+  /* The glass of the bottom bar (below). */
+  .site-nav__glass {
+    display: none;
   }
 
-  /* Narrow: the links take the first row, the toggle wraps to the right end
-     of the second (--header-offset in tokens.css covers both rows). */
+  /* Narrow viewports: the navigation becomes a glass bar fixed to the lower
+     edge, in thumb reach. Mirror of the header: glass-medium on its own
+     layer behind the links, the sheen always on (content always runs
+     underneath), one --color-line hairline at its upper edge as the only
+     line (the glass edge is dropped). The hairline sits on the glass layer,
+     not on the nav: the sliding frame measures from the nav's border box.
+     Bottom padding grows into the safe area (home indicator). Still inside
+     the header's stacking context, so it paints above the content and below
+     the theme shutter. The page keeps room for it at the end and around
+     focused elements (--nav-bar-offset, base.css). Breakpoint literal: CSS
+     does not allow custom properties in @media conditions (the same 40rem
+     as the sections). */
   @media (max-width: 40rem) {
+    .site-nav {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      margin: 0;
+      padding-block: calc(var(--header-pad-block) + var(--line-hair))
+        var(--nav-bar-pad-end);
+      padding-inline: var(--space-gutter);
+    }
+
+    .site-nav__glass {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border: 0;
+      border-block-start: var(--line-hair) solid var(--color-line);
+    }
+
+    /* Labels flush with the page text at both ends, the free room between
+       them. */
     .site-nav__list {
+      justify-content: space-between;
       column-gap: 0;
+      margin-inline: calc(-1 * var(--space-2));
+    }
+  }
+
+  /* Smallest phones: the four labels only fit into one row with half the
+     side padding (measured at 320px for the labels in src/data/sections.ts;
+     re-measure when they change). The links stay 44px high and wide. */
+  @media (max-width: 22rem) {
+    .site-nav__link {
+      padding-inline: var(--space-1);
+    }
+
+    .site-nav__list {
+      margin-inline: calc(-1 * var(--space-1));
     }
   }
 </style>

@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 24 — Mobile Navigation als Glasleiste unten. Gate siehe TASKS.md. Erster Handgriff: Header-Schwelle und `--header-offset` messen (auch Unterseiten).
+Kein offener Bauschritt (01–24 fertig). Offen bleiben nur Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -86,6 +86,7 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 21 — Polish: Abstände, Typo-Hierarchie, Standard-Stylings | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 21" |
 | 22 — Glass-Utilities (Header, Poster-OSD) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 22" |
 | 23 — Glas sichtbarer (Blur+Sättigung, Lichtverlauf, Header-Zustand, Play-Knopf) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 23" |
+| 24 — Mobile Navigation als Glasleiste unten | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 24" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -443,7 +444,12 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 - **Glas-Licht (Schritt 23):** Lichtverlauf liegt als `::before` der `.glass-*`-Klassen (`isolation: isolate`, `z-index: -1`) — Glas-Elemente müssen positioniert sein. Header-Verlauf: Grundwert opacity 0, `scroll(root)`-Animation hebt an (inaktive Timeline auf nicht scrollbaren Seiten ⇒ flach); Rückfall ohne Timeline: rAF-Scroll-Handler im Header-Script setzt `data-lit`. Akzentrot als *Text* auf Glas käme dunkel nur auf 3,99:1 — nie Akzenttext auf Glas.
 - **Nutzergeschmack Glas (2026-11-01):** keine zusätzlichen Linien/Leisten (Glanzlinie oben und Hinweis-Glasleiste wurden nach Sichtung wieder entfernt). Zurückhaltend bleiben.
 
+- **Mobile Leiste (Schritt 24):** unter 40rem wird dieselbe `<nav>` `position: fixed` unten (Glas als eigene `span.site-nav__glass`). Header überall einzeilig, `--header-offset` = 61 px; `--nav-bar-offset` = Leistenhöhe. `viewport-fit=cover` ist gesetzt, `body` hält Safe-Areas frei. `html[data-nav-bar]` nur auf der Startseite (Bodenabstand, `scroll-margin-bottom`). Einzeiligkeit der Leiste hängt an den Labels in `sections.ts` (22rem-Schwelle für engeres Link-Padding) — bei Label-Änderung neu messen.
+- **Scratchpad-Junctions:** auch `scratchpad/rv24head/node_modules` zeigt auf das Repo-`node_modules` — nur mit `rmdir` entfernen.
+
 ## Letzte Abnahmeprüfung
+
+2026-11-01 — Schritt 24: **BESTANDEN** (1. Prüfrunde), keine Befunde; Desktop pixelgleich zu HEAD (40 Vergleiche). Hinweise ohne Regelverstoß: (1) veralteter Kommentar zum Timecode in `Header.astro` ~Z. 36–39 (verweist auf entfernte Media-Queries); (2) nach Sprung zu „Über mich“ markiert `aria-current` bei 320–390 px „Werkschau“, weil die Platzhalter-Sektion nur 202 px hoch ist — mit echter Biografie neu prüfen; (3) älter als 24: Tap auf den Theme-Umschalter scrollt 59 px (scroll-margin-top am sticky Button), am Seitenende rutscht der Impressum-Link danach unter die Leiste; (4) unter 320 px brechen die Leistenlinks zweizeilig um. Ungetestet: echte iOS/Android-Geräte, Safe-Area-Werte, Landscape mit Notch.
 
 2026-11-01 — Schritt 23: **BESTANDEN** (2. Prüfrunde). Während der Umsetzung vom Nutzer gestrichen: Zwei-Klick-Hinweis als Glasleiste (bleibt grauer Text unter dem Poster) und Glanzlinie oben (nur Lichtverlauf bleibt). 1. Prüfrunde: nicht bestanden — auf Seiten ohne Scrollbereich blieb der Header-Lichtverlauf an (inaktive Scroll-Timeline → Basis-opacity 1); behoben über Grundwert 0. Hinweis: Auf Unterseiten ist der Header bei 360 px 61 px hoch, `--header-offset` aber 105 px (vermutlich älter als Schritt 23) — in Schritt 24 mitprüfen.
 

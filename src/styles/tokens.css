@@ -175,12 +175,25 @@
 
   /* ---------- Header (Header.astro) ---------- */
   --header-pad-block: var(--space-2);
-  /* Height the sticky header can cover: one row of controls. Below the
-     40rem breakpoint (see the media query after this block) the toggle wraps
-     under the section links, so two rows. Used as scroll-margin-top for
-     section anchors and focusable elements, so nothing lands under it. */
+  /* Height the sticky header can cover: one row of controls at every width
+     (below 40rem the section links move to the bottom bar, Schritt 24).
+     Used as scroll-margin-top for section anchors and focusable elements,
+     so nothing lands under it. */
   --header-offset: calc(
     var(--touch-target-min) + 2 * var(--header-pad-block) + var(--line-hair)
+  );
+  /* Bottom navigation bar (Header.astro, start page below 40rem): hairline,
+     the header's padding, one row of links, and below them at least the
+     same padding or the safe area (home indicator), whichever is larger.
+     The safe-area inset is 0 where there is none. Used as room at the end
+     of the page and as scroll-margin-bottom (base.css). */
+  --nav-bar-pad-end: max(
+    var(--header-pad-block),
+    env(safe-area-inset-bottom, 0px)
+  );
+  --nav-bar-offset: calc(
+    var(--line-hair) + var(--header-pad-block) + var(--touch-target-min) +
+      var(--nav-bar-pad-end)
   );
   /* Stacking: the sticky header paints above the content scrolling under
      it (transformed content creates its own stacking contexts). */
@@ -358,14 +371,16 @@
   --motion-timecode-px-per-frame: 2;
 }
 
-/* Narrow viewports: the theme toggle wraps below the section links, the
-   header has two rows. Breakpoint literal: CSS does not allow custom
-   properties in @media conditions (same breakpoint as the sections). */
+/* Narrow viewports: the start page has the navigation bar at the lower
+   edge (Schritt 24), so the hero frame also stays clear of it on load,
+   with the same gap below as above (Hero.astro margin-block-start).
+   Breakpoint literal: CSS does not allow custom properties in @media
+   conditions (the same 40rem as Header.astro). */
 @media (max-width: 40rem) {
   :root {
-    --header-offset: calc(
-      2 * var(--touch-target-min) + 2 * var(--header-pad-block) +
-        var(--line-hair)
+    --size-viewfinder: min(
+      80svh,
+      100svh - var(--header-offset) - var(--nav-bar-offset) - 2 * var(--space-4)
     );
   }
 }

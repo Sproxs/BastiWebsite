@@ -891,4 +891,4 @@ Baut auf Schritt 23 auf.
 - Kontrast AA, Touch-Ziele ≥ 44 px, Konsole leer, nur eigene Domain, kein horizontaler
   Scroll, reduzierte Bewegung ohne Übergänge.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-01, 1. Prüfrunde), Commit siehe Git-Log ("Step 24")

@@ -69,6 +69,11 @@ body {
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
+  /* The viewport extends under notch and home indicator (viewport-fit=cover
+     in SiteShell.astro, so env() reports them): keep the page out of them.
+     Zero wherever there is no such area. */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-block-end: env(safe-area-inset-bottom);
 }
 
 main {
@@ -217,7 +222,8 @@ img {
 /* Sticky header (Header.astro): section anchors and anything that takes
    focus stop below it instead of under it, also when tabbing backwards.
    Focusable elements keep room for their focus ring as well, plus one
-   hairline that absorbs sub-pixel rounding of the scroll position. */
+   hairline that absorbs sub-pixel rounding of the scroll position; at the
+   lower viewport edge too, so the ring is never cut off there. */
 section[id] {
   scroll-margin-top: var(--header-offset);
 }
@@ -230,6 +236,27 @@ iframe,
     var(--header-offset) + var(--focus-ring-offset) + var(--focus-ring-width) +
       var(--line-hair)
   );
+  scroll-margin-bottom: calc(
+    var(--focus-ring-offset) + var(--focus-ring-width) + var(--line-hair)
+  );
+}
+
+/* Bottom navigation bar (Header.astro, start page below 40rem): the page
+   ends above it, so the last footer link can be reached, and focused
+   elements stop above it (ring included), also when tabbing forwards.
+   Breakpoint literal: CSS does not allow custom properties in @media
+   conditions. */
+@media (max-width: 40rem) {
+  html[data-nav-bar] body {
+    padding-block-end: var(--nav-bar-offset);
+  }
+
+  html[data-nav-bar] :is(a, button, iframe, [tabindex]) {
+    scroll-margin-bottom: calc(
+      var(--nav-bar-offset) + var(--focus-ring-offset) +
+        var(--focus-ring-width) + var(--line-hair)
+    );
+  }
 }
 
 /*

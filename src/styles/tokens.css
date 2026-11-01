@@ -59,6 +59,20 @@
      black in both themes, a camera shutter is not themed */
   --light-shutter: var(--dark-bg);
   --dark-shutter: var(--dark-bg);
+  /* glass (base.css .glass-*): the page surface (--light-bg 243 243 239 /
+     --dark-bg 11 11 12) at 95 / 88 / 80 % opacity over a blurred backdrop,
+     plus a hairline edge (ink resp. white at 0.08). Light / medium / dark
+     name the strength, not the colour. Raw rgb instead of color-mix() so a
+     browser without color-mix() does not lose the surface. Worst case (over
+     black, white, red and page text): muted text needs medium or light. */
+  --light-glass-light: rgb(243 243 239 / 0.95);
+  --dark-glass-light: rgb(11 11 12 / 0.95);
+  --light-glass-medium: rgb(243 243 239 / 0.88);
+  --dark-glass-medium: rgb(11 11 12 / 0.88);
+  --light-glass-dark: rgb(243 243 239 / 0.8);
+  --dark-glass-dark: rgb(11 11 12 / 0.8);
+  --light-glass-edge: rgb(14 14 13 / 0.08);
+  --dark-glass-edge: rgb(255 255 255 / 0.08);
 
   /* ---------- Colour roles ---------- */
   --color-bg: light-dark(var(--light-bg), var(--dark-bg));
@@ -68,6 +82,22 @@
   --color-accent: light-dark(var(--light-accent), var(--dark-accent));
   --color-on-accent: light-dark(var(--light-on-accent), var(--dark-on-accent));
   --color-shutter: light-dark(var(--light-shutter), var(--dark-shutter));
+  --color-glass-light: light-dark(
+    var(--light-glass-light),
+    var(--dark-glass-light)
+  );
+  --color-glass-medium: light-dark(
+    var(--light-glass-medium),
+    var(--dark-glass-medium)
+  );
+  --color-glass-dark: light-dark(
+    var(--light-glass-dark),
+    var(--dark-glass-dark)
+  );
+  --color-glass-edge: light-dark(
+    var(--light-glass-edge),
+    var(--dark-glass-edge)
+  );
   /* browser surfaces (selection, caret, scrollbar) */
   --color-selection-bg: var(--color-accent);
   --color-selection-ink: var(--color-on-accent);
@@ -118,6 +148,11 @@
   /* Corner marks at control size (header links, theme toggle): short enough
      that the four marks stay four marks around a 44px control. */
   --corner-arm-control: var(--space-2);
+
+  /* Glass (base.css .glass-*): backdrop blur per strength. */
+  --glass-blur-light: 6px;
+  --glass-blur-medium: 10px;
+  --glass-blur-dark: 16px;
 
   /* ---------- Header (Header.astro) ---------- */
   --header-pad-block: var(--space-2);
@@ -329,6 +364,10 @@
     --color-accent: var(--light-accent);
     --color-on-accent: var(--light-on-accent);
     --color-shutter: var(--light-shutter);
+    --color-glass-light: var(--light-glass-light);
+    --color-glass-medium: var(--light-glass-medium);
+    --color-glass-dark: var(--light-glass-dark);
+    --color-glass-edge: var(--light-glass-edge);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -340,6 +379,10 @@
       --color-accent: var(--dark-accent);
       --color-on-accent: var(--dark-on-accent);
       --color-shutter: var(--dark-shutter);
+      --color-glass-light: var(--dark-glass-light);
+      --color-glass-medium: var(--dark-glass-medium);
+      --color-glass-dark: var(--dark-glass-dark);
+      --color-glass-edge: var(--dark-glass-edge);
     }
   }
 
@@ -351,5 +394,9 @@
     --color-accent: var(--dark-accent);
     --color-on-accent: var(--dark-on-accent);
     --color-shutter: var(--dark-shutter);
+    --color-glass-light: var(--dark-glass-light);
+    --color-glass-medium: var(--dark-glass-medium);
+    --color-glass-dark: var(--dark-glass-dark);
+    --color-glass-edge: var(--dark-glass-edge);
   }
 }

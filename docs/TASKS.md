@@ -690,3 +690,86 @@ unverändert. Diff möglichst klein (Richtwert < 300 Zeilen).
   funktionsfähig.
 
 **Status:** fertig — Abnahme bestanden (2026-10-31, 1. Prüfrunde), Commit siehe Git-Log ("Step 21")
+
+## 22 — Glass-Utilities: drei Stufen, gezielt eingesetzt
+
+**Zweck:** Auf Wunsch des Nutzers (2026-11-01) eine Reihe subtiler Glass-Utility-Klassen
+im globalen CSS. impeccable `craft-floor` nennt „Glass und Blur als Dekoration" ein
+Standardmuster. Deshalb werden die Klassen nur dort eingesetzt, wo das Glas eine
+Funktion hat: ein Monitor-Overlay über bewegtem/scrollendem Bild.
+
+**Entscheidungen des Nutzers (2026-11-01):** Klassen bauen und sofort gezielt einsetzen
+(Sticky-Header, REC-/Messwert-Zeile über den Postern). Die Stufen passen sich dem Theme
+an: dunkel weiß getönt, Kante `rgba(255,255,255,0.08)`; hell tintengetönt, Kante aus
+Tinte bei ca. 0.08. Light/Medium/Dark bezeichnen die Stärke, nicht die Farbe.
+
+**Nachtrag nach 1. Umsetzung (2026-11-01):** Die Tönung mit 0.05–0.2 Deckkraft fiel an
+beiden Einsatzstellen in beiden Themes durch: Header-Links über durchscrollendem eigenem
+Text ca. 1,0:1, OSD höchstens 2,5:1. Der Nutzer hat entschieden, die Werte umzudrehen: die
+Fläche hat die Seitenfarbe (`--color-bg`) und ist zu 80/88/95 % deckend, also 5–20 %
+durchsichtig. Blur und Glanzkante bleiben. Nachgerechneter ungünstigster Fall (über
+Schwarz, Weiß, Rot und Seitentext):
+
+| Fläche | ink | muted | accent |
+|---|---|---|---|
+| 95 % | ≥ 15,6 | ≥ 7,1 | ≥ 4,7 |
+| 88 % | ≥ 13,1 | ≥ 5,9 | ≥ 4,0 |
+| 80 % | ≥ 9,9 | dunkel 4,41 | ≥ 3,3 |
+
+Gedämpfter Text (`--color-muted`) braucht daher mindestens die 88-%-Stufe.
+
+**Umfang:**
+1. **Tokens in `tokens.css`, beide Themes:** pro Stufe Blur und Flächen-Deckkraft:
+   - Light: 6px, 95 %;
+   - Medium: 10px, 88 %;
+   - Dark: 16px, 80 %.
+
+   Die Fläche hat die Farbe von `--color-bg` des jeweiligen Themes mit dieser Deckkraft.
+   Die Glanzkante ist 1px (`--line-hair`), im dunklen Theme `rgba(255,255,255,0.08)`, im
+   hellen Tinte bei ca. 0.08. Paare über `light-dark()` plus den bestehenden
+   `@supports`-Rückfall und den manuellen Theme-Override (alle drei Stellen wie bei den
+   übrigen `--color-*`). Keine rohen Farbwerte außerhalb von `tokens.css`.
+2. **Utility-Klassen in `src/styles/base.css`:** `.glass-light`, `.glass-medium`,
+   `.glass-dark`, jeweils:
+   - Tönung als Hintergrund,
+   - `backdrop-filter: blur(...)` (plus `-webkit-`-Präfix),
+   - Glanzkante als 1px-Rahmen,
+   - Radius 0 (Design-System).
+
+   Ohne `backdrop-filter`-Unterstützung (`@supports not`) fällt die Klasse auf eine
+   deutlich deckendere Fläche aus `--color-bg` zurück, damit der Text lesbar bleibt.
+   Ein kurzer Kommentar sagt, wofür die Klassen gedacht sind: Overlays über Bild oder
+   scrollendem Inhalt, nicht als Dekoration auf ruhiger Fläche.
+3. **Einsatz Sticky-Header** (`Header.astro`): Die deckende Fläche wird durch
+   `glass-medium` ersetzt (88 %). Die bestehende Unterkante (`--color-line`) bleibt die einzige
+   Linie unten, keine doppelte Kante. Header-Höhe und `--header-offset` bleiben
+   unverändert, gleitender Nav-Rahmen und Fortschrittslinie bleiben.
+4. **Einsatz Poster-Overlay** (`VideoEmbed.astro`): Die REC-/Messwert-Zeile
+   (`.video-embed__osd`) bekommt `glass-medium` als Hinterlegung, inklusive Glanzkante. Ihre Bewegung aus
+   Schritt 19/20 bleibt unverändert.
+5. **Lesbarkeit ist Gate, nicht Wunsch.** An jeder Einsatzstelle wird der Kontrast im
+   ungünstigsten Fall gemessen:
+   - der Text über dem dunkelsten und dem hellsten Bildinhalt, der dahinter liegen kann
+     (beim Header z. B. ein dunkles Poster im hellen Theme),
+   - Annahme: der Blur mittelt das Bild nicht aufhellend,
+   - Tönung plus schlechtester Hintergrund ergeben die effektive Fläche,
+   - Ziel AA, also 4,5:1 für Text und 3:1 für Fokusring und Aufnahmepunkt.
+
+   Hält eine Stelle das mit den Werten aus Punkt 1 nicht, werden die Klassenwerte nicht
+   verbogen. Diese Stelle wird dann nicht umgestellt, und der Bericht nennt den Messwert.
+
+**Grenzen:** Nur `transform`/`opacity`/`filter` animieren; `backdrop-filter` wird nicht
+animiert. Keine neuen Elemente außer wo zwingend nötig. Keine Texte ändern.
+Reduzierte Bewegung, Einschalt-Sequenz, Shutter und Timecode bleiben unverändert. Kein CLS.
+Radius 0.
+
+**Gate:**
+- `npm run build` ohne Fehler und Warnungen, `npx astro check` ohne Befund,
+  `npx prettier --check src`, `impeccable detect --json src` ohne Befund.
+- Kontrastmessung nach Punkt 5 für jede Einsatzstelle in beiden Themes, mit Zahlen.
+- Screenshots bei 360/1440 px in beiden Themes: Header über Poster, Header über
+  Text, Poster-Hover mit OSD; dazu derselbe Zustand mit erzwungenem `@supports`-Rückfall.
+- Fokusring sichtbar, Touch-Ziele ≥ 44 px, Konsole leer, nur eigene Domain, 360 px ohne
+  horizontalen Scroll.
+
+**Status:** fertig — Abnahme bestanden (2026-11-01, 2. Prüfrunde), Commit siehe Git-Log ("Step 22")

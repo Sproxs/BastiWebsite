@@ -1,6 +1,9 @@
 ---
-// Site header, design system "Sucher". Sticky on every page, opaque
-// (--color-bg), one hairline at its lower edge.
+// Site header, design system "Sucher". Sticky on every page, on a glass
+// surface (.glass-medium, Schritt 22), one hairline at its lower edge. The
+// glass sits on its own layer behind the content: backdrop-filter on the
+// header itself would make it the containing block of the theme toggle's
+// position: fixed shutter.
 //
 // - Start page: jump navigation to the sections (plain anchor links, works
 //   without JS) and the scroll progress line on the lower edge.
@@ -49,6 +52,7 @@ const {
 ---
 
 <header class="site-header">
+  <div class="site-header__glass glass-medium" aria-hidden="true"></div>
   <div class="site-header__inner">
     {showBackLink && (
       <a class="site-header__back control-marks" href="/">
@@ -90,8 +94,16 @@ const {
     top: 0;
     z-index: var(--layer-header);
     flex: none;
-    background: var(--color-bg);
     border-block-end: var(--line-hair) solid var(--color-line);
+  }
+
+  /* Behind the content (the sticky header is its stacking context). Its own
+     lower edge is dropped: the --color-line hairline stays the only line. */
+  .site-header__glass {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-block-end: none;
   }
 
   .site-header__inner {

@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-10-31 (Schritte 16–21 fertig)
+Letzte Aktualisierung: 2026-11-01 (Schritte 16–22 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–21 fertig). Offen bleiben nur Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
+Kein offener Bauschritt (01–22 fertig). Offen bleiben nur Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
 
 Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
@@ -84,6 +84,7 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 19 — Bewegungsschicht: Kamera-Effekte | 2026-10-31 | Bestanden (2. Prüfrunde) | `ecad119` |
 | 20 — Feinschliff Bewegung nach Nutzer-Feedback | 2026-10-31 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 20" |
 | 21 — Polish: Abstände, Typo-Hierarchie, Standard-Stylings | 2026-10-31 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 21" |
+| 22 — Glass-Utilities (Header, Poster-OSD) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 22" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -434,7 +435,14 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 - **Typo-Rollen (Schritt 21):** Claim hat eigenen Token `--font-size-claim` (≈0,8× h2); Display-Untergrenze ist `--ratio-display-heading` (1.4) × h2 — h2 nicht verkleinern, ohne das Display mitzudenken. Überschriften `hyphens: auto` + `overflow-wrap: break-word` (Trennung hängt vom Browser-Wörterbuch ab). `--space-entry` (Werkschau-Eintragsabstand) muss immer ≤ `--space-section` bleiben.
 - **Veraltetes Prüfskript:** `scratchpad/pw/s19gate.mjs` meldet seit Schritt 20 zwölf FAIL („boot corners=none“, „poster hover viewfinder none“), weil es den ganzen Viewfinder statt der vier Ecken prüft — kein Rückschritt, Skript nicht mehr verwenden.
 
+- **Glass (Schritt 22):** `.glass-light/-medium/-dark` = Seitenfarbe zu 95/88/80 % + Blur 6/10/16 px. Gedämpfter Text (`--color-muted`) braucht mindestens `glass-medium` (80 % dunkel: 4,41:1). Niemals `backdrop-filter` direkt auf `.site-header` — macht ihn zum Containing Block des fixierten Shutters; deshalb eigene Ebene `.site-header__glass`.
+- **Build-Ziele (Schritt 22):** Astro setzt `build.target: esnext`, dadurch streicht Lightning CSS Vendor-Präfixe. `astro.config.mjs` setzt `vite.build.cssTarget` explizit (Vite-8-Standardliste inkl. safari16.4) und `lightningcss.exclude: Features.LightDark`, sonst wird `light-dark()` umgeschrieben. Bei Astro-/Vite-Update prüfen. Präfixe immer im `dist/`-CSS nachweisen, nicht im Quelltext.
+- **Scratchpad:** `scratchpad\headbuild
+ode_modules` ist eine Junction auf das Repo-`node_modules` — nur mit `rmdir` (nicht rekursiv) entfernen.
+
 ## Letzte Abnahmeprüfung
+
+2026-11-01 — Schritt 22: **BESTANDEN** (2. Prüfrunde). Vorher: 1. Umsetzung mit 0.05–0.2 Tönung fiel im Kontrast-Gate durch (Header ≈1:1, OSD ≤2,5:1), Nutzer entschied Umkehrung (Fläche 95/88/80 % Seitenfarbe). 1. Prüfrunde: nicht bestanden — Minifier strich `-webkit-backdrop-filter` im Build; behoben über `vite.build.cssTarget` in `astro.config.mjs`. Ungetestet: echtes Safari 16.4–17, Firefox.
 
 2026-10-31 — Schritt 21: **BESTANDEN** (1. Prüfrunde), keine Befunde. Hinweis ohne Regelverstoß: bei 360/768 px brechen die langen `TODO(content)`-Profil-Links auf zwei Zeilen um und stehen ohne Lücke untereinander, die Grenze zwischen zwei Links ist dann nicht erkennbar; mit echten kurzen Linknamen voraussichtlich kein Thema, nach Inhaltslieferung ansehen.
 

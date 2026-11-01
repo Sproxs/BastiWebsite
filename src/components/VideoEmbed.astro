@@ -59,7 +59,7 @@ const osdLine = ["REC", ...readouts].join(" · ");
         height={450}
       />
       <span class="video-embed__play" aria-hidden="true"></span>
-      <span class="video-embed__osd readout" aria-hidden="true">
+      <span class="video-embed__osd readout glass-medium" aria-hidden="true">
         <span class="rec-dot"></span>
         {osdLine}
       </span>
@@ -130,9 +130,9 @@ const osdLine = ["REC", ...readouts].join(" · ");
     border-color: transparent transparent transparent var(--color-bg);
   }
 
-  /* Messwert-Zeile wie ein Monitor-Overlay: auf eigener Fläche, damit der
-     Kontrast nicht vom Postermotiv abhängt (muted auf bg, AA in beiden
-     Themes). In Ruhe unsichtbar. */
+  /* Messwert-Zeile wie ein Monitor-Overlay: auf Glas (.glass-medium,
+     Seitenfläche zu 88 %), damit der Kontrast nicht vom Postermotiv abhängt
+     (muted im ungünstigsten Fall AA, Schritt 22). In Ruhe unsichtbar. */
   .video-embed__osd {
     position: absolute;
     inset-block-start: var(--space-3);
@@ -142,7 +142,6 @@ const osdLine = ["REC", ...readouts].join(" · ");
     gap: var(--space-2);
     max-width: calc(100% - 2 * var(--space-3));
     padding: var(--space-1) var(--space-2);
-    background: var(--color-bg);
     text-align: start;
     opacity: 0;
   }

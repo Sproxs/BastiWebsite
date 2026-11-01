@@ -154,6 +154,46 @@ img {
   background: var(--color-accent);
 }
 
+/* Glass, three strengths (tint and blur in tokens.css). Only for an overlay
+   over an image or content scrolling underneath, where the blur keeps the
+   text readable over a busy backdrop: never as decoration on a calm
+   surface. Check the contrast of the text against the worst backdrop
+   before using one (docs/TASKS.md Schritt 22). */
+.glass-light,
+.glass-medium,
+.glass-dark {
+  border: var(--line-hair) solid var(--color-glass-edge);
+  border-radius: var(--radius-none);
+}
+
+.glass-light {
+  background: var(--color-glass-light);
+  -webkit-backdrop-filter: blur(var(--glass-blur-light));
+  backdrop-filter: blur(var(--glass-blur-light));
+}
+
+.glass-medium {
+  background: var(--color-glass-medium);
+  -webkit-backdrop-filter: blur(var(--glass-blur-medium));
+  backdrop-filter: blur(var(--glass-blur-medium));
+}
+
+.glass-dark {
+  background: var(--color-glass-dark);
+  -webkit-backdrop-filter: blur(var(--glass-blur-dark));
+  backdrop-filter: blur(var(--glass-blur-dark));
+}
+
+/* Without backdrop blur the backdrop would show through unblurred: fall
+   back to the opaque page surface. */
+@supports not ((backdrop-filter: none) or (-webkit-backdrop-filter: none)) {
+  .glass-light,
+  .glass-medium,
+  .glass-dark {
+    background: var(--color-bg);
+  }
+}
+
 /* Sticky header (Header.astro): section anchors and anything that takes
    focus stop below it instead of under it, also when tabbing backwards.
    Focusable elements keep room for their focus ring as well, plus one

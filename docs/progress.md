@@ -437,8 +437,7 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 
 - **Glass (Schritt 22):** `.glass-light/-medium/-dark` = Seitenfarbe zu 95/88/80 % + Blur 6/10/16 px. Gedämpfter Text (`--color-muted`) braucht mindestens `glass-medium` (80 % dunkel: 4,41:1). Niemals `backdrop-filter` direkt auf `.site-header` — macht ihn zum Containing Block des fixierten Shutters; deshalb eigene Ebene `.site-header__glass`.
 - **Build-Ziele (Schritt 22):** Astro setzt `build.target: esnext`, dadurch streicht Lightning CSS Vendor-Präfixe. `astro.config.mjs` setzt `vite.build.cssTarget` explizit (Vite-8-Standardliste inkl. safari16.4) und `lightningcss.exclude: Features.LightDark`, sonst wird `light-dark()` umgeschrieben. Bei Astro-/Vite-Update prüfen. Präfixe immer im `dist/`-CSS nachweisen, nicht im Quelltext.
-- **Scratchpad:** `scratchpad\headbuild
-ode_modules` ist eine Junction auf das Repo-`node_modules` — nur mit `rmdir` (nicht rekursiv) entfernen.
+- **Scratchpad:** `scratchpad/headbuild/node_modules` ist eine Junction auf das Repo-`node_modules` — nur mit `rmdir` (nicht rekursiv) entfernen.
 
 ## Letzte Abnahmeprüfung
 

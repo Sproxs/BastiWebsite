@@ -21,6 +21,9 @@
  *               faster while the mail is hovered ([data-rec])
  *   sharpen     every section heading pulls focus as it scrolls in
  *               ([data-sharpen])
+ *   gallery     the fixed viewfinder of the travel gallery closes while a
+ *               photo sits centred in it, its neighbours are held back
+ *               ([data-gallery], state from gallery.ts, Schritt 25)
  * Elsewhere: the sliding frame in the header navigation and the timecode
  * (Header.astro), the poster hover (VideoEmbed.astro), the shutter on a
  * theme switch (ThemeToggle.astro).
@@ -327,6 +330,36 @@
     transform-origin: left center;
     transform: scaleX(0);
     pointer-events: none;
+  }
+
+  /* ---------- Travel gallery: the fixed viewfinder (Schritt 25) ---------- */
+  /* gallery.ts sets data-gallery-state on the wrapper: "locked" while a
+     photo sits centred in the frame, "between" while the row moves. Locked:
+     the frame is closed and only the photo in it is at full opacity.
+     Between: corner marks, every photo held back. Transitions, not
+     keyframes: the state flips back and forth while swiping, and a
+     transition retargets from wherever it is. The system answers fast as
+     the row leaves a photo (--duration-fast) and settles a little slower as
+     it locks (--duration-state). Without the script (no state attribute)
+     nothing here applies: static corner marks, every photo at full
+     opacity. The readout line changes without animation. */
+  [data-gallery][data-gallery-state] .gallery__item {
+    opacity: var(--gallery-dim-opacity);
+    transition: opacity var(--duration-fast) var(--ease-hover);
+  }
+
+  [data-gallery][data-gallery-state="locked"] .gallery__item[data-in-frame] {
+    opacity: 1;
+    transition-duration: var(--duration-state);
+  }
+
+  [data-gallery] .viewfinder__frame {
+    transition: opacity var(--duration-fast) var(--ease-in-out);
+  }
+
+  [data-gallery][data-gallery-state="locked"] .viewfinder__frame {
+    opacity: 1;
+    transition-duration: var(--duration-state);
   }
 
   /* ---------- Native path: scroll-driven animations ---------- */

@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-01 (Schritte 16–22 fertig)
+Letzte Aktualisierung: 2026-11-01 (Schritte 16–25 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,11 +55,9 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 25 — Reise-Galerie: Grundlage mit festem Sucher (Wisch-Reihe), danach 26 (Seitwärts-Fahrt am Desktop). Konzept am 2026-11-01 mit dem Nutzer erarbeitet (brainstorming + impeccable + emil-design-eng) und freigegeben: `docs/superpowers/specs/2026-11-01-reise-galerie-design.md`. Gate: siehe TASKS.md. Erster Handgriff: Konzept und `.agents/skills/impeccable/reference/craft-floor.md` lesen, dann `src/data/gallery.ts` mit Platzhaltern anlegen. Hinweis: Die Skills `impeccable` und `emil-design-eng` liegen unter `.agents/skills/` und sind nicht über das Skill-Tool registriert, also direkt lesen bzw. `.agents/skills/impeccable/scripts/impeccable context` ausführen.
+Schritt 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop. Gate: siehe TASKS.md. Erster Handgriff: Konzept `docs/superpowers/specs/2026-11-01-reise-galerie-design.md` und `src/components/TravelGallery.astro` lesen; `src/scripts/gallery.ts` misst bereits per `getBoundingClientRect` und funktioniert damit auch mit transformierter Reihe. Skills `impeccable`/`emil-design-eng` liegen unter `.agents/skills/` (direkt lesen, `impeccable context` ausführen).
 
 Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
-
-Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudflare-Deploy einrichten (Hoster entschieden, siehe „Offene Entscheidungen") und `docs/deploy.md` befolgen, danach Audit (`docs/audit.md`) wiederholen.
 
 ## Abgeschlossene Schritte
 
@@ -89,6 +87,7 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 | 22 — Glass-Utilities (Header, Poster-OSD) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 22" |
 | 23 — Glas sichtbarer (Blur+Sättigung, Lichtverlauf, Header-Zustand, Play-Knopf) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 23" |
 | 24 — Mobile Navigation als Glasleiste unten | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 24" |
+| 25 — Reise-Galerie: Grundlage mit festem Sucher (Wisch-Reihe) | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 25" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -367,6 +366,11 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 25) Reise-Galerie: Fotobreite hängt am Container `.gallery` (`container-type: inline-size`, Tokens in `cqi`, aufgelöst am Verwendungsort). Höhe begrenzt über `--gallery-photo-height-max` (62svh desktop / 55svh mobil) — hier drehen, falls die Galerie neben den Postern zu dominant wirkt (Prüfer: Foto ~15 % höher als Poster bei 1440 px).
+- (Schritt 25) Visuell versteckte, absolut positionierte `figcaption`s brauchen ein positioniertes `<li>` (`position: relative`), sonst verbreitern sie die Seite um tausende px (horizontaler Scroll).
+- (Schritt 25) `src/scripts/*.ts` ohne `import`/`export` teilen einen globalen Scope — doppelte Top-Level-Namen (z. B. `root`) lassen `astro check` scheitern.
+- (Schritt 25) Playwright: `waitUntil: "networkidle"` hängt auf der Startseite (lazy Bilder) → `"load"`. Mit `javaScriptEnabled: false` laufen Timer in `page.evaluate` nicht. Synthetische CDP-Touch-Gesten scrollen im Headless-Chromium nicht → Einrasten per `scrollIntoView`/Mausrad/Pfeiltasten prüfen. Playwright-Installation: `C:/Users/theom/AppData/Local/Temp/claude/D--Projects-BastiWebsite/45adca1c-6d1b-4d79-a43c-452717d61122/scratchpad/pw/node_modules` (aus `.mjs` per `file:///`-URL importieren).
+- (Schritt 25) `npx prettier --check .` meldet ~87 vorbestehende Abweichungen (`.agents/`, `docs/*.md`, `CLAUDE.md`, `.impeccable/questions`); für Schritt-Gates `npx prettier --check src` plus geänderte Doku-Dateien prüfen.
 - (Schritt 20) Windows mit ausgeschalteten „Animationseffekten" meldet `prefers-reduced-motion: reduce` → die Seite zeigt dann bewusst keine Bewegung. Beim Sichten DevTools → Rendering → `prefers-reduced-motion: no-preference` emulieren; in Playwright `reducedMotion: 'no-preference'` explizit setzen.
 - (Schritt 20) Hero-Sucher ist ein Größen-Container (`container-type: size` in motion.css), damit der Einschalt-Startabstand in `cqw`/`cqh` skaliert. Er muss absolut mit `inset: 0` positioniert bleiben, sonst verändert die Größeneinschränkung sein Layout.
 - (Schritt 20) Viewfinder hat vier eigene Ecken (`.viewfinder__corner--tl/tr/bl/br`, Richtung über `--vf-x`/`--vf-y`); Hover und Einschalt-Suche verschieben Ecken einzeln, der Fokus-Moment skaliert weiter den Träger `.viewfinder__corners`. Nie den ganzen `.viewfinder` skalieren (Rahmen rutscht ins Bild).
@@ -450,6 +454,8 @@ Daneben weiterhin: Inhalte von Basti einpflegen (Platzhalter-Register), Cloudfla
 - **Scratchpad-Junctions:** auch `scratchpad/rv24head/node_modules` zeigt auf das Repo-`node_modules` — nur mit `rmdir` entfernen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-01 — Schritt 25: **BESTANDEN** (1. Prüfrunde), keine blockierenden Befunde. Hinweise: (1) Prettier-Befunde nur vorbestehend; (2) Galerie-Foto bei 1440 px etwas höher als das Video-Poster (Anti-Ziel „nicht lauter als die Videos“ beobachten, Token `--gallery-photo-height-max`); (3) echtes Touch-Wischen, Safari/Firefox und Screenreader ungetestet; (4) beim Sprung zum Vlog sitzen die Eckwinkel direkt an der Header-Unterkante (regelkonform). Mit echten Fotos ansehen: Abdunkelung 0.35 im dunklen Theme, Wahrnehmung der Bewegung.
 
 2026-11-01 — Schritt 24: **BESTANDEN** (1. Prüfrunde), keine Befunde; Desktop pixelgleich zu HEAD (40 Vergleiche). Hinweise ohne Regelverstoß: (1) veralteter Kommentar zum Timecode in `Header.astro` ~Z. 36–39 (verweist auf entfernte Media-Queries); (2) nach Sprung zu „Über mich“ markiert `aria-current` bei 320–390 px „Werkschau“, weil die Platzhalter-Sektion nur 202 px hoch ist — mit echter Biografie neu prüfen; (3) älter als 24: Tap auf den Theme-Umschalter scrollt 59 px (scroll-margin-top am sticky Button), am Seitenende rutscht der Impressum-Link danach unter die Leiste; (4) unter 320 px brechen die Leistenlinks zweizeilig um. Ungetestet: echte iOS/Android-Geräte, Safe-Area-Werte, Landscape mit Notch.
 

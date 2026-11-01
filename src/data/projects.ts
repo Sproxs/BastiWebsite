@@ -4,6 +4,12 @@
 // (bis zu sechs) können ergänzt werden, sobald echte Projekte feststehen.
 
 export interface Project {
+  /**
+   * Optionaler Anker auf dem <article> der Werkschau (z. B. für den
+   * Reisevlog, auf den die Reise-Galerie verweist: gallery.relatedProjectId
+   * in src/data/gallery.ts). Platzhalter-Projekte haben keine id.
+   */
+  id?: string;
   title: string;
   /** Als String, nicht Zahl — der Wert ist bis auf Weiteres ein Platzhalter. */
   year: string;

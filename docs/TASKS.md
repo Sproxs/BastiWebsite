@@ -1001,7 +1001,7 @@ am Desktop folgt in Schritt 26 und baut darauf auf.
   leer, Netzwerk nur eigene Domain. Screenshots 360 px und 1440 px, hell und dunkel.
 - `dist/`: neue `TODO(content)` nur an den registrierten Stellen.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-01, 1. Prüfrunde), Commit siehe Git-Log ("Step 25")
 
 ## 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop
 

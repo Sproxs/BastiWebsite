@@ -1,7 +1,8 @@
 ---
 // Sektionen werden Schritt für Schritt aus docs/TASKS.md ergänzt
 // (Meta/SEO liegt in SiteShell). Die Motion-Schicht (Schritt 11) liegt in
-// styles/motion.css und scripts/motion.ts und gilt nur für die Startseite.
+// styles/motion.css und scripts/motion.ts und gilt nur für die Startseite;
+// der Zustand der Reise-Galerie (Schritt 25) in scripts/gallery.ts.
 import "../styles/motion.css";
 import { site } from "../data/site";
 import SiteShell from "../components/SiteShell.astro";
@@ -22,4 +23,5 @@ import Kontakt from "../sections/Kontakt.astro";
 
 <script>
   import "../scripts/motion";
+  import "../scripts/gallery";
 </script>

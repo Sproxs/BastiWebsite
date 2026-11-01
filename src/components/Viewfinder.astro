@@ -8,6 +8,10 @@
 //   in the one authored motion moment (motion.css): the marks start slightly
 //   open and close into a frame while the subject is fully in view. Without
 //   motion (reduced motion, no support, no JS) the marks simply stay open.
+// - `frame`: also renders the closed frame, but without the focus moment
+//   (no data-viewfinder="focus"). Someone else decides when it closes: the
+//   fixed viewfinder of the travel gallery (TravelGallery.astro) closes
+//   while a photo sits centred in it (motion.css, gallery.ts).
 // - `flush`: the marks sit on the parent's edges instead of just outside.
 //
 // Each corner is its own element (.viewfinder__corner), so a corner can move
@@ -17,10 +21,11 @@
 // focus moment's scale, so the two never overwrite each other.
 interface Props {
   focus?: boolean;
+  frame?: boolean;
   flush?: boolean;
 }
 
-const { focus = false, flush = false } = Astro.props;
+const { focus = false, frame = false, flush = false } = Astro.props;
 ---
 
 <span
@@ -34,7 +39,7 @@ const { focus = false, flush = false } = Astro.props;
     <span class="viewfinder__corner viewfinder__corner--bl"></span>
     <span class="viewfinder__corner viewfinder__corner--br"></span>
   </span>
-  {focus && <span class="viewfinder__frame" />}
+  {(focus || frame) && <span class="viewfinder__frame" />}
 </span>
 
 <style>

@@ -204,6 +204,32 @@
      at 35% of the viewport height. The section crossing it is "current". */
   --nav-observer-margin: -35% 0px -64% 0px;
 
+  /* ---------- Travel gallery (TravelGallery.astro, Schritt 25) ---------- */
+  /* A row of 3:2 photos swiped through one fixed viewfinder in the middle.
+     Photo width is a share of the gallery's own width (container units:
+     .gallery is an inline-size container), capped so a photo never gets
+     taller than a share of the viewport (landscape phones, short laptop
+     screens). The photos left and right peek in, dimmed, as the cue that
+     the row moves. The gap stays above 2 x --viewfinder-offset, so the
+     marks around the centre photo never reach into its neighbours.
+     Mobile values in the 40rem block below. */
+  --gallery-ratio-w: 3;
+  --gallery-ratio-h: 2;
+  --gallery-photo-share: 64cqi;
+  --gallery-photo-height-max: 62svh;
+  --gallery-photo-width: min(
+    var(--gallery-photo-share),
+    var(--gallery-photo-height-max) * var(--gallery-ratio-w) /
+      var(--gallery-ratio-h)
+  );
+  --gallery-gap: var(--space-7);
+  /* Photos outside the frame: held back, never gone. No colour, so one
+     value serves both themes. */
+  --gallery-dim-opacity: 0.35;
+  /* A photo counts as "locked" (frame closed) while its centre is within
+     this share of its width from the frame centre (read by gallery.ts). */
+  --gallery-lock-tolerance: 0.02;
+
   /* ---------- Measure ---------- */
   --measure-text: 68ch;
   --measure-page: 90rem;
@@ -382,6 +408,10 @@
       80svh,
       100svh - var(--header-offset) - var(--nav-bar-offset) - 2 * var(--space-4)
     );
+    /* Travel gallery on a phone: a wider photo, neighbours still peek in. */
+    --gallery-photo-share: 76cqi;
+    --gallery-photo-height-max: 55svh;
+    --gallery-gap: var(--space-4);
   }
 }
 

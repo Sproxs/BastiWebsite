@@ -471,6 +471,11 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
 | Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Embed-URL (`player.vimeo.com/video/{id}` oder `www.youtube-nocookie.com/embed/{id}` — kein Watch-Link) | Werkschau |
 | Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
+| Reise-Galerie | 6–10 Fotos derselben Reise wie der Reisevlog (3:2, statischer Import in `src/data/gallery.ts`; bis dahin `src/assets/gallery-placeholder.png`) | Werkschau, Reise-Galerie |
+| Reise-Galerie | Ortsname je Foto | Reise-Galerie (Messwert-Zeile, `figcaption`) |
+| Reise-Galerie | Alt-Text je Foto | Reise-Galerie |
+| Reise-Galerie | Überschrift der Galerie (`h3`) | Reise-Galerie |
+| Reise-Galerie | Vlog-Zuordnung: `id` am Vlog-Projekt in `src/data/projects.ts` und dieselbe `relatedProjectId` in `src/data/gallery.ts` (ohne beide kein Link „Die Reise als Video“) | Werkschau, Reise-Galerie |
 | Kontakt | E-Mail-Adresse | Kontakt-Sektion |
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |
 | Rechtliches | Impressumsangaben (Name, Anschrift, Kontakt nach § 5 TMG) | `impressum.astro` |

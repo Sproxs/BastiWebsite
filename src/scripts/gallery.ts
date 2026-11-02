@@ -31,6 +31,10 @@
  * rest, i.e. on the row's scrollend (after the snap), or where scrollend is
  * missing after a quiet spell of --gallery-hunt-rest. motion.css opens the
  * corner marks while moving and locks them, with the frame, at rest.
+ * Not after keyboard input (Schritt 29): a row scrolled by arrows, page
+ * keys, space or home/end never reports "moving", so the marks neither
+ * open nor overshoot; the frame just changes state (no animation on
+ * keyboard actions, as for the settle in Schritt 27).
  *
  * Settle (Schritt 27, settleRide below): in the ride, once the page comes
  * to rest with a photo locked but still short of the centre, the page
@@ -416,6 +420,8 @@ function track(gallery: HTMLElement): void {
   let rowMoved = false;
   let moving = false;
   let restTimer = 0;
+  // What caused the row's next scroll (Schritt 29, pattern of Schritt 27).
+  let lastInput: "key" | "other" = "other";
 
   function setMoving(next: boolean): void {
     if (moving === next) return;
@@ -500,10 +506,16 @@ function track(gallery: HTMLElement): void {
   };
   const rowScrollEnd = "onscrollend" in window;
 
+  const inputOptions = { passive: true, capture: true };
+  window.addEventListener("keydown", () => (lastInput = "key"), inputOptions);
+  for (const type of ["wheel", "pointerdown", "touchstart"]) {
+    window.addEventListener(type, () => (lastInput = "other"), inputOptions);
+  }
+
   row.addEventListener(
     "scroll",
     () => {
-      rowMoved = true;
+      if (lastInput !== "key") rowMoved = true;
       if (!rowScrollEnd) {
         window.clearTimeout(restTimer);
         restTimer = window.setTimeout(rest, restDelay);

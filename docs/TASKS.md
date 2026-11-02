@@ -1214,3 +1214,39 @@ bleibt unverändert.
   360 px hell und dunkel: eingerastet, halber Wischweg, während des Suchens.
 
 **Status:** fertig — Abnahme bestanden (2026-11-02, 1. Prüfrunde), Commit siehe Git-Log ("Step 28")
+
+## 29 — Reise-Galerie: Feinschliff nach Abnahme 28
+
+**Zweck:** Nutzerentscheidungen (2026-11-02) zu den zwei Hinweisen aus der Abnahme von
+Schritt 28.
+
+**Umfang:**
+1. **Kein Suchen nach Tastatur-Scrollen:** Scrollt die Wisch-Reihe durch Tastatur
+   (Pfeile, Bild auf/ab, Leertaste, Pos1/Ende), wird `data-gallery-motion="moving"`
+   nicht gesetzt. Die Ecken öffnen sich nicht und es gibt kein Überschwingen. Der
+   Rahmen-Zustand wechselt ohne die Such-Bewegung.
+   - Grund: emil-design-eng, „keine Animation auf Tastaturaktionen“. Das ist konsistent
+     mit Schritt 27, Umfang 6.
+   - Die Erkennung „Tastatur oder andere Eingabe“ folgt dem Muster aus Schritt 27
+     (`lastInput`). Das Atmen (scroll-gekoppelt, CSS) bleibt, denn es ist keine
+     ausgelöste Animation, sondern hängt an der Position.
+2. **Luft für die Messwert-Zeile:** Die Zeile `ORT · n/N` rückt um einen Rasterschritt
+   (`--space-1`, 4 px) vom Foto ab. So berührt die geöffnete untere linke Ecke sie nie.
+   - Das gilt für alle Modi über das bestehende Abstands-Token.
+   - Wird die Bühnenhöhe der Fahrt aus diesem Abstand berechnet
+     (`--gallery-ride-stage-height`), muss sie konsistent mitziehen.
+
+**Grenzen:** Sonst nichts ändern (Fahrt, Nachscrollen, Atmen, Daten, Texte, Nav).
+
+**Gate:**
+- Build, `astro check`, `npx prettier --check src`, `impeccable detect`.
+- 320/360/390/430 px:
+  - ArrowRight/ArrowLeft auf der fokussierten Reihe: Ecken bleiben ohne Transform (kein
+    Öffnen, kein Überschwingen), das Einrasten stimmt, `n/N` stimmt.
+  - Wischen per Touch-Emulation bzw. Scroll: Suchen funktioniert unverändert.
+  - Geöffnete Ecke zur Messwert-Zeile: Abstand ≥ 4 px.
+- Desktop-Fahrt 1024/1440: Bühne angedockt, Foto 1 und Foto N mittig an Anfang und Ende,
+  Nachscrollen unverändert, Messwert-Zeile vollständig im Viewport (auch 1024×600).
+- CLS 0, Konsole leer, nur eigene Domain.
+
+**Status:** fertig — Abnahme bestanden (2026-11-02, 1. Prüfrunde), Commit siehe Git-Log ("Step 29")

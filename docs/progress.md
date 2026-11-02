@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-02 (Schritte 16–28 fertig)
+Letzte Aktualisierung: 2026-11-02 (Schritte 16–29 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–28 fertig). Offen beim Nutzer: (1) Soll der Rahmen in der Wisch-Reihe auch bei Tastatur-Scrollen „suchen“ (heute ja; emil-Regel spräche dagegen, Rückbau wie Sperre in Schritt 27)? (2) Untere linke Ecke berührt beim Suchen die Messwert-Zeile (0 px Abstand) — eng. Von Hand am echten Handy ansehen: 4 px Eckhub, Atmen. Mit echter Maus/Trackpad: Nachscrollen (27). Mit echten Fotos: Fotogröße, Fahrtlänge, Abdunkelung. Sonst: Bastis Inhalte, Deploy, DESIGN.md.
+Kein offener Bauschritt (01–29 fertig). Von Hand am echten Handy ansehen: Atmen und 4 px Eckhub beim Wischen. Mit echter Maus/Trackpad: Nachscrollen (27). Mit echten Fotos: Fotogröße, Fahrtlänge, Abdunkelung. Sonst: Bastis Inhalte (Platzhalter-Register), Deploy, DESIGN.md (vor Beginn fragen).
 
 ## Abgeschlossene Schritte
 
@@ -89,6 +89,7 @@ Kein offener Bauschritt (01–28 fertig). Offen beim Nutzer: (1) Soll der Rahmen
 | 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 26" |
 | 27 — Reise-Galerie: Foto zentriert sich beim Stillstand | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 27" |
 | 28 — Reise-Galerie: Wisch-Reihe lebendig (Fotos atmen, Rahmen sucht) | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 28" |
+| 29 — Reise-Galerie: Feinschliff nach Abnahme 28 | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 29" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -367,6 +368,7 @@ Kein offener Bauschritt (01–28 fertig). Offen beim Nutzer: (1) Soll der Rahmen
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 29) Abstand Foto → Messwert-Zeile nur über `--gallery-readout-gap` ändern; `--gallery-ride-stage-height` rechnet damit. Bedingung: `--gallery-readout-gap` ≥ `--viewfinder-offset` + `--gallery-hunt-open` + 4 px. Suchen der Wisch-Reihe wird nach Tastatur-Scrollen nicht ausgelöst (`lastInput` wie in Schritt 27).
 - (Schritt 28) Chromium rastet auf die *transformierte* Box ein: nie das Snap-Element (`.gallery__item`) skalieren/verschieben, sondern ein Kind (`.gallery__figure`); `gallery.ts` misst das `li`. Atmen per `animation-timeline: view(inline)` mit `animation-range: cover calc(50% ± var(--gallery-ride-shift))`; Verkleinerung zur Rahmenmitte verankert, sonst verschwinden die Nachbarstreifen bei 320–360 px. Eckhub `--gallery-hunt-open` muss < `--viewfinder-offset` bleiben (Lücke 16 px). Schließkurve als `linear()` mit `calc(var())`-Stopps (übersteht Lightning CSS; Safari < 17.2 fällt auf `ease` ohne Überschwingen zurück).
 - (Schritt 28) `scrollend` im Test entfernen: Prototypenkette von `window` durchlaufen und dort löschen (`delete Window.prototype.onscrollend` reicht nicht).
 - (Schritt 27) Nachscrollen beim Stillstand (`settleRide` in `gallery.ts`): Auslöser `scrollend` **plus** 200 ms Ruhe, weil Chromium `scrollend` nach jeder Mausrad-Rastung meldet. Nur in Richtung der letzten eigenen Scrollbewegung, nach Tastatur-Scrollen nie (Nutzerentscheidung nach 1. Prüfrunde: sonst Magnet-Effekt, langsames Mausrad/Pfeiltasten hingen bei Foto 1 fest). Ein-/Ausschalten über `--gallery-settle` im Fahrmodus-Scope. Ping-Pong-Schutz über gemerkte Eigenposition `ownY` — beim Abbruch nicht löschen. Kurve wird aus `--ease-out` (cubic-bezier) gelesen.
@@ -462,6 +464,8 @@ Kein offener Bauschritt (01–28 fertig). Offen beim Nutzer: (1) Soll der Rahmen
 - **Scratchpad-Junctions:** auch `scratchpad/rv24head/node_modules` zeigt auf das Repo-`node_modules` — nur mit `rmdir` entfernen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-02 — Schritt 29: **BESTANDEN** (1. Prüfrunde), keine Befunde. Nicht einzeln geprüft: Bild auf/ab, Leertaste, Pos1/Ende (gleicher keydown-Pfad); echtes Touch.
 
 2026-11-02 — Schritt 28: **BESTANDEN** (1. Prüfrunde), keine blockierenden Befunde. Hinweise: (1) Suchen reagiert auch auf Tastatur-Scrollen der Reihe (mit TASKS vereinbar, Spannung zu emil „keine Animation auf Tastaturaktionen“) — Nutzerentscheidung offen; (2) beim Suchen schließt die untere linke Ecke bündig an die Messwert-Zeile an (0 px). Lesarten des Umsetzers (Rahmen schließt erst in Ruhe, Verkleinerung zur Mitte verankert) als vereinbar beurteilt. Ungetestet: echtes Touch, Safari/Firefox.
 

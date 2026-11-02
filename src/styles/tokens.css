@@ -223,6 +223,10 @@
       var(--gallery-ratio-h)
   );
   --gallery-gap: var(--space-7);
+  /* The readout line below the photo (all modes, Schritt 29): one grid step
+     beyond the reach of the open corner mark (--viewfinder-offset plus
+     --gallery-hunt-open), so the mark never touches it. */
+  --gallery-readout-gap: var(--space-4);
   /* Photos outside the frame: held back, never gone. No colour, so one
      value serves both themes. */
   --gallery-dim-opacity: 0.35;
@@ -255,8 +259,8 @@
      wheel, one speed. */
   --gallery-ride-stage-height: calc(
     var(--gallery-photo-width) * var(--gallery-ratio-h) /
-      var(--gallery-ratio-w) + var(--space-3) + var(--font-size-label) *
-      var(--line-height-label)
+      var(--gallery-ratio-w) + var(--gallery-readout-gap) +
+      var(--font-size-label) * var(--line-height-label)
   );
   --gallery-ride-top: max(
     var(--header-offset) + var(--space-6),

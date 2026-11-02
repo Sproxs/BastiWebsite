@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-02 (Schritte 16–27 fertig)
+Letzte Aktualisierung: 2026-11-02 (Schritte 16–28 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–27 fertig). Reise-Galerie komplett. Von Hand mit echter Maus/Trackpad ansehen: Nachscrollen bei langsamem Mausrad (wirkt gelegentlich wie ein kleiner Schub nach vorn, nie rückwärts). Mit echten Fotos ansehen: Fotogröße neben den Postern (`--gallery-photo-height-max`), Fahrtlänge (`--gallery-ride-step`), Abdunkelung 0.35 im dunklen Theme. Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
+Kein offener Bauschritt (01–28 fertig). Offen beim Nutzer: (1) Soll der Rahmen in der Wisch-Reihe auch bei Tastatur-Scrollen „suchen“ (heute ja; emil-Regel spräche dagegen, Rückbau wie Sperre in Schritt 27)? (2) Untere linke Ecke berührt beim Suchen die Messwert-Zeile (0 px Abstand) — eng. Von Hand am echten Handy ansehen: 4 px Eckhub, Atmen. Mit echter Maus/Trackpad: Nachscrollen (27). Mit echten Fotos: Fotogröße, Fahrtlänge, Abdunkelung. Sonst: Bastis Inhalte, Deploy, DESIGN.md.
 
 ## Abgeschlossene Schritte
 
@@ -88,6 +88,7 @@ Kein offener Bauschritt (01–27 fertig). Reise-Galerie komplett. Von Hand mit e
 | 25 — Reise-Galerie: Grundlage mit festem Sucher (Wisch-Reihe) | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 25" |
 | 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 26" |
 | 27 — Reise-Galerie: Foto zentriert sich beim Stillstand | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 27" |
+| 28 — Reise-Galerie: Wisch-Reihe lebendig (Fotos atmen, Rahmen sucht) | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 28" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -366,6 +367,8 @@ Kein offener Bauschritt (01–27 fertig). Reise-Galerie komplett. Von Hand mit e
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 28) Chromium rastet auf die *transformierte* Box ein: nie das Snap-Element (`.gallery__item`) skalieren/verschieben, sondern ein Kind (`.gallery__figure`); `gallery.ts` misst das `li`. Atmen per `animation-timeline: view(inline)` mit `animation-range: cover calc(50% ± var(--gallery-ride-shift))`; Verkleinerung zur Rahmenmitte verankert, sonst verschwinden die Nachbarstreifen bei 320–360 px. Eckhub `--gallery-hunt-open` muss < `--viewfinder-offset` bleiben (Lücke 16 px). Schließkurve als `linear()` mit `calc(var())`-Stopps (übersteht Lightning CSS; Safari < 17.2 fällt auf `ease` ohne Überschwingen zurück).
+- (Schritt 28) `scrollend` im Test entfernen: Prototypenkette von `window` durchlaufen und dort löschen (`delete Window.prototype.onscrollend` reicht nicht).
 - (Schritt 27) Nachscrollen beim Stillstand (`settleRide` in `gallery.ts`): Auslöser `scrollend` **plus** 200 ms Ruhe, weil Chromium `scrollend` nach jeder Mausrad-Rastung meldet. Nur in Richtung der letzten eigenen Scrollbewegung, nach Tastatur-Scrollen nie (Nutzerentscheidung nach 1. Prüfrunde: sonst Magnet-Effekt, langsames Mausrad/Pfeiltasten hingen bei Foto 1 fest). Ein-/Ausschalten über `--gallery-settle` im Fahrmodus-Scope. Ping-Pong-Schutz über gemerkte Eigenposition `ownY` — beim Abbruch nicht löschen. Kurve wird aus `--ease-out` (cubic-bezier) gelesen.
 - (Schritt 27) Läuft bereits ein `astro preview` (z. B. ein verwaister auf Port 4327), startet kein zweiter, auch nicht auf anderem Port. Ausweg: `python -m http.server <port> --bind 127.0.0.1 --directory dist`. Headless-Chromium scrollt das Mausrad nicht weich; `--enable-smooth-scrolling` wirkt dort nicht.
 - (Schritt 26) Seitwärts-Fahrt: `--gallery-ride-top` ist zugleich `top` der Sticky-Bühne und `view-timeline-inset` — immer gemeinsam ändern, sonst stimmen Foto 1/N nicht mehr mit dem Andocken überein. Strecke = (N−1) × `--gallery-ride-step` (Tempo 1:1 zum Scrollen). `animation-range: contain <length>` und `cqi` in Keyframes funktionieren in Chromium.
@@ -459,6 +462,8 @@ Kein offener Bauschritt (01–27 fertig). Reise-Galerie komplett. Von Hand mit e
 - **Scratchpad-Junctions:** auch `scratchpad/rv24head/node_modules` zeigt auf das Repo-`node_modules` — nur mit `rmdir` entfernen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-02 — Schritt 28: **BESTANDEN** (1. Prüfrunde), keine blockierenden Befunde. Hinweise: (1) Suchen reagiert auch auf Tastatur-Scrollen der Reihe (mit TASKS vereinbar, Spannung zu emil „keine Animation auf Tastaturaktionen“) — Nutzerentscheidung offen; (2) beim Suchen schließt die untere linke Ecke bündig an die Messwert-Zeile an (0 px). Lesarten des Umsetzers (Rahmen schließt erst in Ruhe, Verkleinerung zur Mitte verankert) als vereinbar beurteilt. Ungetestet: echtes Touch, Safari/Firefox.
 
 2026-11-02 — Schritt 27: **BESTANDEN** (2. Prüfrunde). 1. Runde nicht bestanden: Magnet-Effekt (langsames Mausrad ab ~250 ms/Rastung und einzelne Pfeiltasten wurden zurückgezogen, Netto 0). Nutzerentscheidung „nur vorwärts nachziehen, nach Tastatur nie“ (TASKS 27, Umfang 6). Hinweise: bei langsamem Mausrad wird ein Vorwärts-Gleiten gelegentlich von der nächsten Rastung abgeschnitten (netto 10–25 % mehr Weg, nie rückwärts) — mit echter Maus beurteilen; programmatische Scrolls zählen als eigene Bewegung (Nav/Anker/Wiederherstellung sind ausgenommen). Ungetestet: echtes weiches Mausrad, Trackpad, Safari/Firefox.
 

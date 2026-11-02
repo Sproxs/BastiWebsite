@@ -24,7 +24,9 @@
 // is the swipe row; both share this DOM. When the page comes to rest in the
 // ride with a photo off-centre, gallery.ts scrolls it into the frame
 // (Schritt 27); it measures the ride through data-gallery-ride and
-// data-gallery-stage.
+// data-gallery-stage. In the swipe row the photos breathe with the finger
+// and the frame hunts while the row moves, then locks (Schritt 28,
+// motion.css, gallery.ts).
 //
 // Every photo is 3:2 with object-fit: cover (a fixed frame needs fixed
 // proportions); `focus` in the data picks the crop. Places are announced via
@@ -86,7 +88,7 @@ const readout = (index: number): string => {
                 src={photo.image}
                 alt={photo.alt}
                 widths={[480, 800, 1200]}
-                sizes="(max-width: 40rem) 76vw, 64vw"
+                sizes="(max-width: 40rem) 84vw, 64vw"
                 loading={index === 0 ? "eager" : "lazy"}
                 style={
                   photo.focus ? `object-position: ${photo.focus}` : undefined

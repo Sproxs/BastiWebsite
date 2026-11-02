@@ -26,6 +26,12 @@
  * (--gallery-ride-lock-tolerance plus a hysteresis, user decision
  * 2026-11-02). Re-read when the mode can change: resize, reduced motion.
  *
+ * Hunting (Schritt 28): while the row itself scrolls (the swipe row, never
+ * the ride), data-gallery-motion="moving" on the wrapper; it goes again at
+ * rest, i.e. on the row's scrollend (after the snap), or where scrollend is
+ * missing after a quiet spell of --gallery-hunt-rest. motion.css opens the
+ * corner marks while moving and locks them, with the frame, at rest.
+ *
  * Settle (Schritt 27, settleRide below): in the ride, once the page comes
  * to rest with a photo locked but still short of the centre, the page
  * scrolls on in the user's direction until that photo sits exactly in the
@@ -402,7 +408,21 @@ function track(gallery: HTMLElement): void {
   let ticking = false;
   let tolerance = 0;
   let hysteresis = 0;
+  let restDelay = 0;
   let windowStale = true;
+  // Movement of the row itself (Schritt 28): rowMoved is noted by the
+  // scroll handler and written as data-gallery-motion in the next frame;
+  // rest (scrollend, or a quiet spell without it) clears both.
+  let rowMoved = false;
+  let moving = false;
+  let restTimer = 0;
+
+  function setMoving(next: boolean): void {
+    if (moving === next) return;
+    moving = next;
+    if (next) gallery.dataset.galleryMotion = "moving";
+    else delete gallery.dataset.galleryMotion;
+  }
 
   function update(): void {
     ticking = false;
@@ -412,6 +432,7 @@ function track(gallery: HTMLElement): void {
       windowStale = false;
       tolerance = readShare(gallery, "--gallery-lock-tolerance");
       hysteresis = readShare(gallery, "--gallery-lock-hysteresis");
+      restDelay = readMs(gallery, "--gallery-hunt-rest");
     }
     const box = frame!.getBoundingClientRect();
     const centre = box.left + box.width / 2;
@@ -433,6 +454,10 @@ function track(gallery: HTMLElement): void {
     const state = locked >= 0 ? "locked" : "between";
 
     // Write
+    if (rowMoved) {
+      rowMoved = false;
+      setMoving(true);
+    }
     if (gallery.dataset.galleryState !== state) {
       gallery.dataset.galleryState = state;
     }
@@ -466,7 +491,28 @@ function track(gallery: HTMLElement): void {
     schedule();
   };
 
-  row.addEventListener("scroll", schedule, { passive: true });
+  // The row at rest: the marks may lock. Also clears a movement noted but
+  // not yet written, so a late frame cannot reopen them.
+  const rest = (): void => {
+    window.clearTimeout(restTimer);
+    rowMoved = false;
+    setMoving(false);
+  };
+  const rowScrollEnd = "onscrollend" in window;
+
+  row.addEventListener(
+    "scroll",
+    () => {
+      rowMoved = true;
+      if (!rowScrollEnd) {
+        window.clearTimeout(restTimer);
+        restTimer = window.setTimeout(rest, restDelay);
+      }
+      schedule();
+    },
+    { passive: true },
+  );
+  if (rowScrollEnd) row.addEventListener("scrollend", rest);
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", restyle, { passive: true });
   reducedMotion.addEventListener("change", restyle);

@@ -1144,3 +1144,73 @@ vorgezogen. Ausgearbeitet mit `emil-design-eng` und `impeccable/reference/animat
 - CLS 0, Konsole leer, nur eigene Domain.
 
 **Status:** fertig — Abnahme bestanden (2026-11-02, 2. Prüfrunde), Commit siehe Git-Log ("Step 27")
+
+## 28 — Reise-Galerie: Wisch-Reihe lebendig (Fotos atmen, Rahmen sucht)
+
+**Zweck:** Nutzerentscheidung (2026-11-02), erarbeitet im Dialog mit `impeccable`
+(adapt/animate) und `emil-design-eng`. Die Wisch-Reihe am Handy „fühlt sich tot an“: Sie
+ist funktional, aber es fehlt der Kamera-Moment, den die Desktop-Fahrt hat. Wischen soll
+sich wie Schwenken mit einer Kamera anfühlen. Es bleibt **ruhiger als die Videos**.
+Betrifft die Wisch-Reihe überall (≤ 40rem sowie die Desktop-Rückfälle ohne
+`animation-timeline`, mit Einschränkung in Punkt 3). Die Desktop-Fahrt (Schritte 26/27)
+bleibt unverändert.
+
+**Umfang:**
+1. **Fotos atmen mit** (stufenlos, am Finger gekoppelt):
+   - Jedes Foto bekommt eine Scroll-Animation entlang der Wischachse
+     (`animation-timeline: view(inline)` bzw. eine benannte `view-timeline` mit
+     `inline`-Achse relativ zur Reihe).
+   - Zur Mitte hin: volle Deckkraft und volle Größe. Zum Rand hin:
+     `--gallery-dim-opacity` und eine leichte Verkleinerung (neues Token, Richtwert 0.94).
+   - Linear, nur `transform`/`opacity`, CSS-only, nur unter `no-preference` und
+     `@supports`.
+   - Wo das greift, **ersetzt** es in der Wisch-Reihe das binäre Abdunkeln aus Schritt 25
+     (`locked`/`between`). Es wird nicht doppelt gedimmt.
+   - Ohne Unterstützung bleibt das binäre Abdunkeln aus Schritt 25.
+2. **Rahmen sucht und rastet ein:**
+   - **Solange die Reihe scrollt** (Zustand aus `gallery.ts`, z. B.
+     `data-gallery-motion="moving"`), öffnen sich die vier Eckwinkel ein Stück nach außen
+     (neues Distanz-Token). Das läuft über die vorhandene Eck-Mechanik `--vf-x`/`--vf-y` je
+     `.viewfinder__corner`, mit `--duration-fast` und `--ease-out`.
+   - **Beim Einrasten** (`locked` nach Ruhe) ziehen sie mit einem kurzen Überschwingen nach
+     innen zusammen und schließen zum Rahmen. Bewegungssprache wie die Hunt/Lock-Sequenz im
+     Hero, aber kurz: gesamt etwa 250 ms (Token).
+   - Unterbrechbar: Wird währenddessen weitergewischt, kehrt die Bewegung ohne Sprung um.
+     Transitions oder WAAPI, keine neu startenden Keyframes.
+   - Die Erkennung von „scrollt/ruht“ in `gallery.ts` folgt dem bestehenden Muster: erst
+     lesen, dann schreiben, Ruhe über `scrollend` plus Rückfall.
+3. **Foto breiter am Handy:** `--gallery-photo-share` im Mobil-Block etwa 84 cqi statt
+   76 cqi. Die Nachbarn bleiben als schmale Streifen sichtbar. Abstand zwischen den Fotos
+   weiterhin ≥ 2 × `--viewfinder-offset`, damit Eckwinkel, auch geöffnet, nie in ein
+   Nachbarfoto ragen. `--gallery-photo-height-max` prüfen.
+4. **Tokens** für Skalierung, Öffnungsdistanz der Ecken, Überschwinger und Dauer in
+   `tokens.css`.
+
+**Grenzen:**
+- Desktop-Fahrt, Nachscrollen (27), Messwert-Zeile (wechselt weiter sofort), Daten und
+  Texte unverändert. Nav und Fortschrittslinie nicht umbauen.
+- Kein Rot, kein Glas, kein `blur` auf Fotos, keine Hover-Effekte.
+- Nur `transform`/`opacity`, CLS = 0.
+- `prefers-reduced-motion: reduce`: kein Atmen, kein Suchen, statischer Zustand wie
+  Schritt 25.
+
+**Gate:**
+- Build, `astro check`, `npx prettier --check src`, `impeccable detect` wie üblich.
+- 320/360/390/430 px, hell und dunkel, Chromium mit Touch-Emulation bzw. per
+  Scroll-Skript:
+  - Atmen: Beim halben Wischweg sind beide Fotos sichtbar zwischen dim und voll, die
+    Skalierung liegt zwischen Token und 1. Eingerastet: aktuelles Foto opacity 1,
+    scale 1, Rahmen deckungsgleich (±1 px).
+  - Suchen: Während des Scrollens sind die Ecken geöffnet. Nach dem Einrasten sind sie
+    geschlossen, das Überschwingen ist messbar und bleibt in Token-Grenzen. Bei
+    Unterbrechung gibt es keinen Sprung.
+  - Eckwinkel ragen nie in ein Nachbarfoto. Kein horizontaler Seiten-Scroll. Die untere
+    Nav ist unverändert.
+- Reduzierte Bewegung: weder Atmen noch Suchen. Ohne `animation-timeline`: binäres
+  Abdunkeln wie Schritt 25, Suchen funktioniert. Ohne JS: Reihe wischbar, alle Fotos
+  voll.
+- Desktop-Fahrt bei 1024/1440: unverändert (Stichprobe: Zustände, Nachscrollen).
+- Kontrast der Messwert-Zeile AA, CLS 0, Konsole leer, nur eigene Domain. Screenshots
+  360 px hell und dunkel: eingerastet, halber Wischweg, während des Suchens.
+
+**Status:** fertig — Abnahme bestanden (2026-11-02, 1. Prüfrunde), Commit siehe Git-Log ("Step 28")

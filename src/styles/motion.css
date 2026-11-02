@@ -27,7 +27,9 @@
  *               40rem on the stage stops and the photos ride sideways
  *               through it, linked to the scroll (Schritt 26); at rest the
  *               page settles the locked photo into the centre (Schritt 27,
- *               gallery.ts, switched on here by --gallery-settle)
+ *               gallery.ts, switched on here by --gallery-settle); in the
+ *               swipe row the photos breathe with the finger and the frame
+ *               hunts while the row moves, then locks (Schritt 28)
  * Elsewhere: the sliding frame in the header navigation and the timecode
  * (Header.astro), the poster hover (VideoEmbed.astro), the shutter on a
  * theme switch (ThemeToggle.astro).
@@ -361,9 +363,34 @@
     transition: opacity var(--duration-fast) var(--ease-in-out);
   }
 
-  [data-gallery][data-gallery-state="locked"] .viewfinder__frame {
+  /* Closed only at rest (Schritt 28): while the swipe row moves, the frame
+     stays open even as a photo passes the centre. The ride never reports
+     movement (its row does not scroll), so there nothing changes. */
+  [data-gallery][data-gallery-state="locked"]:not([data-gallery-motion])
+    .viewfinder__frame {
     opacity: 1;
     transition-duration: var(--duration-state);
+  }
+
+  /* The frame hunts (Schritt 28): while the swipe row moves
+     (data-gallery-motion="moving", gallery.ts), each corner mark opens
+     outwards along its own direction (--vf-x / --vf-y, Viewfinder.astro),
+     fast and decelerating. At rest it closes in one short move that runs
+     past the frame and settles back (the curve carries the overshoot,
+     tokens.css). Transitions on transform only: a new swipe retargets them
+     from wherever the marks are, no restart, no jump. */
+  [data-gallery][data-gallery-state] .viewfinder__corner {
+    transition: transform var(--duration-gallery-hunt-lock)
+      var(--ease-gallery-hunt-lock);
+  }
+
+  [data-gallery][data-gallery-motion="moving"] .viewfinder__corner {
+    transform: translate(
+      calc(var(--vf-x) * var(--gallery-hunt-open)),
+      calc(var(--vf-y) * var(--gallery-hunt-open))
+    );
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
   }
 
   /* The ride (Schritt 26, applied on the native path below): from photo 1
@@ -376,8 +403,63 @@
     }
   }
 
+  /* Breathing (Schritt 28, applied on the native path below): a photo one
+     shift right of the frame (0%), centred in it (50%), one shift left of
+     it (100%). Off centre it is held back and a little smaller; the shift
+     sideways keeps its edge facing the frame where it is, as if scaled from
+     that edge, so the neighbours still peek in. */
+  @keyframes motion-gallery-breathe {
+    0% {
+      opacity: var(--gallery-dim-opacity);
+      transform: translateX(calc((1 - var(--gallery-breathe-scale)) * -50%))
+        scale(var(--gallery-breathe-scale));
+    }
+    50% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: var(--gallery-dim-opacity);
+      transform: translateX(calc((1 - var(--gallery-breathe-scale)) * 50%))
+        scale(var(--gallery-breathe-scale));
+    }
+  }
+
   /* ---------- Native path: scroll-driven animations ---------- */
   @supports (animation-timeline: view()) {
+    /* Travel gallery, the swipe row breathes (Schritt 28): each photo's
+       opacity and size follow its own place in the row, linked to the
+       finger (a view timeline on the row's inline axis, linear). The range
+       runs one shift (photo plus gap) to either side of the frame centre:
+       a neighbour at rest sits exactly at the held-back end, halfway
+       through a swipe both photos are in between. This replaces the
+       stepped dimming of Schritt 25 (static opacity 1, no transition), so
+       nothing is dimmed twice. On the figure, not on the list item: the
+       item is the snap area and what gallery.ts measures, and Chromium
+       snaps to the transformed box, so a scaled item would snap off
+       centre. Only below 40rem: wider, the native path is the ride. Only
+       once gallery.ts runs (data-gallery-state), so without JS every photo
+       stays at full opacity. */
+    @media (width <= 40rem) {
+      html:not([data-motion="io"])
+        [data-gallery][data-gallery-state]
+        .gallery__item {
+        opacity: 1;
+        transition: none;
+      }
+
+      html:not([data-motion="io"])
+        [data-gallery][data-gallery-state]
+        .gallery__figure {
+        animation-name: motion-gallery-breathe;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view(inline);
+        animation-range: cover calc(50% - var(--gallery-ride-shift)) cover
+          calc(50% + var(--gallery-ride-shift));
+      }
+    }
+
     html:not([data-motion="io"]) [data-reveal],
     html:not([data-motion="io"]) [data-reveal="rule"] .cv__rule {
       animation-timing-function: var(--ease-out);

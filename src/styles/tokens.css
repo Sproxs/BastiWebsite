@@ -283,6 +283,38 @@
   --gallery-settle-threshold: 1px;
   --duration-gallery-settle: 300ms;
   --duration-gallery-settle-max: 400ms;
+  /* The swipe row comes alive (Schritt 28, motion.css). Breathing: each
+     photo is linked to its own place in the row, full size and opacity in
+     the frame, --gallery-dim-opacity and this scale one shift (photo plus
+     gap) to either side. The scale keeps the edge facing the frame where it
+     is, so the neighbours still peek in as narrow strips. */
+  --gallery-breathe-scale: 0.94;
+  /* Hunting: while the row moves, the four corner marks open outwards by
+     this much (less than --viewfinder-offset, so even open they stay in
+     the gap and never reach into a neighbour). When the row comes to rest
+     on a photo they close in one short move that runs past the frame
+     inwards by this share of the opening distance and settles back, like
+     the hero's hunt and lock, in about a quarter second. The curve is
+     drawn from the overshoot: an ease-out leg in past the frame (to 60% of
+     the time), an ease-in-out leg back onto it. A transition, so a new
+     swipe retargets it from wherever the marks are. Without scrollend the
+     row counts as resting after this quiet spell (gallery.ts). */
+  --gallery-hunt-open: var(--space-1);
+  --gallery-hunt-over: 0.5;
+  --duration-gallery-hunt-lock: 250ms;
+  --ease-gallery-hunt-lock: linear(
+    0,
+    calc(0.488 * (1 + var(--gallery-hunt-over))) 12%,
+    calc(0.784 * (1 + var(--gallery-hunt-over))) 24%,
+    calc(0.936 * (1 + var(--gallery-hunt-over))) 36%,
+    calc(0.992 * (1 + var(--gallery-hunt-over))) 48%,
+    calc(1 + var(--gallery-hunt-over)) 60%,
+    calc(1 + 0.844 * var(--gallery-hunt-over)) 70%,
+    calc(1 + 0.5 * var(--gallery-hunt-over)) 80%,
+    calc(1 + 0.156 * var(--gallery-hunt-over)) 90%,
+    1
+  );
+  --gallery-hunt-rest: 150ms;
 
   /* ---------- Measure ---------- */
   --measure-text: 68ch;
@@ -462,8 +494,9 @@
       80svh,
       100svh - var(--header-offset) - var(--nav-bar-offset) - 2 * var(--space-4)
     );
-    /* Travel gallery on a phone: a wider photo, neighbours still peek in. */
-    --gallery-photo-share: 76cqi;
+    /* Travel gallery on a phone: a wider photo, neighbours still peek in
+       as narrow strips (Schritt 28). */
+    --gallery-photo-share: 84cqi;
     --gallery-photo-height-max: 55svh;
     --gallery-gap: var(--space-4);
   }

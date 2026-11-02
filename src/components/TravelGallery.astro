@@ -21,7 +21,10 @@
 // (photos, frame, readout) sticks below the header, and the row moves
 // sideways through the fixed frame, linked linearly to the page scroll
 // (centred between header and lower edge). Everywhere else the same markup
-// is the swipe row; both share this DOM.
+// is the swipe row; both share this DOM. When the page comes to rest in the
+// ride with a photo off-centre, gallery.ts scrolls it into the frame
+// (Schritt 27); it measures the ride through data-gallery-ride and
+// data-gallery-stage.
 //
 // Every photo is 3:2 with object-fit: cover (a fixed frame needs fixed
 // proportions); `focus` in the data picks the crop. Places are announced via
@@ -64,8 +67,12 @@ const readout = (index: number): string => {
   <h3 id="galerie-heading" class="gallery__heading" data-sharpen>
     {heading}
   </h3>
-  <div class="gallery__ride" style={`--gallery-count: ${total}`}>
-    <div class="gallery__stage">
+  <div
+    class="gallery__ride"
+    style={`--gallery-count: ${total}`}
+    data-gallery-ride
+  >
+    <div class="gallery__stage" data-gallery-stage>
       <ul class="gallery__track" tabindex="0" data-gallery-track>
         {photos.map((photo, index) => (
           <li

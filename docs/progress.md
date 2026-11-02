@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-02 (Schritte 16–26 fertig)
+Letzte Aktualisierung: 2026-11-02 (Schritte 16–27 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–26 fertig). Reise-Galerie komplett; mit echten Fotos ansehen: Fotogröße neben den Postern (`--gallery-photo-height-max`), Fahrtlänge (`--gallery-ride-step`), Abdunkelung 0.35 im dunklen Theme. Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
+Kein offener Bauschritt (01–27 fertig). Reise-Galerie komplett. Von Hand mit echter Maus/Trackpad ansehen: Nachscrollen bei langsamem Mausrad (wirkt gelegentlich wie ein kleiner Schub nach vorn, nie rückwärts). Mit echten Fotos ansehen: Fotogröße neben den Postern (`--gallery-photo-height-max`), Fahrtlänge (`--gallery-ride-step`), Abdunkelung 0.35 im dunklen Theme. Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
 
 ## Abgeschlossene Schritte
 
@@ -87,6 +87,7 @@ Kein offener Bauschritt (01–26 fertig). Reise-Galerie komplett; mit echten Fot
 | 24 — Mobile Navigation als Glasleiste unten | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 24" |
 | 25 — Reise-Galerie: Grundlage mit festem Sucher (Wisch-Reihe) | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 25" |
 | 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 26" |
+| 27 — Reise-Galerie: Foto zentriert sich beim Stillstand | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 27" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -365,6 +366,8 @@ Kein offener Bauschritt (01–26 fertig). Reise-Galerie komplett; mit echten Fot
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 27) Nachscrollen beim Stillstand (`settleRide` in `gallery.ts`): Auslöser `scrollend` **plus** 200 ms Ruhe, weil Chromium `scrollend` nach jeder Mausrad-Rastung meldet. Nur in Richtung der letzten eigenen Scrollbewegung, nach Tastatur-Scrollen nie (Nutzerentscheidung nach 1. Prüfrunde: sonst Magnet-Effekt, langsames Mausrad/Pfeiltasten hingen bei Foto 1 fest). Ein-/Ausschalten über `--gallery-settle` im Fahrmodus-Scope. Ping-Pong-Schutz über gemerkte Eigenposition `ownY` — beim Abbruch nicht löschen. Kurve wird aus `--ease-out` (cubic-bezier) gelesen.
+- (Schritt 27) Läuft bereits ein `astro preview` (z. B. ein verwaister auf Port 4327), startet kein zweiter, auch nicht auf anderem Port. Ausweg: `python -m http.server <port> --bind 127.0.0.1 --directory dist`. Headless-Chromium scrollt das Mausrad nicht weich; `--enable-smooth-scrolling` wirkt dort nicht.
 - (Schritt 26) Seitwärts-Fahrt: `--gallery-ride-top` ist zugleich `top` der Sticky-Bühne und `view-timeline-inset` — immer gemeinsam ändern, sonst stimmen Foto 1/N nicht mehr mit dem Andocken überein. Strecke = (N−1) × `--gallery-ride-step` (Tempo 1:1 zum Scrollen). `animation-range: contain <length>` und `cqi` in Keyframes funktionieren in Chromium.
 - (Schritt 26) Lock-Parameter liest `gallery.ts` am `[data-gallery]`-Wrapper; der Fahrmodus-Block in `motion.css` überschreibt sie (`--gallery-ride-lock-tolerance` 0.35, Hysterese 0.04). Neue Modi per CSS-Scope versorgen, nicht in JS erkennen. 1. Prüfrunde fiel durch, weil die enge Wisch-Toleranz (0.02) ohne Einrasten in der Fahrt fast nie griff (Rahmen offen, alles gedimmt) — Nutzer entschied „breites Fenster“.
 - (Schritt 26) Rückfall ohne `animation-timeline` echt testen: `animation-timeline:view()` im ausgelieferten CSS per `page.route` umschreiben; der `CSS.supports`-Override allein testet nur den IO-Pfad. Mausrad-Abtasttests über die ganze Fahrt dauern Minuten → im Hintergrund starten.
@@ -456,6 +459,8 @@ Kein offener Bauschritt (01–26 fertig). Reise-Galerie komplett; mit echten Fot
 - **Scratchpad-Junctions:** auch `scratchpad/rv24head/node_modules` zeigt auf das Repo-`node_modules` — nur mit `rmdir` entfernen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-02 — Schritt 27: **BESTANDEN** (2. Prüfrunde). 1. Runde nicht bestanden: Magnet-Effekt (langsames Mausrad ab ~250 ms/Rastung und einzelne Pfeiltasten wurden zurückgezogen, Netto 0). Nutzerentscheidung „nur vorwärts nachziehen, nach Tastatur nie“ (TASKS 27, Umfang 6). Hinweise: bei langsamem Mausrad wird ein Vorwärts-Gleiten gelegentlich von der nächsten Rastung abgeschnitten (netto 10–25 % mehr Weg, nie rückwärts) — mit echter Maus beurteilen; programmatische Scrolls zählen als eigene Bewegung (Nav/Anker/Wiederherstellung sind ausgenommen). Ungetestet: echtes weiches Mausrad, Trackpad, Safari/Firefox.
 
 2026-11-02 — Schritt 26: **BESTANDEN** (2. Prüfrunde). 1. Runde nicht bestanden: Rahmen schloss in der Fahrt fast nie (Toleranz 0.02 ohne Einrasten); Nutzerentscheidung „breites Fenster“ (TASKS 26, Umfang 5), danach jedes Foto beim Durchfahren sichtbar geschlossen, keine Wechsel beim Wackeln an der Grenze. Hinweise: Messwert wechselt genau in der Mitte zwischen zwei Fotos bei kleinem Hin-und-her zwischen n und n+1 (Rahmen bleibt offen, wie in der Wisch-Reihe); im Fahrmodus treibt Pfeil-runter/Bild-ab die Fahrt, Pfeil-rechts nicht. Ungetestet: echtes Firefox/Safari, Trackpad, Touch-Tablet.
 

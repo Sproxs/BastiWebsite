@@ -264,6 +264,25 @@
   );
   --gallery-ride-shift: calc(var(--gallery-photo-width) + var(--gallery-gap));
   --gallery-ride-step: var(--gallery-ride-shift);
+  /* Settle (Schritt 27, gallery.ts): when the page comes to rest in the
+     ride with a photo locked but off-centre, the page scrolls on by itself
+     until that photo sits exactly in the fixed frame. Off by default;
+     motion.css switches it on in ride mode only (same scope as the wide
+     lock window). Rest = scrollend plus a quiet spell (or the quiet spell
+     alone after the last scroll where scrollend is missing): longer than
+     the pause between two wheel notches (about 120ms), so it never starts
+     between them and gets cut off by the next one, short enough not to
+     read as a lag. The glide itself takes the base duration for a tiny
+     offset and grows with the distance up to the cap for an offset at the
+     edge of the lock window. Offsets up to the threshold stay as they are;
+     the threshold is also the script's tolerance for "the page has not
+     moved". Only forwards: never against the user's last own scroll, and
+     not at all after scrolling by keyboard (Umfang 6). */
+  --gallery-settle: 0;
+  --gallery-settle-delay: 200ms;
+  --gallery-settle-threshold: 1px;
+  --duration-gallery-settle: 300ms;
+  --duration-gallery-settle-max: 400ms;
 
   /* ---------- Measure ---------- */
   --measure-text: 68ch;

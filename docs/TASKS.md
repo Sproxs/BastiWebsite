@@ -1057,3 +1057,90 @@ Baut auf Schritt 25 auf; Zustände, Messwert-Zeile und Daten bleiben unveränder
 - CLS = 0 (Performance-Panel), Konsole leer, nur eigene Domain.
 
 **Status:** fertig — Abnahme bestanden (2026-11-02, 2. Prüfrunde), Commit siehe Git-Log ("Step 26")
+
+## 27 — Reise-Galerie: Foto zentriert sich beim Stillstand
+
+**Zweck:** Nutzerentscheidung (2026-11-02). Durch das breite Fenster aus Schritt 26
+(Umfang 5) bleibt die Fahrt oft stehen, während das Foto noch versetzt zum geschlossenen
+Rahmen sitzt. Künftig gilt: **Sobald das Scrollen stoppt, scrollt die Seite sanft nach,
+bis das Foto mittig im festen Rahmen steht.** Der Rahmen bleibt fest, das Foto bewegt
+sich. Die Nutzerin hat das ausdrücklich der Variante „Rahmen gleitet zum Foto“
+vorgezogen. Ausgearbeitet mit `emil-design-eng` und `impeccable/reference/animate.md`.
+
+**Umfang:**
+1. **Auslöser:** Stillstand des Seiten-Scrollens im Fahrmodus.
+   - Erkannt über `scrollend` **plus** eine kurze Ruhezeit ohne weiteren Scroll oder
+     Eingabe (Token `--gallery-settle-delay`). Wo der Browser `scrollend` nicht kennt,
+     gilt die Ruhezeit nach dem letzten `scroll`.
+   - Die Ruhezeit ist auch mit `scrollend` nötig: Chromium meldet `scrollend` nach jeder
+     einzelnen Mausrad-Rastung. Ohne Ruhezeit würde das Nachscrollen zwischen zwei
+     Rastungen anlaufen und gleich wieder abbrechen, was als Zucken sichtbar wäre.
+     Festgestellt in der Umsetzung, 2026-11-02.
+   - Nur wenn **alle** Bedingungen erfüllt sind:
+     - der Fahrmodus ist aktiv (CSS-Scope wie die Lock-Parameter in Schritt 26),
+     - die Bühne ist angedockt (die Seite steht innerhalb der Fahrtstrecke),
+     - die Galerie meldet `locked`,
+     - der Versatz zur Rahmenmitte ist größer als eine Mindestschwelle (Token, z. B.
+       1 px).
+   - Bei `between` passiert nichts.
+2. **Nachscrollen:** Es ist eine eigene, kurze Scroll-Animation per rAF. Natives
+   `behavior: "smooth"` ist nicht steuerbar und deshalb ungeeignet.
+   - Ziel: das Foto exakt mittig. Die Scroll-Distanz ergibt sich aus der Geometrie der
+     Fahrt (Verhältnis Scroll-Strecke zu Verschiebung). Ein Verhältnis 1:1 wird nicht
+     angenommen, weil `--gallery-ride-step` vom Verschieben abweichen darf.
+   - Kurve `--ease-out`: Sie setzt mit Schwung ein und schließt so an das eigene Scrollen
+     an, dann bremst sie weich ab. Für die Auswertung in JS liest das Skript die Kurve aus
+     dem Token (Cubic-Bezier) oder bildet sie gleichwertig nach.
+   - Dauer aus einem Token (`--duration-gallery-settle`, Richtwert 300–400 ms). Sie
+     darf mit der Distanz wachsen, bleibt aber gedeckelt.
+3. **Der Nutzer hat immer Vorrang:**
+   - Jede Eingabe bricht das Nachscrollen **sofort** ab, ohne Rücksprung: `wheel`,
+     `touchstart`, `pointerdown`, `keydown`.
+   - Während ein Zeiger gedrückt ist (z. B. Scrollbar-Ziehen), wird nicht nachgescrollt,
+     erst nach dem Loslassen und erneutem Stillstand.
+   - Das eigene Nachscrollen löst selbst kein weiteres Nachscrollen aus.
+4. **Nicht auslösen:**
+   - nach Sprüngen der Navigation bzw. Anker, wenn die Seite dabei außerhalb der
+     Fahrtstrecke landet,
+   - in der Wisch-Reihe (≤ 40rem, ohne `animation-timeline`, IO-Pfad),
+   - bei `prefers-reduced-motion: reduce`,
+   - ohne JS (dann einfach kein Nachscrollen).
+5. **Tokens** in `tokens.css`: Dauer, Ruhezeit-Rückfall, Mindestschwelle, ggf. Deckel
+   der Dauer.
+6. **Nur vorwärts nachziehen** (Nutzerentscheidung 2026-11-02, nach 1. Prüfrunde).
+   - Anlass: Mit „nach jedem Stillstand mittig“ und dem breiten Fenster wirkte das
+     Nachscrollen wie ein Magnet. Langsames Mausrad (ab ca. 250 ms je Rastung) oder
+     einzelne Pfeiltasten wurden jedes Mal zurückgezogen, die Fahrt hing bei Foto 1 fest.
+   - Nachgescrollt wird **nur in Richtung der letzten eigenen Scrollbewegung**. Ein Foto,
+     das noch auf die Mitte zuläuft, wird mittig gezogen. Ein Foto, das die Mitte schon
+     passiert hat, bleibt liegen: kein Nachscrollen, kleiner Versatz bleibt, der Rahmen
+     schließt wie in Schritt 26.
+   - Der Nutzer wird **nie gegen seine Scrollrichtung** bewegt.
+   - **Nach Tastatur-Scrollen** (Pfeile, Bild auf/ab, Leertaste, Pos1/Ende) wird gar
+     nicht nachgescrollt (emil-design-eng: keine Animation auf Tastaturaktionen). Das
+     gilt bis zur nächsten Nicht-Tastatur-Scrollbewegung.
+   - Das Gate „nach jedem Stillstand mit `locked` mittig“ gilt damit nur, wenn das Foto
+     noch vor der Mitte liegt (in Scrollrichtung gesehen).
+   - Zusätzlich muss gelten: Langsames Mausrad (150–400 ms je Rastung) und einzelne
+     Pfeiltasten kommen stetig voran (Netto-Fortschritt > 0, nie rückwärts).
+
+**Grenzen:**
+- Kein CSS-Scroll-Snapping auf `html` (zu breite Wirkung auf die ganze Seite).
+- Rahmen, Zustände, Messwert-Zeile, Fahrt-Geometrie und Wisch-Reihe bleiben unverändert.
+- Nav und Fortschrittslinie nicht umbauen. Keine Texte ändern.
+- Keine Layout-Eigenschaften animieren, CLS = 0.
+
+**Gate:**
+- Build, `astro check`, `npx prettier --check src`, `impeccable detect` wie in Schritt 26.
+- 768/1024/1440 px, hell und dunkel, Chromium, Mausrad (100-px-Schritte) und weiches
+  Scrollen: Nach jedem Stillstand mit `locked` steht das Foto innerhalb von Dauer +
+  Ruhezeit mittig im Rahmen (Abweichung ≤ 1 px). Bei `between` bewegt sich nichts.
+- Abbruch: Mausrad, Taste und Klick während des Nachscrollens stoppen es im selben Frame.
+  Es gibt keinen Rücksprung und kein erneutes Nachscrollen, bis wieder Stillstand ist.
+- Sprung über die Navigation zu „Werkschau“ und „Lebenslauf“ landet unverändert. Am
+  Anfang und Ende der Fahrt wird nicht über die Strecke hinaus gescrollt.
+- Rückfälle (≤ 640 px, reduzierte Bewegung, ohne `animation-timeline`, ohne JS): kein
+  Nachscrollen, Verhalten wie Schritt 25/26.
+- CLS 0, Konsole leer, nur eigene Domain.
+
+**Status:** fertig — Abnahme bestanden (2026-11-02, 2. Prüfrunde), Commit siehe Git-Log ("Step 27")

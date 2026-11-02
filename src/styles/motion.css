@@ -25,7 +25,9 @@
  *               photo sits centred in it, its neighbours are held back
  *               ([data-gallery], state from gallery.ts, Schritt 25); from
  *               40rem on the stage stops and the photos ride sideways
- *               through it, linked to the scroll (Schritt 26)
+ *               through it, linked to the scroll (Schritt 26); at rest the
+ *               page settles the locked photo into the centre (Schritt 27,
+ *               gallery.ts, switched on here by --gallery-settle)
  * Elsewhere: the sliding frame in the header navigation and the timecode
  * (Header.astro), the poster hover (VideoEmbed.astro), the shutter on a
  * theme switch (ThemeToggle.astro).
@@ -479,6 +481,9 @@
       html:not([data-motion="io"]) [data-gallery] {
         --gallery-lock-tolerance: var(--gallery-ride-lock-tolerance);
         --gallery-lock-hysteresis: var(--gallery-ride-lock-hysteresis);
+        /* Schritt 27: at rest, the page settles the locked photo into the
+           centre of the frame (gallery.ts). Only here, in the ride. */
+        --gallery-settle: 1;
       }
 
       html:not([data-motion="io"]) .gallery__ride {

@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-01 (Schritte 16–25 fertig)
+Letzte Aktualisierung: 2026-11-02 (Schritte 16–26 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,9 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop. Gate: siehe TASKS.md. Erster Handgriff: Konzept `docs/superpowers/specs/2026-11-01-reise-galerie-design.md` und `src/components/TravelGallery.astro` lesen; `src/scripts/gallery.ts` misst bereits per `getBoundingClientRect` und funktioniert damit auch mit transformierter Reihe. Skills `impeccable`/`emil-design-eng` liegen unter `.agents/skills/` (direkt lesen, `impeccable context` ausführen).
-
-Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
+Kein offener Bauschritt (01–26 fertig). Reise-Galerie komplett; mit echten Fotos ansehen: Fotogröße neben den Postern (`--gallery-photo-height-max`), Fahrtlänge (`--gallery-ride-step`), Abdunkelung 0.35 im dunklen Theme. Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Beginn fragen).
 
 ## Abgeschlossene Schritte
 
@@ -88,6 +86,7 @@ Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Be
 | 23 — Glas sichtbarer (Blur+Sättigung, Lichtverlauf, Header-Zustand, Play-Knopf) | 2026-11-01 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 23" |
 | 24 — Mobile Navigation als Glasleiste unten | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 24" |
 | 25 — Reise-Galerie: Grundlage mit festem Sucher (Wisch-Reihe) | 2026-11-01 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 25" |
+| 26 — Reise-Galerie: Seitwärts-Fahrt am Desktop | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 26" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -366,6 +365,9 @@ Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Be
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 26) Seitwärts-Fahrt: `--gallery-ride-top` ist zugleich `top` der Sticky-Bühne und `view-timeline-inset` — immer gemeinsam ändern, sonst stimmen Foto 1/N nicht mehr mit dem Andocken überein. Strecke = (N−1) × `--gallery-ride-step` (Tempo 1:1 zum Scrollen). `animation-range: contain <length>` und `cqi` in Keyframes funktionieren in Chromium.
+- (Schritt 26) Lock-Parameter liest `gallery.ts` am `[data-gallery]`-Wrapper; der Fahrmodus-Block in `motion.css` überschreibt sie (`--gallery-ride-lock-tolerance` 0.35, Hysterese 0.04). Neue Modi per CSS-Scope versorgen, nicht in JS erkennen. 1. Prüfrunde fiel durch, weil die enge Wisch-Toleranz (0.02) ohne Einrasten in der Fahrt fast nie griff (Rahmen offen, alles gedimmt) — Nutzer entschied „breites Fenster“.
+- (Schritt 26) Rückfall ohne `animation-timeline` echt testen: `animation-timeline:view()` im ausgelieferten CSS per `page.route` umschreiben; der `CSS.supports`-Override allein testet nur den IO-Pfad. Mausrad-Abtasttests über die ganze Fahrt dauern Minuten → im Hintergrund starten.
 - (Schritt 25) Reise-Galerie: Fotobreite hängt am Container `.gallery` (`container-type: inline-size`, Tokens in `cqi`, aufgelöst am Verwendungsort). Höhe begrenzt über `--gallery-photo-height-max` (62svh desktop / 55svh mobil) — hier drehen, falls die Galerie neben den Postern zu dominant wirkt (Prüfer: Foto ~15 % höher als Poster bei 1440 px).
 - (Schritt 25) Visuell versteckte, absolut positionierte `figcaption`s brauchen ein positioniertes `<li>` (`position: relative`), sonst verbreitern sie die Seite um tausende px (horizontaler Scroll).
 - (Schritt 25) `src/scripts/*.ts` ohne `import`/`export` teilen einen globalen Scope — doppelte Top-Level-Namen (z. B. `root`) lassen `astro check` scheitern.
@@ -454,6 +456,8 @@ Sonst offen: Bastis Inhalte (Platzhalter-Register), Deploy und DESIGN.md (vor Be
 - **Scratchpad-Junctions:** auch `scratchpad/rv24head/node_modules` zeigt auf das Repo-`node_modules` — nur mit `rmdir` entfernen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-02 — Schritt 26: **BESTANDEN** (2. Prüfrunde). 1. Runde nicht bestanden: Rahmen schloss in der Fahrt fast nie (Toleranz 0.02 ohne Einrasten); Nutzerentscheidung „breites Fenster“ (TASKS 26, Umfang 5), danach jedes Foto beim Durchfahren sichtbar geschlossen, keine Wechsel beim Wackeln an der Grenze. Hinweise: Messwert wechselt genau in der Mitte zwischen zwei Fotos bei kleinem Hin-und-her zwischen n und n+1 (Rahmen bleibt offen, wie in der Wisch-Reihe); im Fahrmodus treibt Pfeil-runter/Bild-ab die Fahrt, Pfeil-rechts nicht. Ungetestet: echtes Firefox/Safari, Trackpad, Touch-Tablet.
 
 2026-11-01 — Schritt 25: **BESTANDEN** (1. Prüfrunde), keine blockierenden Befunde. Hinweise: (1) Prettier-Befunde nur vorbestehend; (2) Galerie-Foto bei 1440 px etwas höher als das Video-Poster (Anti-Ziel „nicht lauter als die Videos“ beobachten, Token `--gallery-photo-height-max`); (3) echtes Touch-Wischen, Safari/Firefox und Screenreader ungetestet; (4) beim Sprung zum Vlog sitzen die Eckwinkel direkt an der Header-Unterkante (regelkonform). Mit echten Fotos ansehen: Abdunkelung 0.35 im dunklen Theme, Wahrnehmung der Bewegung.
 

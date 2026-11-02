@@ -229,6 +229,41 @@
   /* A photo counts as "locked" (frame closed) while its centre is within
      this share of its width from the frame centre (read by gallery.ts). */
   --gallery-lock-tolerance: 0.02;
+  /* Once locked, a photo stays locked until its centre is this much
+     further out (tolerance + hysteresis): the state flips once per photo,
+     never back and forth at the edge. None in the swipe row, where the
+     snap settles every rest exactly. */
+  --gallery-lock-hysteresis: 0;
+  /* The ride has no snap, so a rest can fall anywhere: there a photo
+     already counts as in the frame while it is roughly centred (user
+     decision 2026-11-02, "Breites Fenster"). The frame stays closed most
+     of the way and opens only in the short passage between two photos,
+     like a shutter between frames (about two thirds of the ride locked,
+     the passage in between a little over a quarter of a photo plus the
+     gap). The hysteresis, a third of a wheel notch at 1440, keeps a rest
+     on the edge from flickering. motion.css hands both to gallery.ts in
+     ride mode only. */
+  --gallery-ride-lock-tolerance: 0.35;
+  --gallery-ride-lock-hysteresis: 0.04;
+  /* The ride (Schritt 26, from 40rem on, motion.css): the stage (photo plus
+     readout line below it) sticks centred in the room between the header
+     and the lower viewport edge, but never closer to the header than the
+     room the corner marks above the frame need. Each photo after the
+     first moves the row one photo plus one gap sideways (shift) over this
+     much page scroll (step, "Strecke je Foto"). Step equals shift, so the
+     photos travel exactly as fast as the page scrolls: one hand on the
+     wheel, one speed. */
+  --gallery-ride-stage-height: calc(
+    var(--gallery-photo-width) * var(--gallery-ratio-h) /
+      var(--gallery-ratio-w) + var(--space-3) + var(--font-size-label) *
+      var(--line-height-label)
+  );
+  --gallery-ride-top: max(
+    var(--header-offset) + var(--space-6),
+    (100svh + var(--header-offset) - var(--gallery-ride-stage-height)) / 2
+  );
+  --gallery-ride-shift: calc(var(--gallery-photo-width) + var(--gallery-gap));
+  --gallery-ride-step: var(--gallery-ride-shift);
 
   /* ---------- Measure ---------- */
   --measure-text: 68ch;

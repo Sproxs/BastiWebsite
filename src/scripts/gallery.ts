@@ -13,16 +13,28 @@
  *
  * Positions are measured with getBoundingClientRect (the frame against each
  * photo), so the same code keeps working when the photos are moved by a
- * transform instead of by scrolling. Once per frame (rAF), all reads first,
+ * transform instead of by scrolling: in the ride from 40rem on (Schritt
+ * 26), the row does not scroll, the page does, and the row's translateX
+ * follows it. Hence a page scroll schedules a measurement as well as a
+ * scroll of the row. Once per frame (rAF), all reads first,
  * then all writes, and an attribute or text is only written when it
  * changes.
+ *
+ * The lock window is read from the wrapper, so CSS decides it per mode:
+ * the swipe row snaps and uses the narrow --gallery-lock-tolerance; the
+ * ride does not snap, and motion.css hands over its wide window there
+ * (--gallery-ride-lock-tolerance plus a hysteresis, user decision
+ * 2026-11-02). Re-read when the mode can change: resize, reduced motion.
  */
 
-const tolerance = Number.parseFloat(
-  getComputedStyle(document.documentElement).getPropertyValue(
-    "--gallery-lock-tolerance",
-  ),
-);
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function readShare(element: HTMLElement, property: string): number {
+  const value = Number.parseFloat(
+    getComputedStyle(element).getPropertyValue(property),
+  );
+  return Number.isFinite(value) ? value : 0;
+}
 
 function track(gallery: HTMLElement): void {
   const frame = gallery.querySelector<HTMLElement>("[data-gallery-frame]");
@@ -35,12 +47,21 @@ function track(gallery: HTMLElement): void {
 
   const total = items.length;
   let current = -1;
+  let locked = -1;
   let ticking = false;
+  let tolerance = 0;
+  let hysteresis = 0;
+  let windowStale = true;
 
   function update(): void {
     ticking = false;
 
     // Read
+    if (windowStale) {
+      windowStale = false;
+      tolerance = readShare(gallery, "--gallery-lock-tolerance");
+      hysteresis = readShare(gallery, "--gallery-lock-hysteresis");
+    }
     const box = frame!.getBoundingClientRect();
     const centre = box.left + box.width / 2;
     let nearest = 0;
@@ -55,7 +76,10 @@ function track(gallery: HTMLElement): void {
         width = rect.width;
       }
     });
-    const state = distance <= tolerance * width ? "locked" : "between";
+    // A locked photo is let go only past tolerance + hysteresis.
+    const reach = nearest === locked ? tolerance + hysteresis : tolerance;
+    locked = distance <= reach * width ? nearest : -1;
+    const state = locked >= 0 ? "locked" : "between";
 
     // Write
     if (gallery.dataset.galleryState !== state) {
@@ -80,8 +104,15 @@ function track(gallery: HTMLElement): void {
     requestAnimationFrame(update);
   };
 
+  const restyle = (): void => {
+    windowStale = true;
+    schedule();
+  };
+
   row.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", restyle, { passive: true });
+  reducedMotion.addEventListener("change", restyle);
   update();
 }
 

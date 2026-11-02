@@ -5,13 +5,23 @@
 // videos. One fixed viewfinder sits over the middle of the stage; the row of
 // photos is swiped through it and snaps one photo at a time into the frame.
 //
-// - Without JS, and with reduced motion: a native, swipeable scroll row,
-//   every photo at full opacity, static corner marks, no readout line.
+// - Without JS: every photo at full opacity, static corner marks, no
+//   readout line (the swipe row, or the ride below, which is pure CSS).
+//   With reduced motion: always the swipe row, no transitions.
 // - gallery.ts measures which photo sits in the frame and sets
 //   data-gallery-state ("locked" / "between") and data-current on the
 //   wrapper, marks that photo (data-in-frame) and writes "PLACE · n/N" into
 //   the readout. motion.css turns the state into the closed frame and the
 //   dimmed neighbours (transitions only, no-preference only).
+//
+// From 40rem on, with animation-timeline and no reduced motion, the row
+// rides instead (Schritt 26, motion.css): .gallery__ride is the tall outer
+// box whose height sets the scroll distance (one --gallery-ride-step per
+// photo after the first, --gallery-count comes from the data), the stage
+// (photos, frame, readout) sticks below the header, and the row moves
+// sideways through the fixed frame, linked linearly to the page scroll
+// (centred between header and lower edge). Everywhere else the same markup
+// is the swipe row; both share this DOM.
 //
 // Every photo is 3:2 with object-fit: cover (a fixed frame needs fixed
 // proportions); `focus` in the data picks the crop. Places are announced via
@@ -54,43 +64,45 @@ const readout = (index: number): string => {
   <h3 id="galerie-heading" class="gallery__heading" data-sharpen>
     {heading}
   </h3>
-  <div class="gallery__stage">
-    <ul class="gallery__track" tabindex="0" data-gallery-track>
-      {photos.map((photo, index) => (
-        <li
-          class="gallery__item"
-          data-gallery-item
-          data-place={isPlaceholder(photo.place) ? undefined : photo.place}
-        >
-          <figure class="gallery__figure">
-            <Image
-              class="gallery__photo"
-              src={photo.image}
-              alt={photo.alt}
-              widths={[480, 800, 1200]}
-              sizes="(max-width: 40rem) 76vw, 64vw"
-              loading={index === 0 ? "eager" : "lazy"}
-              style={
-                photo.focus ? `object-position: ${photo.focus}` : undefined
-              }
-            />
-            <figcaption class="visually-hidden">{photo.place}</figcaption>
-          </figure>
-        </li>
-      ))}
-    </ul>
-    <div class="gallery__frame" data-gallery-frame>
-      <Viewfinder frame />
+  <div class="gallery__ride" style={`--gallery-count: ${total}`}>
+    <div class="gallery__stage">
+      <ul class="gallery__track" tabindex="0" data-gallery-track>
+        {photos.map((photo, index) => (
+          <li
+            class="gallery__item"
+            data-gallery-item
+            data-place={isPlaceholder(photo.place) ? undefined : photo.place}
+          >
+            <figure class="gallery__figure">
+              <Image
+                class="gallery__photo"
+                src={photo.image}
+                alt={photo.alt}
+                widths={[480, 800, 1200]}
+                sizes="(max-width: 40rem) 76vw, 64vw"
+                loading={index === 0 ? "eager" : "lazy"}
+                style={
+                  photo.focus ? `object-position: ${photo.focus}` : undefined
+                }
+              />
+              <figcaption class="visually-hidden">{photo.place}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <div class="gallery__frame" data-gallery-frame>
+        <Viewfinder frame />
+      </div>
+      <p
+        class="gallery__readout readout"
+        aria-hidden="true"
+        data-gallery-readout
+        hidden
+      >
+        {readout(0)}
+      </p>
     </div>
   </div>
-  <p
-    class="gallery__readout readout"
-    aria-hidden="true"
-    data-gallery-readout
-    hidden
-  >
-    {readout(0)}
-  </p>
   {vlogId && (
     <p class="gallery__related">
       <a class="gallery__link" href={`#${vlogId}`}>

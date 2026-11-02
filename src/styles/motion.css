@@ -23,7 +23,9 @@
  *               ([data-sharpen])
  *   gallery     the fixed viewfinder of the travel gallery closes while a
  *               photo sits centred in it, its neighbours are held back
- *               ([data-gallery], state from gallery.ts, Schritt 25)
+ *               ([data-gallery], state from gallery.ts, Schritt 25); from
+ *               40rem on the stage stops and the photos ride sideways
+ *               through it, linked to the scroll (Schritt 26)
  * Elsewhere: the sliding frame in the header navigation and the timecode
  * (Header.astro), the poster hover (VideoEmbed.astro), the shutter on a
  * theme switch (ThemeToggle.astro).
@@ -362,6 +364,16 @@
     transition-duration: var(--duration-state);
   }
 
+  /* The ride (Schritt 26, applied on the native path below): from photo 1
+     centred to the last photo centred, one shift per photo. */
+  @keyframes motion-gallery-ride {
+    to {
+      transform: translateX(
+        calc(-1 * (var(--gallery-count) - 1) * var(--gallery-ride-shift))
+      );
+    }
+  }
+
   /* ---------- Native path: scroll-driven animations ---------- */
   @supports (animation-timeline: view()) {
     html:not([data-motion="io"]) [data-reveal],
@@ -443,6 +455,72 @@
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(root);
+    }
+
+    /* Travel gallery, the ride (Schritt 26): from 40rem on, the stage
+       stops below the header and the photos travel sideways through the
+       fixed frame. The tall outer box (.gallery__ride) is the stage plus an
+       ::after spacer of one step per photo after the first; its view
+       timeline, inset by the stage's sticky top, starts ("contain 0%") the
+       moment the stage sticks with photo 1 centred in the frame, and ends
+       exactly one spacer later, when the stage lets go with the last photo
+       centred. Then the page scrolls on to Lebenslauf. Linear: the row
+       moves with the scroll, never ahead of it or behind. The row is no
+       longer a scroller; the stage clips it sideways (clip, not hidden: no
+       scroll container, the marks above the frame stay visible).
+       gallery.ts measures the moved photos, so locked/between and n/N work
+       as in the swipe row. Without timeline support, with reduced motion,
+       below 40rem or on the fallback path: the swipe row (Schritt 25), no
+       script rebuilds the ride. Breakpoint literal: CSS does not allow
+       custom properties in @media conditions (the 40rem of tokens.css). */
+    @media (width > 40rem) {
+      /* Without a snap, a rest can fall anywhere: the wide lock window of
+         the ride (tokens.css), read by gallery.ts from the wrapper. */
+      html:not([data-motion="io"]) [data-gallery] {
+        --gallery-lock-tolerance: var(--gallery-ride-lock-tolerance);
+        --gallery-lock-hysteresis: var(--gallery-ride-lock-hysteresis);
+      }
+
+      html:not([data-motion="io"]) .gallery__ride {
+        view-timeline: --gallery-ride block;
+        view-timeline-inset: var(--gallery-ride-top) 0;
+      }
+
+      html:not([data-motion="io"]) .gallery__ride::after {
+        content: "";
+        display: block;
+        height: calc((var(--gallery-count) - 1) * var(--gallery-ride-step));
+      }
+
+      html:not([data-motion="io"]) .gallery__stage {
+        position: sticky;
+        top: var(--gallery-ride-top);
+        overflow-x: clip;
+      }
+
+      html:not([data-motion="io"]) .gallery__track {
+        overflow: visible;
+        scroll-snap-type: none;
+        animation-name: motion-gallery-ride;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --gallery-ride;
+        animation-range: contain 0% contain
+          calc((var(--gallery-count) - 1) * var(--gallery-ride-step));
+      }
+
+      /* The row is still a tab stop (normal scrolling moves it), but its
+         own outline would travel off-screen with it: the ring goes around
+         the stage instead, which stays in view. */
+      html:not([data-motion="io"]) .gallery__track:focus-visible {
+        outline: none;
+      }
+
+      html:not([data-motion="io"])
+        .gallery__stage:has(> .gallery__track:focus-visible) {
+        outline: var(--focus-ring-width) solid var(--color-accent);
+        outline-offset: var(--focus-ring-offset);
+      }
     }
   }
 

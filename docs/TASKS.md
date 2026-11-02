@@ -1025,6 +1025,17 @@ Baut auf Schritt 25 auf; Zustände, Messwert-Zeile und Daten bleiben unveränder
    unterhalb des Breakpoints bleibt die Wisch-Reihe aus Schritt 25. Kein JS-Nachbau der
    Fahrt.
 4. **Tokens:** Strecke je Foto, ggf. Bühnenhöhe im Fahrmodus.
+5. **Breites Fenster im Fahrmodus** (Nutzerentscheidung 2026-11-02, nach 1. Prüfrunde):
+   Ohne Einrasten steht ein Foto bei der Fahrt fast nie exakt mittig.
+   - Deshalb gilt ein Foto **nur im Fahrmodus** schon als `locked`, wenn es ungefähr mittig
+     steht. Richtwert: ±35 % der Fotobreite, eigenes Token.
+   - Der Rahmen ist so die meiste Zeit geschlossen und das Foto voll da. Nur im kurzen
+     Übergang zwischen zwei Fotos öffnet er sich, wie ein Verschluss.
+   - Gegen Flackern an der Grenze gibt es eine kleine Hysterese (Token).
+   - Kein Scroll-Snapping im Fahrmodus, keine stufenlose Abdunkelung.
+   - Die Wisch-Reihe behält ihre enge Toleranz.
+   - Folge: Bei einem Halt neben der Mitte ist der Rahmen geschlossen, liegt aber nicht
+     deckungsgleich auf dem Foto. Das ist so gewollt.
 
 **Grenzen:**
 - Nur `transform`/`opacity`, CLS = 0, kein horizontaler Seiten-Scroll.
@@ -1045,4 +1056,4 @@ Baut auf Schritt 25 auf; Zustände, Messwert-Zeile und Daten bleiben unveränder
   Wisch-Reihe aus Schritt 25, voll funktionsfähig.
 - CLS = 0 (Performance-Panel), Konsole leer, nur eigene Domain.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-02, 2. Prüfrunde), Commit siehe Git-Log ("Step 26")

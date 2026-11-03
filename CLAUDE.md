@@ -471,11 +471,10 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
 | Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Embed-URL (`player.vimeo.com/video/{id}` oder `www.youtube-nocookie.com/embed/{id}` — kein Watch-Link) | Werkschau |
 | Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
-| Reise-Galerie | 6–10 Fotos derselben Reise wie der Reisevlog (3:2, statischer Import in `src/data/gallery.ts`; bis dahin `src/assets/gallery-placeholder.png`) | Werkschau, Reise-Galerie |
-| Reise-Galerie | Ortsname je Foto | Reise-Galerie (Messwert-Zeile, `figcaption`) |
-| Reise-Galerie | Alt-Text je Foto | Reise-Galerie |
-| Reise-Galerie | Überschrift der Galerie (`h3`) | Reise-Galerie |
-| Reise-Galerie | Vlog-Zuordnung: `id` am Vlog-Projekt in `src/data/projects.ts` und dieselbe `relatedProjectId` in `src/data/gallery.ts` (ohne beide kein Link „Die Reise als Video“) | Werkschau, Reise-Galerie |
+| Filmstreifen am Reisevlog | 6–10 Fotos derselben Reise wie der Reisevlog (3:2, statischer Import in `src/data/gallery.ts`; bis dahin `src/assets/gallery-placeholder.png`) | Werkschau, Filmstreifen |
+| Filmstreifen am Reisevlog | Ortsname je Foto | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |
+| Filmstreifen am Reisevlog | Alt-Text je Foto | Filmstreifen |
+| Filmstreifen am Reisevlog | Vlog-Zuordnung: `id` am Vlog-Projekt in `src/data/projects.ts` und dieselbe `relatedProjectId` in `src/data/gallery.ts` (steuert nur den Platz: ohne beide steht der Streifen nach dem letzten Werk statt direkt nach dem Vlog) | Werkschau, Filmstreifen |
 | Kontakt | E-Mail-Adresse | Kontakt-Sektion |
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |
 | Rechtliches | Impressumsangaben (Name, Anschrift, Kontakt nach § 5 TMG) | `impressum.astro` |

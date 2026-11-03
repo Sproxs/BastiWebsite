@@ -48,7 +48,7 @@ professionell"), nicht eine fertige künstlerische Handschrift behaupten.
 
 Bestätigte Arbeiten (noch ohne Titel, Jahr, Poster oder Embed-URL): ein Reisevlog und ein
 Video von einem Autotreffen. Dazu Fotos derselben Reise wie der Reisevlog (6–10 Stück,
-noch ohne Dateien, Orte und Alt-Texte) für die Reise-Galerie am Ende der Werkschau.
+noch ohne Dateien, Orte und Alt-Texte) als Filmstreifen am Reisevlog.
 Alle weiteren Inhalte (Name, Bio, Timeline, Kontakt) fehlen
 noch und sind im Platzhalter-Register von `CLAUDE.md` geführt. Nichts davon darf
 erfunden werden.

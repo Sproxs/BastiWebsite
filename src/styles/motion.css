@@ -21,15 +21,6 @@
  *               faster while the mail is hovered ([data-rec])
  *   sharpen     every section heading pulls focus as it scrolls in
  *               ([data-sharpen])
- *   gallery     the fixed viewfinder of the travel gallery closes while a
- *               photo sits centred in it, its neighbours are held back
- *               ([data-gallery], state from gallery.ts, Schritt 25); from
- *               40rem on the stage stops and the photos ride sideways
- *               through it, linked to the scroll (Schritt 26); at rest the
- *               page settles the locked photo into the centre (Schritt 27,
- *               gallery.ts, switched on here by --gallery-settle); in the
- *               swipe row the photos breathe with the finger and the frame
- *               hunts while the row moves, then locks (Schritt 28)
  * Elsewhere: the sliding frame in the header navigation and the timecode
  * (Header.astro), the poster hover (VideoEmbed.astro), the shutter on a
  * theme switch (ThemeToggle.astro).
@@ -338,128 +329,8 @@
     pointer-events: none;
   }
 
-  /* ---------- Travel gallery: the fixed viewfinder (Schritt 25) ---------- */
-  /* gallery.ts sets data-gallery-state on the wrapper: "locked" while a
-     photo sits centred in the frame, "between" while the row moves. Locked:
-     the frame is closed and only the photo in it is at full opacity.
-     Between: corner marks, every photo held back. Transitions, not
-     keyframes: the state flips back and forth while swiping, and a
-     transition retargets from wherever it is. The system answers fast as
-     the row leaves a photo (--duration-fast) and settles a little slower as
-     it locks (--duration-state). Without the script (no state attribute)
-     nothing here applies: static corner marks, every photo at full
-     opacity. The readout line changes without animation. */
-  [data-gallery][data-gallery-state] .gallery__item {
-    opacity: var(--gallery-dim-opacity);
-    transition: opacity var(--duration-fast) var(--ease-hover);
-  }
-
-  [data-gallery][data-gallery-state="locked"] .gallery__item[data-in-frame] {
-    opacity: 1;
-    transition-duration: var(--duration-state);
-  }
-
-  [data-gallery] .viewfinder__frame {
-    transition: opacity var(--duration-fast) var(--ease-in-out);
-  }
-
-  /* Closed only at rest (Schritt 28): while the swipe row moves, the frame
-     stays open even as a photo passes the centre. The ride never reports
-     movement (its row does not scroll), so there nothing changes. */
-  [data-gallery][data-gallery-state="locked"]:not([data-gallery-motion])
-    .viewfinder__frame {
-    opacity: 1;
-    transition-duration: var(--duration-state);
-  }
-
-  /* The frame hunts (Schritt 28): while the swipe row moves
-     (data-gallery-motion="moving", gallery.ts), each corner mark opens
-     outwards along its own direction (--vf-x / --vf-y, Viewfinder.astro),
-     fast and decelerating. At rest it closes in one short move that runs
-     past the frame and settles back (the curve carries the overshoot,
-     tokens.css). Transitions on transform only: a new swipe retargets them
-     from wherever the marks are, no restart, no jump. */
-  [data-gallery][data-gallery-state] .viewfinder__corner {
-    transition: transform var(--duration-gallery-hunt-lock)
-      var(--ease-gallery-hunt-lock);
-  }
-
-  [data-gallery][data-gallery-motion="moving"] .viewfinder__corner {
-    transform: translate(
-      calc(var(--vf-x) * var(--gallery-hunt-open)),
-      calc(var(--vf-y) * var(--gallery-hunt-open))
-    );
-    transition-duration: var(--duration-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  /* The ride (Schritt 26, applied on the native path below): from photo 1
-     centred to the last photo centred, one shift per photo. */
-  @keyframes motion-gallery-ride {
-    to {
-      transform: translateX(
-        calc(-1 * (var(--gallery-count) - 1) * var(--gallery-ride-shift))
-      );
-    }
-  }
-
-  /* Breathing (Schritt 28, applied on the native path below): a photo one
-     shift right of the frame (0%), centred in it (50%), one shift left of
-     it (100%). Off centre it is held back and a little smaller; the shift
-     sideways keeps its edge facing the frame where it is, as if scaled from
-     that edge, so the neighbours still peek in. */
-  @keyframes motion-gallery-breathe {
-    0% {
-      opacity: var(--gallery-dim-opacity);
-      transform: translateX(calc((1 - var(--gallery-breathe-scale)) * -50%))
-        scale(var(--gallery-breathe-scale));
-    }
-    50% {
-      opacity: 1;
-      transform: none;
-    }
-    100% {
-      opacity: var(--gallery-dim-opacity);
-      transform: translateX(calc((1 - var(--gallery-breathe-scale)) * 50%))
-        scale(var(--gallery-breathe-scale));
-    }
-  }
-
   /* ---------- Native path: scroll-driven animations ---------- */
   @supports (animation-timeline: view()) {
-    /* Travel gallery, the swipe row breathes (Schritt 28): each photo's
-       opacity and size follow its own place in the row, linked to the
-       finger (a view timeline on the row's inline axis, linear). The range
-       runs one shift (photo plus gap) to either side of the frame centre:
-       a neighbour at rest sits exactly at the held-back end, halfway
-       through a swipe both photos are in between. This replaces the
-       stepped dimming of Schritt 25 (static opacity 1, no transition), so
-       nothing is dimmed twice. On the figure, not on the list item: the
-       item is the snap area and what gallery.ts measures, and Chromium
-       snaps to the transformed box, so a scaled item would snap off
-       centre. Only below 40rem: wider, the native path is the ride. Only
-       once gallery.ts runs (data-gallery-state), so without JS every photo
-       stays at full opacity. */
-    @media (width <= 40rem) {
-      html:not([data-motion="io"])
-        [data-gallery][data-gallery-state]
-        .gallery__item {
-        opacity: 1;
-        transition: none;
-      }
-
-      html:not([data-motion="io"])
-        [data-gallery][data-gallery-state]
-        .gallery__figure {
-        animation-name: motion-gallery-breathe;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view(inline);
-        animation-range: cover calc(50% - var(--gallery-ride-shift)) cover
-          calc(50% + var(--gallery-ride-shift));
-      }
-    }
-
     html:not([data-motion="io"]) [data-reveal],
     html:not([data-motion="io"]) [data-reveal="rule"] .cv__rule {
       animation-timing-function: var(--ease-out);
@@ -539,75 +410,6 @@
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(root);
-    }
-
-    /* Travel gallery, the ride (Schritt 26): from 40rem on, the stage
-       stops below the header and the photos travel sideways through the
-       fixed frame. The tall outer box (.gallery__ride) is the stage plus an
-       ::after spacer of one step per photo after the first; its view
-       timeline, inset by the stage's sticky top, starts ("contain 0%") the
-       moment the stage sticks with photo 1 centred in the frame, and ends
-       exactly one spacer later, when the stage lets go with the last photo
-       centred. Then the page scrolls on to Lebenslauf. Linear: the row
-       moves with the scroll, never ahead of it or behind. The row is no
-       longer a scroller; the stage clips it sideways (clip, not hidden: no
-       scroll container, the marks above the frame stay visible).
-       gallery.ts measures the moved photos, so locked/between and n/N work
-       as in the swipe row. Without timeline support, with reduced motion,
-       below 40rem or on the fallback path: the swipe row (Schritt 25), no
-       script rebuilds the ride. Breakpoint literal: CSS does not allow
-       custom properties in @media conditions (the 40rem of tokens.css). */
-    @media (width > 40rem) {
-      /* Without a snap, a rest can fall anywhere: the wide lock window of
-         the ride (tokens.css), read by gallery.ts from the wrapper. */
-      html:not([data-motion="io"]) [data-gallery] {
-        --gallery-lock-tolerance: var(--gallery-ride-lock-tolerance);
-        --gallery-lock-hysteresis: var(--gallery-ride-lock-hysteresis);
-        /* Schritt 27: at rest, the page settles the locked photo into the
-           centre of the frame (gallery.ts). Only here, in the ride. */
-        --gallery-settle: 1;
-      }
-
-      html:not([data-motion="io"]) .gallery__ride {
-        view-timeline: --gallery-ride block;
-        view-timeline-inset: var(--gallery-ride-top) 0;
-      }
-
-      html:not([data-motion="io"]) .gallery__ride::after {
-        content: "";
-        display: block;
-        height: calc((var(--gallery-count) - 1) * var(--gallery-ride-step));
-      }
-
-      html:not([data-motion="io"]) .gallery__stage {
-        position: sticky;
-        top: var(--gallery-ride-top);
-        overflow-x: clip;
-      }
-
-      html:not([data-motion="io"]) .gallery__track {
-        overflow: visible;
-        scroll-snap-type: none;
-        animation-name: motion-gallery-ride;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --gallery-ride;
-        animation-range: contain 0% contain
-          calc((var(--gallery-count) - 1) * var(--gallery-ride-step));
-      }
-
-      /* The row is still a tab stop (normal scrolling moves it), but its
-         own outline would travel off-screen with it: the ring goes around
-         the stage instead, which stays in view. */
-      html:not([data-motion="io"]) .gallery__track:focus-visible {
-        outline: none;
-      }
-
-      html:not([data-motion="io"])
-        .gallery__stage:has(> .gallery__track:focus-visible) {
-        outline: var(--focus-ring-width) solid var(--color-accent);
-        outline-offset: var(--focus-ring-offset);
-      }
     }
   }
 

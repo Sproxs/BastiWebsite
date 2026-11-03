@@ -1,5 +1,9 @@
 # Konzept: Reise-Galerie „Fester Sucher“, als Teil der Werkschau
 
+> **Ersetzt durch `2026-11-03-reise-galerie-filmstreifen-design.md`** (Nutzerentscheidung
+> 2026-11-03, Schritt 30). Der Slider aus den Schritten 25–29 ist zurückgebaut; dieses
+> Dokument bleibt nur als Nachvollzug stehen.
+
 ## Context
 
 Basti möchte die Bewerbungsseite um eine kleine Fotoausstellung ergänzen. Die Fotos sind

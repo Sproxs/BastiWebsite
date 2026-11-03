@@ -6,7 +6,7 @@
 export interface Project {
   /**
    * Optionaler Anker auf dem <article> der Werkschau (z. B. für den
-   * Reisevlog, auf den die Reise-Galerie verweist: gallery.relatedProjectId
+   * Reisevlog, nach dem der Filmstreifen steht: gallery.relatedProjectId
    * in src/data/gallery.ts). Platzhalter-Projekte haben keine id.
    */
   id?: string;

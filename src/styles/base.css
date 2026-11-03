@@ -149,17 +149,6 @@ img {
   color: var(--color-muted);
 }
 
-/* Read by assistive technology, not shown (e.g. the place of each gallery
-   photo, whose visible counterpart is the aria-hidden readout line). */
-.visually-hidden {
-  position: absolute;
-  inline-size: var(--line-hair);
-  block-size: var(--line-hair);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* The rec dot: the only round shape in the system, always the accent. */
 .rec-dot {
   display: inline-block;

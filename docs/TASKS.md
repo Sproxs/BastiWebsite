@@ -1250,3 +1250,226 @@ Schritt 28.
 - CLS 0, Konsole leer, nur eigene Domain.
 
 **Status:** fertig — Abnahme bestanden (2026-11-02, 1. Prüfrunde), Commit siehe Git-Log ("Step 29")
+
+## 30 — Reise-Galerie neu: Slider zurückbauen, Filmstreifen am Reisevlog (statisch)
+
+**Zweck:** Nutzerentscheidung (2026-11-03): Der Slider aus den Schritten 25–29 nimmt zu
+viel Platz ein. Die Fotos werden zu einem Filmstreifen direkt am Reisevlog. Konzept
+(verbindlich, bei Unklarheit dort nachlesen):
+`docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md`. Dieser Schritt
+entfernt den Slider vollständig und baut den Streifen **ohne JavaScript und ohne
+Bewegung**. Die Großansicht folgt in 31, die Bewegung in 32.
+
+**Umfang:**
+1. **Rückbau Slider:**
+   - `src/components/TravelGallery.astro` löschen.
+   - `src/scripts/gallery.ts` löschen, Import und Kommentar in `src/pages/index.astro`
+     entfernen.
+   - In `src/styles/motion.css` alle Blöcke für `[data-gallery]`, `motion-gallery-ride`
+     und `motion-gallery-breathe` sowie die Galerie-Zeilen im Kopfkommentar entfernen.
+   - In `src/styles/tokens.css` alle `--gallery-*`-, `--duration-gallery-*`- und
+     `--ease-gallery-*`-Tokens entfernen, die danach niemand mehr liest (mit `grep`
+     prüfen).
+   - `Viewfinder.astro`: Modus `frame` bleibt (Schritt 31 nutzt ihn); den Kommentar,
+     der auf die Galerie verweist, aktualisieren. `.visually-hidden` in `base.css` nur
+     entfernen, wenn kein Nutzer übrig ist.
+2. **Daten** `src/data/gallery.ts`: `heading` und alles zum Verweis „Die Reise als
+   Video“ entfallen. `relatedProjectId` bleibt und bestimmt nur noch den Platz.
+   Kopfkommentar auf das neue Konzept umstellen. Die 7 Platzhalter bleiben.
+3. **Komponente** `src/components/FilmStrip.astro` (neu):
+   - Wurzel: `<div class="film" role="group" aria-label="Fotos von der Reise">`, **kein**
+     `<article>` (siehe Punkt 4).
+   - Ein einziges `<ol>` für alle Bilder (die Teilstreifen entstehen per CSS, siehe
+     unten; Korrektur 2026-11-03: „ein `<ol>` je Teilstreifen“ widersprach „ein DOM
+     für alle Breiten“, weil Desktop und Tablet verschieden schneiden), je Bild ein
+     `<li>`. Jedes Bild ist ein
+     `<a class="film__frame">` mit `href` auf die **große Fassung** (`getImage` aus
+     `astro:assets`, Zielbreite als dokumentierte Konstante in der Komponente, z. B.
+     1920 px). Darin ein `<Image>`: 3:2, `object-fit: cover`, `object-position` aus
+     `focus`, ab dem zweiten Bild `loading="lazy"`, `sizes` passend zur Aufteilung.
+   - Zugänglicher Name des Links: „Bild n von N vergrößern“, plus „: Ort“, wenn der Ort
+     kein `TODO(content)` ist. `alt` aus den Daten.
+   - Bildnummer im Filmrand (`01`, `02`, …), `aria-hidden`, in `--font-size-label`, Farbe
+     `--color-film-print`. Kein Unicode-Pfeil.
+   - Aufteilung im Build berechnet: ab 64 rem höchstens 5, von 40 bis 64 rem höchstens 3
+     Bilder pro Streifen, gleichmäßig (`Streifen = ceil(N / max)`, `pro Streifen =
+     ceil(N / Streifen)`). **Ein** DOM für alle Breiten: Die Bilder liegen in einem
+     Grid, die Teilstreifen entstehen per CSS (z. B. Spaltenzahl als Custom Property je
+     Breakpoint und Film-Hintergrund pro Grid-Zeile). Kein doppeltes Markup.
+   - Unter 40 rem: ein einziger senkrechter Streifen, ein Bild pro Reihe in voller
+     Breite, Perforation links und rechts, Bildnummer im Steg darunter.
+   - Perforation: quadratische Löcher in `--color-bg`, Radius 0. Gradient oder SVG ist
+     Umsetzungswahl.
+   - Kürzerer letzter Streifen: gleiche Bildgröße, der Rest ist leerer Film.
+   - Anschnitt rechts (ab 40 rem): Der Film läuft um `--space-gutter` über die
+     Inhaltsbreite hinaus bis an die Kante des Seitencontainers (`--measure-page`),
+     nicht bis an den Viewport. Bildgröße aus der Inhaltsbreite der 12 Spalten.
+   - Messwert-Zeile unter dem Film, `aria-hidden="true"`: links `NN Bilder · dieselbe
+     Reise` (Anzahl aus den Daten, zweistellig), rechts „Bild antippen zum
+     Vergrößern“. Der Ort beim Überfahren folgt in 31.
+   - Fokus ohne Bewegung: bestehender Fokusring plus Eckwinkel (`Viewfinder`,
+     Standardmodus) am Bild. Das Lichtpult-Dimmen folgt in 32.
+4. **Platz in `Werkschau.astro`:**
+   - Der Streifen steht direkt **nach** dem `<article>`, dessen `id` gleich
+     `gallery.relatedProjectId` ist. Ohne Treffer (heute der Fall) steht er nach dem
+     letzten Werk in `.works__list`.
+   - Er ist ein eigenes Grid-Element über alle 12 Spalten (`grid-column: 1 / -1`). Die
+     Links/Rechts-Versatzregeln der Werke auf `.work:nth-of-type(odd|even)` umstellen
+     (der Streifen ist kein `<article>` und zählt nicht mit), Mobil-Reset entsprechend.
+   - Abstand Vlog → Streifen klein, Streifen → nächstes Werk `--space-entry`. Nur über
+     Tokens.
+5. **Tokens** in `tokens.css`, hell und dunkel, mit `@supports`-Rückfall:
+   `--color-film`, `--color-film-edge`, `--color-film-print`, dazu Steg, Lochgröße,
+   Lochabstand, Randbreite, Abstand Vlog → Streifen. Hell: Film = Tinte, Kante
+   transparent. Dunkel: Film eine Stufe über `--dark-bg`, Kante als Haarlinie.
+6. **Doku:**
+   - `CLAUDE.md`, Platzhalter-Register: „Überschrift der Galerie“ streichen,
+     „Reise-Galerie“-Zeilen auf „Filmstreifen am Reisevlog“ umformulieren,
+     „Vlog-Zuordnung“ steuert nur noch den Platz, keinen Link mehr.
+   - `PRODUCT.md` „Evidence on Hand“ und `.impeccable/surfaces/src-pages-index-astro.md`
+     (STORY) wie in der Spezifikation, Abschnitt „Folgen für Dokumente“.
+   - Alte Spezifikation `2026-11-01-reise-galerie-design.md`: Kopfvermerk „ersetzt durch
+     2026-11-03-reise-galerie-filmstreifen-design.md“.
+
+**Grenzen:**
+- Kein JavaScript für die Galerie, keine Animation, kein Dialog (31/32).
+- Kein Rot außer dem bestehenden Fokusring, kein Glas, kein Filmkorn, keine Drehung.
+- `sections.ts`, Navigation und `VideoEmbed.astro` unverändert.
+- Vor jeder UI-Änderung `.agents/skills/impeccable/reference/craft-floor.md` lesen.
+- Der Diff ist durch den Rückbau groß; neu geschriebene Zeilen bleiben möglichst unter
+  ~300.
+
+**Gate:**
+- `npm run build` ohne Warnungen, `npx astro check`, `npx prettier --check src`,
+  `.agents/skills/impeccable/scripts/impeccable detect --json` auf die geänderten
+  UI-Dateien.
+- `grep -rn "gallery-\|TravelGallery\|data-gallery" src` zeigt keine toten Tokens oder
+  Selektoren mehr.
+- 320/360/390/430/768/1024/1440/1920 px, hell und dunkel:
+  - Kein horizontaler Seiten-Scroll, der Anschnitt endet an der Containerkante.
+  - Aufteilung bei 6/7/10 Fotos (Testwerte, danach zurücknehmen und mit `git diff`
+    prüfen): ab 64 rem 3+3 / 4+3 / 5+5, dazwischen nach der 3er-Regel, unter 40 rem ein
+    senkrechter Streifen. Alle Bilder gleich groß.
+  - Die Werke behalten ihren Links/Rechts-Versatz, auch wenn der Streifen zwischen
+    ihnen steht (Test-`id` am mittleren Projekt plus `relatedProjectId`, danach
+    zurücknehmen).
+- Ohne JS: Ein Klick auf ein Bild öffnet die große Bilddatei der eigenen Domain.
+- Tastatur: Tab erreicht jedes Bild in Reihenfolge, der Fokusring ist sichtbar.
+- Kontrast AA für Bildnummer auf Film und Messwert-Zeile in beiden Themes. Touch-Ziele
+  ≥ 44 px. Konsole leer, nur eigene Domain, CLS 0.
+- `dist/`: `TODO(content)` nur an registrierten Stellen, kein Ort-Platzhalter im
+  zugänglichen Namen.
+
+**Status:** fertig — Abnahme bestanden (2026-11-03, 1. Prüfrunde), Commit siehe Git-Log ("Step 30")
+
+## 31 — Reise-Galerie: Großansicht „Monitor“
+
+**Zweck:** Ein Klick auf ein Bild im Filmstreifen öffnet eine Großansicht. Konzept:
+`docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md`, Abschnitt
+„Großansicht“. Dieser Schritt baut Funktion und Zustände **ohne Übergänge**; die
+Bewegung folgt in 32.
+
+**Umfang:**
+1. **Komponente** `src/components/PhotoMonitor.astro`, einmal in `FilmStrip.astro`
+   gerendert: natives `<dialog class="monitor" aria-label="Foto in groß">`.
+   - Kopfzeile: links Aufnahmepunkt plus `nn / NN` als Messwert, rechts Knopf
+     „Schließen“ mit SVG-Kreuz (≥ 44 × 44 px).
+   - Mitte: das große Bild mit `Viewfinder frame` (geschlossener Rahmen), so groß wie
+     möglich bei 3:2. Linke und rechte Bildhälfte sind Klickflächen für zurück/weiter
+     (`aria-hidden`, nicht fokussierbar; Tastatur nutzt Pfeiltasten und Mini-Leiste).
+   - Fuß: Ort als Messwert (weggelassen bei `TODO(content)`), darunter ein Mini-Film mit
+     allen Bildern als Knöpfe („Bild n“). Das aktuelle hat `aria-current="true"`, ist
+     voll und gerahmt, die anderen sind gedimmt. Am Handy läuft die Leiste bei Bedarf
+     seitlich innerhalb des Dialogs.
+   - Die großen Fassungen kommen aus den `href` der Streifen-Links, die Mini-Leiste nutzt
+     die kleinen Bilder. Kein zweites Bildset erzeugen.
+2. **Skript** `src/scripts/film.ts` (neu), aus `index.astro` geladen wie `motion.ts`:
+   - Funktionen `open(index: number): void`, `close(): void`, `show(index: number): void`.
+   - Fängt Klicks auf `.film__frame` ab (`preventDefault`) und öffnet per `showModal()`.
+   - Weiter/zurück über Klickflächen, Mini-Leiste, `ArrowLeft`/`ArrowRight` und Wischen
+     per Pointer Events. Das Wischen löst aus, wenn die Strecke **oder** die
+     Geschwindigkeit eine Schwelle überschreitet (Tokens, per `getComputedStyle`
+     gelesen). An den Enden wird umgebrochen.
+   - Schließen per Esc (`cancel`-Ereignis), „Schließen“ und Browser-Zurück. Öffnen legt
+     per `history.pushState` einen Eintrag an; Schließen per Knopf oder Esc ruft
+     `history.back()`; `popstate` schließt ohne weiteren History-Schritt.
+   - Fokus beim Öffnen auf „Schließen“, beim Schließen auf den Streifen-Link des zuletzt
+     gezeigten Bildes.
+   - Lädt das große Bild beim Anzeigen und danach die beiden Nachbarn vor.
+   - Die Seite scrollt nicht, solange der Dialog offen ist, ohne Layout-Sprung
+     (Scrollbar-Platz halten, z. B. `scrollbar-gutter: stable`).
+   - Messwert-Zeile unter dem Streifen: bei Hover oder Fokus eines Bildes `nn · Ort`
+     (nur `nn`, wenn der Ort `TODO(content)` ist), sonst wieder die Anzahl. Ohne
+     Animation.
+3. **Tokens:** Wischschwelle (Strecke), Geschwindigkeitsschwelle, Dimm-Deckkraft der
+   Mini-Leiste, Mini-Bildbreite, Innenabstände des Monitors.
+
+**Grenzen:**
+- Keine Übergänge, keine View Transitions (Schritt 32). Ohne JS bleibt das Verhalten aus
+  Schritt 30.
+- Kein Zoomen oder Schwenken im großen Bild, kein Autoplay.
+
+**Gate:**
+- Build, `astro check`, `npx prettier --check src`, `impeccable detect`.
+- 360 und 1440 px, hell und dunkel:
+  - Öffnen per Klick und per Enter auf dem fokussierten Bild; `nn / NN` und Ort stimmen
+    für das erste, ein mittleres und das letzte Bild.
+  - Pfeiltasten, Klickflächen, Mini-Leiste und Wischen (Touch-Emulation, langsam-lang
+    und schnell-kurz) wechseln korrekt, Umbruch an den Enden in beide Richtungen.
+  - Esc, „Schließen“ und Browser-Zurück schließen. Danach liegt der Fokus auf dem
+    richtigen Bild im Streifen. Ein weiteres Browser-Zurück verlässt nicht versehentlich
+    die Seite und öffnet den Monitor nicht erneut.
+  - Die Seite scrollt hinter dem offenen Dialog nicht, kein Layout-Sprung beim Öffnen
+    oder Schließen (CLS 0). Tab bleibt im Dialog.
+- Netzwerk: vor dem ersten Klick keine Anfrage nach einer großen Fassung, danach nur
+  eigene Domain.
+- Kontrast AA im Monitor, Touch-Ziele ≥ 44 px, Konsole leer.
+
+**Status:** offen
+
+## 32 — Reise-Galerie: Bewegung für Filmstreifen und Monitor
+
+**Zweck:** Die Bewegung aus der Spezifikation (Abschnitt „Bewegung“, Tabelle) auf
+Streifen und Monitor bringen. Grundlage: `impeccable/reference/animate.md` und
+`emil-design-eng`.
+
+**Umfang:**
+1. **Einlauf (ab 40 rem):** Jeder Teilstreifen wird einmal von rechts „transportiert“
+   (`translateX` von einem kleinen Versatz auf 0, dazu Deckkraft),
+   `animation-timeline: view()`, Bereich über Tokens. Unter 40 rem **keine**
+   Einlauf-Animation. Ohne Unterstützung steht der Streifen still.
+2. **Lichtpult** (nur `hover: hover` und `pointer: fine`): Die anderen Bilder gehen auf
+   Dimm-Deckkraft, am Bild erscheinen die Eckwinkel (`opacity`, leichtes `scale`),
+   `--duration-fast`.
+3. **Drücken:** `scale(0.97)` auf `:active`, `--duration-fast`, `--ease-out`.
+4. **Monitor öffnen/schließen:** View Transition mit gemeinsamem Element (Bild im
+   Streifen ↔ großes Bild). Öffnen etwa 300 ms mit `--ease-out`, Schließen etwa
+   200 ms. Ohne `document.startViewTransition`: Deckkraft-Blende des Dialogs
+   (`@starting-style`), Schließen schneller als Öffnen.
+5. **Bildwechsel:** per Klick oder Mini-Leiste eine kurze Überblendung mit leichtem
+   Weichzeichnen (`filter: blur`, unter 200 ms); per Pfeiltaste **sofort**. Beim Wischen
+   folgt das Bild dem Finger (`transform` direkt am Element, nicht über eine geerbte
+   Custom Property) und schnappt sonst mit `--ease-out` zurück.
+6. Neue Tokens nur, wo keine bestehende Dauer oder Kurve passt.
+
+**Grenzen:**
+- `prefers-reduced-motion: reduce` schaltet alle Punkte oben ab. Dimmen, Rahmen und
+  Zähler wechseln dann ohne Übergang.
+- Nur `transform`, `opacity`, `filter`. Unterbrechbare Zustände (Hover, Dimmen) über
+  Transitions, nicht Keyframes.
+- Kein Stagger innerhalb eines Streifens, kein Bounce.
+
+**Gate:**
+- Build, `astro check`, `npx prettier --check src`, `impeccable detect`.
+- Bewegung in Zeitlupe (DevTools Animations, 10–25 %): kein Sprung am Ende des
+  Einlaufs. Die View Transition landet deckungsgleich in Streifen und Monitor, auch nach
+  einem Bildwechsel im Monitor (Schließen fliegt zum *aktuellen* Bild).
+- Schnell hintereinander öffnen/schließen und schnell blättern: kein hängender Zustand,
+  kein doppelter Dialog.
+- Reduzierte Bewegung (emuliert): keine Transition, keine Animation, keine View
+  Transition; alles bleibt bedienbar.
+- Touch-Emulation: keine Hover-Dimmung nach dem Tippen.
+- CLS 0, Konsole leer, nur eigene Domain. Zum Schluss den Diff am Maßstab von
+  `review-animations` (emilkowalski) prüfen: Urteil „Approve“.
+
+**Status:** offen

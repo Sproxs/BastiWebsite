@@ -1,0 +1,253 @@
+---
+// Film strip at the travel vlog (docs/TASKS.md Schritt 30, concept:
+// docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md):
+// the travel photos as evidence, right after the vlog in the Werkschau
+// (Werkschau.astro decides the place). Static: no script, no motion here.
+//
+// One DOM for every width: a single ordered list of N frames is a grid; the
+// strips are cut by CSS only. From 64rem on at most MAX_WIDE frames per strip,
+// from 40rem at most MAX_MID, evenly split (strips = ceil(N / max), frames
+// per strip = ceil(N / strips)); the build computes both column counts and
+// hands them to CSS. The film carrier, its edge and the perforation are
+// background layers of the list, repeated once per strip (every strip has the
+// same height, every frame the same size), so a shorter last strip simply
+// ends in empty film and the film runs on to the right edge of the page
+// container (one --space-gutter past the 12 columns). Frame size comes from
+// the width of the 12 columns. Below 40rem: one vertical strip, one frame per
+// row, perforation left and right, the number in the bar below each frame.
+//
+// Every frame links to its large version (own domain, astro:assets), so a
+// click opens the image file without JS. Accessible name "Bild n von N
+// vergrößern", plus ": Ort" once the place is real (never a TODO(content)).
+// Frame numbers and the readout line are aria-hidden: the names carry it.
+// Keyboard focus: the focus ring plus the viewfinder's corner marks.
+import { Image, getImage } from "astro:assets";
+import Viewfinder from "./Viewfinder.astro";
+import { gallery } from "../data/gallery";
+
+/** At most this many frames per strip from 64rem on. */
+const MAX_WIDE = 5;
+/** At most this many frames per strip between 40rem and 64rem. */
+const MAX_MID = 3;
+/** Width of the large version every frame links to (px). */
+const LARGE_WIDTH = 1920;
+
+const { photos } = gallery;
+const total = photos.length;
+
+const perStrip = (max: number): number =>
+  Math.ceil(total / Math.ceil(total / max));
+const colsWide = perStrip(MAX_WIDE);
+const colsMid = perStrip(MAX_MID);
+
+const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
+const pad = (value: number) => String(value).padStart(2, "0");
+
+const frames = await Promise.all(
+  photos.map(async (photo, index) => {
+    const large = await getImage({ src: photo.image, width: LARGE_WIDTH });
+    const name = `Bild ${index + 1} von ${total} vergrößern`;
+    return {
+      photo,
+      href: large.src,
+      label: isPlaceholder(photo.place) ? name : `${name}: ${photo.place}`,
+    };
+  }),
+);
+
+// Rendered width of a frame per layout (approximate; picks the srcset
+// candidate): the 12 columns split into frames, minus bars and edges.
+const sizes = [
+  `(min-width: 64rem) calc(min(100vw, 90rem) / ${colsWide} - 3rem)`,
+  `(min-width: 40rem) calc(100vw / ${colsMid} - 3rem)`,
+  "calc(100vw - 6rem)",
+].join(", ");
+---
+
+<div
+  class="film"
+  role="group"
+  aria-label="Fotos von der Reise"
+  style={`--film-cols-wide: ${colsWide}; --film-cols-mid: ${colsMid}`}
+>
+  <ol class="film__strip">
+    {frames.map(({ photo, href, label }, index) => (
+      <li class="film__cell">
+        <a class="film__frame" href={href} aria-label={label}>
+          <Image
+            class="film__photo"
+            src={photo.image}
+            alt={photo.alt}
+            widths={[320, 480, 640, 960]}
+            sizes={sizes}
+            loading={index === 0 ? "eager" : "lazy"}
+            style={photo.focus ? `object-position: ${photo.focus}` : undefined}
+          />
+          <Viewfinder />
+        </a>
+        <span class="film__number readout" aria-hidden="true">
+          {pad(index + 1)}
+        </span>
+      </li>
+    ))}
+  </ol>
+  <p class="film__readout readout" aria-hidden="true">
+    <span>{pad(total)} Bilder · dieselbe Reise</span>
+    <span>Bild antippen zum Vergrößern</span>
+  </p>
+</div>
+
+<style>
+  /* A grid item of the works list (Werkschau.astro) across all 12 columns,
+     running one gutter past them on the right: to the edge of the page
+     container, not of the viewport. Closer to the vlog above than one entry
+     gap (the row gap of the list), so it reads as part of the vlog. An
+     inline-size container: the frame size is computed from its width. */
+  .film {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-block-start: calc(var(--film-gap-vlog) - var(--space-entry));
+    margin-inline-end: calc(-1 * var(--space-gutter));
+    container-type: inline-size;
+  }
+
+  /* Cut film (40rem and up). One row per strip, all rows the same height:
+     perforation band, frame, number band, perforation band. The film's
+     layers repeat every row plus the gap between strips (--film-period):
+     the square holes (a conic quadrant, the page colour), the left edge and
+     the carrier with its top and bottom edges. */
+  .film__strip {
+    --film-cols: var(--film-cols-mid);
+    --film-content: calc(100cqi - var(--space-gutter));
+    --film-cell: calc(var(--film-content) / var(--film-cols) - var(--film-bar));
+    --film-row: calc(
+      2 * var(--film-band) + var(--film-print-band) + var(--film-cell) *
+        var(--film-ratio-h) / var(--film-ratio-w)
+    );
+    --film-period: calc(var(--film-row) + var(--film-strip-gap));
+    --film-hole-tile: conic-gradient(
+      at var(--film-hole) var(--film-hole),
+      transparent 75%,
+      var(--color-bg) 0
+    );
+    display: grid;
+    grid-template-columns: repeat(var(--film-cols), var(--film-cell));
+    grid-auto-rows: var(--film-row);
+    column-gap: var(--film-bar);
+    row-gap: var(--film-strip-gap);
+    margin: 0;
+    padding: 0 0 0 var(--film-bar);
+    list-style: none;
+    background-image:
+      var(--film-hole-tile), var(--film-hole-tile),
+      linear-gradient(var(--color-film-edge) var(--film-row), transparent 0),
+      linear-gradient(
+        var(--color-film-edge) var(--line-hair),
+        var(--color-film) 0 calc(var(--film-row) - var(--line-hair)),
+        var(--color-film-edge) 0 var(--film-row),
+        transparent 0
+      );
+    background-size:
+      var(--film-hole-pitch) var(--film-period),
+      var(--film-hole-pitch) var(--film-period),
+      var(--line-hair) var(--film-period),
+      100% var(--film-period);
+    background-position:
+      var(--film-perf-inset) var(--film-perf-inset),
+      var(--film-perf-inset)
+        calc(var(--film-row) - var(--film-perf-inset) - var(--film-hole)),
+      0 0,
+      0 0;
+    background-repeat: repeat, repeat, repeat-y, repeat-y;
+  }
+
+  .film__cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-block-start: var(--film-band);
+  }
+
+  .film__frame {
+    position: relative;
+    display: block;
+  }
+
+  .film__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--film-ratio-w) / var(--film-ratio-h);
+    object-fit: cover;
+  }
+
+  /* Corner marks only with keyboard focus (next to the focus ring), in the
+     print colour: ink would vanish on the light theme's black film. */
+  .film__frame :global(.viewfinder) {
+    --color-ink: var(--color-film-print);
+    opacity: 0;
+  }
+
+  .film__frame:focus-visible :global(.viewfinder) {
+    opacity: 1;
+  }
+
+  .film__number {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--film-print-band);
+    color: var(--color-film-print);
+  }
+
+  /* Below the film, within the 12 columns (not in the run-out). */
+  .film__readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-3) var(--space-gutter) 0 0;
+  }
+
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions (the 64rem of the cut into longer strips). */
+  @media (min-width: 64rem) {
+    .film__strip {
+      --film-cols: var(--film-cols-wide);
+    }
+  }
+
+  /* Phone: one strip running down, one frame per row at full width,
+     perforation along the left and right edge, a stretch of empty film at
+     the end. No run-out to the side (the page never scrolls sideways).
+     Breakpoint literal: as in Werkschau.astro. */
+  @media (max-width: 40rem) {
+    .film {
+      margin-inline-end: 0;
+    }
+
+    .film__strip {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+      row-gap: 0;
+      padding: var(--film-bar) var(--film-band) var(--film-leader);
+      border: var(--line-hair) solid var(--color-film-edge);
+      background-image: var(--film-hole-tile), var(--film-hole-tile);
+      background-color: var(--color-film);
+      background-size:
+        var(--film-hole) var(--film-hole-pitch),
+        var(--film-hole) var(--film-hole-pitch);
+      background-position:
+        left var(--film-perf-inset) top 0,
+        right var(--film-perf-inset) top 0;
+      background-repeat: repeat-y, repeat-y;
+    }
+
+    .film__cell {
+      padding-block-start: 0;
+    }
+
+    .film__readout {
+      margin-inline-end: 0;
+    }
+  }
+</style>

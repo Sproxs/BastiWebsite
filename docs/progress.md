@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-02 (Schritte 16–29 fertig)
+Letzte Aktualisierung: 2026-11-03 (Schritt 30 fertig, 31–32 offen: Filmstreifen statt Slider)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,9 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt (01–29 fertig). Von Hand am echten Handy ansehen: Atmen und 4 px Eckhub beim Wischen. Mit echter Maus/Trackpad: Nachscrollen (27). Mit echten Fotos: Fotogröße, Fahrtlänge, Abdunkelung. Sonst: Bastis Inhalte (Platzhalter-Register), Deploy, DESIGN.md (vor Beginn fragen).
+Schritt 31 — Reise-Galerie: Großansicht „Monitor“. Gate: siehe `docs/TASKS.md` Abschnitt 31. Erster Handgriff: Umsetzungs-Agent für Schritt 31 beauftragen (Konzept `docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md`, Abschnitt „Großansicht“).
+
+Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im Brainstorming mit Browser-Entwürfen (`.superpowers/brainstorm/…/filmstreifen.html`, lokal, gitignored) Variante „Filmstreifen“ gewählt, Bilder groß, am Handy ein senkrechter Streifen. Plan (30–32) vom Nutzer freigegeben. Die Skills impeccable und emilkowalski liegen in `.agents/skills/` und müssen nach `.claude/skills/` kopiert sein, damit Claude Code sie lädt.
 
 ## Abgeschlossene Schritte
 
@@ -90,6 +92,7 @@ Kein offener Bauschritt (01–29 fertig). Von Hand am echten Handy ansehen: Atme
 | 27 — Reise-Galerie: Foto zentriert sich beim Stillstand | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 27" |
 | 28 — Reise-Galerie: Wisch-Reihe lebendig (Fotos atmen, Rahmen sucht) | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 28" |
 | 29 — Reise-Galerie: Feinschliff nach Abnahme 28 | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 29" |
+| 30 — Reise-Galerie neu: Slider zurückbauen, Filmstreifen am Reisevlog (statisch) | 2026-11-03 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 30" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -463,7 +466,14 @@ Kein offener Bauschritt (01–29 fertig). Von Hand am echten Handy ansehen: Atme
 - **Mobile Leiste (Schritt 24):** unter 40rem wird dieselbe `<nav>` `position: fixed` unten (Glas als eigene `span.site-nav__glass`). Header überall einzeilig, `--header-offset` = 61 px; `--nav-bar-offset` = Leistenhöhe. `viewport-fit=cover` ist gesetzt, `body` hält Safe-Areas frei. `html[data-nav-bar]` nur auf der Startseite (Bodenabstand, `scroll-margin-bottom`). Einzeiligkeit der Leiste hängt an den Labels in `sections.ts` (22rem-Schwelle für engeres Link-Padding) — bei Label-Änderung neu messen.
 - **Scratchpad-Junctions:** auch `scratchpad/rv24head/node_modules` zeigt auf das Repo-`node_modules` — nur mit `rmdir` entfernen.
 
+- **Filmstreifen (30):** ein einziges `<ol>` als Grid, Teilstreifen, Perforation und leerer Film entstehen als wiederholte Hintergrund-Ebenen (`conic-gradient`-Löcher, `cqi` in `background-size`); Spaltenzahlen (`--film-cols-wide`/`--film-cols-mid`) rechnet der Build. Nur in Chromium gemessen, Safari/Firefox offen. Werke-Versatz läuft jetzt über `.work:nth-of-type`, damit der Streifen (`<div>`) nicht mitzählt.
+- **`getImage` vergrößert nicht:** `width: 1920` bei 1500-px-Quelle liefert 1500 px.
+- **Port 4321** kann von einem fremden Prozess belegt sein; Ausweichen: `python -m http.server <Port> --bind 127.0.0.1 --directory dist`.
+- **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
+
 ## Letzte Abnahmeprüfung
+
+2026-11-03 — Schritt 30: **BESTANDEN** (1. Prüfrunde), keine Befunde. Hinweis: einziger grep-Treffer ist der Dateiname `gallery-placeholder.png` (registriertes Asset). Offen/ungetestet: Safari/Firefox (Hintergrund-Ebenen mit `cqi`), echtes Touch; bei 360 px reicht die Fokus-Ecke knapp an die Bildnummer; dunkler Platzhalter fast im Ton des Films (mit echten Fotos ansehen).
 
 2026-11-02 — Schritt 29: **BESTANDEN** (1. Prüfrunde), keine Befunde. Nicht einzeln geprüft: Bild auf/ab, Leertaste, Pos1/Ende (gleicher keydown-Pfad); echtes Touch.
 

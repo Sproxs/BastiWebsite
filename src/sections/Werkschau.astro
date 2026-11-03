@@ -4,9 +4,12 @@
 // between a left and an offset right position on the shared 12-column grid,
 // with generous space between them (this is the airy section; Lebenslauf is
 // the dense one). Alternation is cyclic (odd/even), so it keeps working for
-// the 3-6 projects the data model allows. After the videos, still inside the
-// section, the travel gallery (TravelGallery.astro, Schritt 25) follows: no
-// own navigation entry, the navigation keeps its four targets.
+// the 3-6 projects the data model allows (counted per <article>, so the film
+// strip between two works never shifts the alternation). The travel photos
+// follow as a film strip (FilmStrip.astro, Schritt 30) right after the work
+// whose id is gallery.relatedProjectId (the travel vlog), as an element of
+// its own across all 12 columns; without a match (until Basti sets it) after
+// the last work. No own navigation entry, the navigation keeps four targets.
 //
 // Poster images run through astro:assets. Every project in
 // src/data/projects.ts still has only a TODO(content) path (a raw string that
@@ -19,12 +22,20 @@
 import { projects } from "../data/projects";
 import placeholderPoster from "../assets/poster-placeholder.png";
 import VideoEmbed from "../components/VideoEmbed.astro";
-import TravelGallery from "../components/TravelGallery.astro";
+import FilmStrip from "../components/FilmStrip.astro";
+import { gallery } from "../data/gallery";
 import { sections } from "../data/sections";
 
 // Measured values for the poster hover line (VideoEmbed): only real values,
 // a TODO(content) placeholder is left out rather than shown or invented.
 const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
+
+// Where the film strip goes: after the travel vlog, else after the last work.
+const vlogIndex = projects.findIndex(
+  (project) =>
+    project.id !== undefined && project.id === gallery.relatedProjectId,
+);
+const filmAfter = vlogIndex >= 0 ? vlogIndex : projects.length - 1;
 ---
 
 <section
@@ -36,27 +47,29 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
     {sections.works.label}
   </h2>
   <div class="works__list">
-    {projects.map((project) => (
-      <article class="work" id={project.id}>
-        <VideoEmbed
-          poster={placeholderPoster}
-          title={project.title}
-          videoUrl={project.videoUrl}
-          readouts={[project.year, project.role].filter(
-            (value) => !isPlaceholder(value),
-          )}
-        >
-          <div class="work__caption">
-            <h3 class="work__title">{project.title}</h3>
-            <p class="work__meta readout">
-              {project.year} · {project.role}
-            </p>
-          </div>
-        </VideoEmbed>
-      </article>
+    {projects.map((project, index) => (
+      <>
+        <article class="work" id={project.id}>
+          <VideoEmbed
+            poster={placeholderPoster}
+            title={project.title}
+            videoUrl={project.videoUrl}
+            readouts={[project.year, project.role].filter(
+              (value) => !isPlaceholder(value),
+            )}
+          >
+            <div class="work__caption">
+              <h3 class="work__title">{project.title}</h3>
+              <p class="work__meta readout">
+                {project.year} · {project.role}
+              </p>
+            </div>
+          </VideoEmbed>
+        </article>
+        {index === filmAfter && <FilmStrip />}
+      </>
     ))}
   </div>
-  <TravelGallery />
 </section>
 
 <style>
@@ -78,19 +91,18 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
     min-width: 0;
   }
 
-  /* Anchor target (Project.id, e.g. the travel vlog the gallery links to):
-     land below the sticky header with the viewfinder marks above the poster
+  /* Anchor target (Project.id, e.g. the travel vlog): land below the sticky header with the viewfinder marks above the poster
      still in view. */
   .work[id] {
     scroll-margin-top: calc(var(--header-offset) + var(--viewfinder-offset));
   }
 
-  .work:nth-child(odd) {
+  .work:nth-of-type(odd) {
     grid-column: 1 / span 8;
   }
 
   /* The offset: every second work moves to the right edge. */
-  .work:nth-child(even) {
+  .work:nth-of-type(even) {
     grid-column: 5 / -1;
   }
 
@@ -110,7 +122,7 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
     /* Same specificity as the odd/even rules above (a pseudo-class counts
        like a class; media queries do not add specificity), so the reset
        wins by source order. */
-    .work:nth-child(n) {
+    .work:nth-of-type(n) {
       grid-column: 1;
     }
   }

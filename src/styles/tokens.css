@@ -79,6 +79,18 @@
      >= 4.5 on medium). */
   --light-glass-sheen: rgb(255 255 255 / 0.4);
   --dark-glass-sheen: rgb(255 255 255 / 0.04);
+  /* Film strip at the travel vlog (FilmStrip.astro, Schritt 30): the
+     carrier is the negative black (the ink) on chalk white; on monitor
+     black it sits one step lighter with a hairline edge (the line colour),
+     or it would vanish into the page. Print = the frame numbers in the
+     film edge (AA as small text on the carrier: light 11.6, dark 6.9). The
+     perforation holes are the page colour itself (--color-bg). */
+  --light-film: var(--light-ink);
+  --dark-film: #1b1b1c;
+  --light-film-edge: transparent;
+  --dark-film-edge: var(--dark-line);
+  --light-film-print: #c9c9c2;
+  --dark-film-print: var(--dark-muted);
 
   /* ---------- Colour roles ---------- */
   --color-bg: light-dark(var(--light-bg), var(--dark-bg));
@@ -107,6 +119,12 @@
   --color-glass-sheen: light-dark(
     var(--light-glass-sheen),
     var(--dark-glass-sheen)
+  );
+  --color-film: light-dark(var(--light-film), var(--dark-film));
+  --color-film-edge: light-dark(var(--light-film-edge), var(--dark-film-edge));
+  --color-film-print: light-dark(
+    var(--light-film-print),
+    var(--dark-film-print)
   );
   /* browser surfaces (selection, caret, scrollbar) */
   --color-selection-bg: var(--color-accent);
@@ -204,121 +222,27 @@
      at 35% of the viewport height. The section crossing it is "current". */
   --nav-observer-margin: -35% 0px -64% 0px;
 
-  /* ---------- Travel gallery (TravelGallery.astro, Schritt 25) ---------- */
-  /* A row of 3:2 photos swiped through one fixed viewfinder in the middle.
-     Photo width is a share of the gallery's own width (container units:
-     .gallery is an inline-size container), capped so a photo never gets
-     taller than a share of the viewport (landscape phones, short laptop
-     screens). The photos left and right peek in, dimmed, as the cue that
-     the row moves. The gap stays above 2 x --viewfinder-offset, so the
-     marks around the centre photo never reach into its neighbours.
-     Mobile values in the 40rem block below. */
-  --gallery-ratio-w: 3;
-  --gallery-ratio-h: 2;
-  --gallery-photo-share: 64cqi;
-  --gallery-photo-height-max: 62svh;
-  --gallery-photo-width: min(
-    var(--gallery-photo-share),
-    var(--gallery-photo-height-max) * var(--gallery-ratio-w) /
-      var(--gallery-ratio-h)
-  );
-  --gallery-gap: var(--space-7);
-  /* The readout line below the photo (all modes, Schritt 29): one grid step
-     beyond the reach of the open corner mark (--viewfinder-offset plus
-     --gallery-hunt-open), so the mark never touches it. */
-  --gallery-readout-gap: var(--space-4);
-  /* Photos outside the frame: held back, never gone. No colour, so one
-     value serves both themes. */
-  --gallery-dim-opacity: 0.35;
-  /* A photo counts as "locked" (frame closed) while its centre is within
-     this share of its width from the frame centre (read by gallery.ts). */
-  --gallery-lock-tolerance: 0.02;
-  /* Once locked, a photo stays locked until its centre is this much
-     further out (tolerance + hysteresis): the state flips once per photo,
-     never back and forth at the edge. None in the swipe row, where the
-     snap settles every rest exactly. */
-  --gallery-lock-hysteresis: 0;
-  /* The ride has no snap, so a rest can fall anywhere: there a photo
-     already counts as in the frame while it is roughly centred (user
-     decision 2026-11-02, "Breites Fenster"). The frame stays closed most
-     of the way and opens only in the short passage between two photos,
-     like a shutter between frames (about two thirds of the ride locked,
-     the passage in between a little over a quarter of a photo plus the
-     gap). The hysteresis, a third of a wheel notch at 1440, keeps a rest
-     on the edge from flickering. motion.css hands both to gallery.ts in
-     ride mode only. */
-  --gallery-ride-lock-tolerance: 0.35;
-  --gallery-ride-lock-hysteresis: 0.04;
-  /* The ride (Schritt 26, from 40rem on, motion.css): the stage (photo plus
-     readout line below it) sticks centred in the room between the header
-     and the lower viewport edge, but never closer to the header than the
-     room the corner marks above the frame need. Each photo after the
-     first moves the row one photo plus one gap sideways (shift) over this
-     much page scroll (step, "Strecke je Foto"). Step equals shift, so the
-     photos travel exactly as fast as the page scrolls: one hand on the
-     wheel, one speed. */
-  --gallery-ride-stage-height: calc(
-    var(--gallery-photo-width) * var(--gallery-ratio-h) /
-      var(--gallery-ratio-w) + var(--gallery-readout-gap) +
-      var(--font-size-label) * var(--line-height-label)
-  );
-  --gallery-ride-top: max(
-    var(--header-offset) + var(--space-6),
-    (100svh + var(--header-offset) - var(--gallery-ride-stage-height)) / 2
-  );
-  --gallery-ride-shift: calc(var(--gallery-photo-width) + var(--gallery-gap));
-  --gallery-ride-step: var(--gallery-ride-shift);
-  /* Settle (Schritt 27, gallery.ts): when the page comes to rest in the
-     ride with a photo locked but off-centre, the page scrolls on by itself
-     until that photo sits exactly in the fixed frame. Off by default;
-     motion.css switches it on in ride mode only (same scope as the wide
-     lock window). Rest = scrollend plus a quiet spell (or the quiet spell
-     alone after the last scroll where scrollend is missing): longer than
-     the pause between two wheel notches (about 120ms), so it never starts
-     between them and gets cut off by the next one, short enough not to
-     read as a lag. The glide itself takes the base duration for a tiny
-     offset and grows with the distance up to the cap for an offset at the
-     edge of the lock window. Offsets up to the threshold stay as they are;
-     the threshold is also the script's tolerance for "the page has not
-     moved". Only forwards: never against the user's last own scroll, and
-     not at all after scrolling by keyboard (Umfang 6). */
-  --gallery-settle: 0;
-  --gallery-settle-delay: 200ms;
-  --gallery-settle-threshold: 1px;
-  --duration-gallery-settle: 300ms;
-  --duration-gallery-settle-max: 400ms;
-  /* The swipe row comes alive (Schritt 28, motion.css). Breathing: each
-     photo is linked to its own place in the row, full size and opacity in
-     the frame, --gallery-dim-opacity and this scale one shift (photo plus
-     gap) to either side. The scale keeps the edge facing the frame where it
-     is, so the neighbours still peek in as narrow strips. */
-  --gallery-breathe-scale: 0.94;
-  /* Hunting: while the row moves, the four corner marks open outwards by
-     this much (less than --viewfinder-offset, so even open they stay in
-     the gap and never reach into a neighbour). When the row comes to rest
-     on a photo they close in one short move that runs past the frame
-     inwards by this share of the opening distance and settles back, like
-     the hero's hunt and lock, in about a quarter second. The curve is
-     drawn from the overshoot: an ease-out leg in past the frame (to 60% of
-     the time), an ease-in-out leg back onto it. A transition, so a new
-     swipe retargets it from wherever the marks are. Without scrollend the
-     row counts as resting after this quiet spell (gallery.ts). */
-  --gallery-hunt-open: var(--space-1);
-  --gallery-hunt-over: 0.5;
-  --duration-gallery-hunt-lock: 250ms;
-  --ease-gallery-hunt-lock: linear(
-    0,
-    calc(0.488 * (1 + var(--gallery-hunt-over))) 12%,
-    calc(0.784 * (1 + var(--gallery-hunt-over))) 24%,
-    calc(0.936 * (1 + var(--gallery-hunt-over))) 36%,
-    calc(0.992 * (1 + var(--gallery-hunt-over))) 48%,
-    calc(1 + var(--gallery-hunt-over)) 60%,
-    calc(1 + 0.844 * var(--gallery-hunt-over)) 70%,
-    calc(1 + 0.5 * var(--gallery-hunt-over)) 80%,
-    calc(1 + 0.156 * var(--gallery-hunt-over)) 90%,
-    1
-  );
-  --gallery-hunt-rest: 150ms;
+  /* ---------- Film strip (FilmStrip.astro, Schritt 30) ---------- */
+  /* The travel photos as a strip of film right after the vlog. Square
+     perforation holes (radius 0) in a band along each long edge, frames
+     3:2 with a narrow bar between them, the frame number in the edge below
+     each frame. The bar stays wider than --viewfinder-offset, so the marks
+     around a focused frame never reach into its neighbour. */
+  --film-hole: var(--space-2);
+  --film-hole-pitch: 1.25rem; /* 20: hole plus 12 film */
+  --film-perf-inset: var(--space-2); /* film edge -> holes */
+  /* Perforation band: inset, holes, then film up to the frame. */
+  --film-band: calc(var(--film-perf-inset) + var(--film-hole) + var(--space-3));
+  --film-bar: var(--space-4); /* between two frames, and before the first */
+  --film-print-band: var(--space-5); /* frame numbers, below each frame */
+  /* Between two strips of the cut film (wide screens), and from the vlog
+     above to the film (it belongs to the vlog: closer than --space-entry). */
+  --film-strip-gap: var(--space-4);
+  --film-gap-vlog: var(--space-6);
+  /* Empty film at the end of the single strip on a phone. */
+  --film-leader: var(--space-7);
+  --film-ratio-w: 3;
+  --film-ratio-h: 2;
 
   /* ---------- Measure ---------- */
   --measure-text: 68ch;
@@ -498,11 +422,6 @@
       80svh,
       100svh - var(--header-offset) - var(--nav-bar-offset) - 2 * var(--space-4)
     );
-    /* Travel gallery on a phone: a wider photo, neighbours still peek in
-       as narrow strips (Schritt 28). */
-    --gallery-photo-share: 84cqi;
-    --gallery-photo-height-max: 55svh;
-    --gallery-gap: var(--space-4);
   }
 }
 
@@ -524,6 +443,9 @@
     --color-glass-dark: var(--light-glass-dark);
     --color-glass-edge: var(--light-glass-edge);
     --color-glass-sheen: var(--light-glass-sheen);
+    --color-film: var(--light-film);
+    --color-film-edge: var(--light-film-edge);
+    --color-film-print: var(--light-film-print);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -540,6 +462,9 @@
       --color-glass-dark: var(--dark-glass-dark);
       --color-glass-edge: var(--dark-glass-edge);
       --color-glass-sheen: var(--dark-glass-sheen);
+      --color-film: var(--dark-film);
+      --color-film-edge: var(--dark-film-edge);
+      --color-film-print: var(--dark-film-print);
     }
   }
 
@@ -556,5 +481,8 @@
     --color-glass-dark: var(--dark-glass-dark);
     --color-glass-edge: var(--dark-glass-edge);
     --color-glass-sheen: var(--dark-glass-sheen);
+    --color-film: var(--dark-film);
+    --color-film-edge: var(--dark-film-edge);
+    --color-film-print: var(--dark-film-print);
   }
 }

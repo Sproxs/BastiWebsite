@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-04 (Schritt 30 fertig und nachgeprüft, 31–32 offen: Filmstreifen statt Slider)
+Letzte Aktualisierung: 2026-11-04 (Schritte 30 und 31 fertig, 32 offen: Filmstreifen mit Großansicht)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -55,7 +55,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Schritt 31 — Reise-Galerie: Großansicht „Monitor“. Gate: siehe `docs/TASKS.md` Abschnitt 31. Erster Handgriff: Umsetzungs-Agent für Schritt 31 beauftragen (Konzept `docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md`, Abschnitt „Großansicht“).
+Schritt 32 — Reise-Galerie: Bewegung. Gate: siehe `docs/TASKS.md` Abschnitt 32. Erster Handgriff: Umsetzungs-Agent für Schritt 32 beauftragen (Konzept `docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md`, Abschnitt Bewegung). Vorher bzw. mit 32 klären: Messwert-Zeile darf bei langen Orten nicht umbrechen (siehe Abnahme 31).
 
 Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im Brainstorming mit Browser-Entwürfen (`.superpowers/brainstorm/…/filmstreifen.html`, lokal, gitignored) Variante „Filmstreifen“ gewählt, Bilder groß, am Handy ein senkrechter Streifen. Plan (30–32) vom Nutzer freigegeben. Die Skills impeccable und emilkowalski liegen in `.agents/skills/` und müssen nach `.claude/skills/` kopiert sein, damit Claude Code sie lädt.
 
@@ -93,6 +93,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 | 28 — Reise-Galerie: Wisch-Reihe lebendig (Fotos atmen, Rahmen sucht) | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 28" |
 | 29 — Reise-Galerie: Feinschliff nach Abnahme 28 | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 29" |
 | 30 — Reise-Galerie neu: Slider zurückbauen, Filmstreifen am Reisevlog (statisch) | 2026-11-03 | Bestanden (1. Prüfrunde); Nachprüfung 2026-11-04 bestanden (2. Runde) | siehe Git-Log „Step 30" und „Step 30 follow-up" |
+| 31 — Reise-Galerie: Großansicht „Monitor“ | 2026-11-04 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 31" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -371,6 +372,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 31) `film.ts`: großes `<img class="monitor__photo">` wird per Skript als erstes Kind von `[data-monitor-stage]` angelegt (ohne JS gibt es kein Lazy Loading; ein verstecktes `<img src>` lädt sofort). Aufräumen am `close`-Ereignis des Dialogs, nicht in `popstate` (Chromium schließt modale Dialoge beim Zurück teils selbst). `scrollRestoration = "manual"` solange offen. Natives modales `<dialog>` hält Tab nicht — eigene Schleife. `film.ts` endet mit `export {}`. Dynamisch erzeugte Elemente brauchen `:global()`. Playwright: `page.screenshot` setzt einen CDP-Viewport zurück → `Page.captureScreenshot` nutzen. `THUMB_SIZES = "5rem"` in PhotoMonitor muss `--monitor-thumb-width` entsprechen.
 - (Schritt 30, Nachprüfung) Fokus-Eckwinkel stehen `--viewfinder-offset` außerhalb des Frames; alles, was an einen fokussierbaren Frame grenzt (Bildnummer, Nachbarframe), braucht mindestens `--film-mark-clear` Abstand. `sizes`-Breakpoints müssen wörtlich dieselbe Grenze und Inklusivität wie das CSS haben (`max-width: 40rem` ist inklusiv). Martian Mono nur für echte Messwerte — auch wenn TASKS/Spezifikation einen Text in die „Messwert-Zeile“ legen (gilt für Schritt 31: Ort in Hanken, nur die Nummer in Mono).
 - (Schritt 29) Abstand Foto → Messwert-Zeile nur über `--gallery-readout-gap` ändern; `--gallery-ride-stage-height` rechnet damit. Bedingung: `--gallery-readout-gap` ≥ `--viewfinder-offset` + `--gallery-hunt-open` + 4 px. Suchen der Wisch-Reihe wird nach Tastatur-Scrollen nicht ausgelöst (`lastInput` wie in Schritt 27).
 - (Schritt 28) Chromium rastet auf die *transformierte* Box ein: nie das Snap-Element (`.gallery__item`) skalieren/verschieben, sondern ein Kind (`.gallery__figure`); `gallery.ts` misst das `li`. Atmen per `animation-timeline: view(inline)` mit `animation-range: cover calc(50% ± var(--gallery-ride-shift))`; Verkleinerung zur Rahmenmitte verankert, sonst verschwinden die Nachbarstreifen bei 320–360 px. Eckhub `--gallery-hunt-open` muss < `--viewfinder-offset` bleiben (Lücke 16 px). Schließkurve als `linear()` mit `calc(var())`-Stopps (übersteht Lightning CSS; Safari < 17.2 fällt auf `ease` ohne Überschwingen zurück).
@@ -473,6 +475,8 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-04 — Schritt 31: **BESTANDEN** (1. Prüfrunde), keine blockierenden Befunde. Hinweise: (1) mit echten Orten ab ~15 Zeichen bricht bei 360 px der Hinweis in der Messwert-Zeile um (22 → 53 px), Fokus auf ein Bild verschiebt dann den Inhalt darunter um ~30 px — vor dem Einpflegen der Orte beheben; (2) Randfall Verlauf: nach Schließen per Zurück und dann Vorwärts (bzw. Neuladen mit offenem Monitor) liegt ein veralteter Monitor-Eintrag, ein Zurück bleibt auf derselben Seite; (3) `.control-marks` am Schließen-Knopf bringt die bestehenden 160-ms-Bedienübergänge mit (als Bestandsvokabular gewertet); (4) `THUMB_SIZES` dupliziert `--monitor-thumb-width`. Ungetestet: echtes iOS-Safari (Scroll-Sperre per `overflow: hidden`), echtes Touch.
 
 2026-11-04 — Schritt 30, vertiefte Nachprüfung (auf Wunsch des Nutzers, mit Screenshots 320–1920 px hell/dunkel): 1. Runde **NICHT BESTANDEN** — (1) Fokus-Eckwinkel/Fokusring berührten Bildnummern (Breit/Tablet eigene Nummer, Telefon Nummer des Vorgängers), (2) Bedienhinweis in Martian Mono verletzt „Mono ausschließlich für Messwerte“ (CLAUDE.md schlägt TASKS), (3) `sizes` an genau 640 px falscher Zweig. Behoben: `--film-mark-clear` (16 px) vor der Nummer, `--film-print-band` 32 px, Telefon-`row-gap`; nur „07 BILDER“ in Mono, Hinweis in Hanken 400, „· dieselbe Reise“ gestrichen; `sizes` mit `(max-width: 40rem)` zuerst. 2. Runde **BESTANDEN**, keine Befunde. Hinweise: `sizes` sind Näherungen (≤ 8 % Abweichung, nie zu kleiner Kandidat); Fokusring auf Film hell nur 3,28:1 (≥ 3:1).
 

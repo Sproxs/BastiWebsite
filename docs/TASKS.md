@@ -1382,7 +1382,9 @@ Bewegung folgt in 32.
    - Mitte: das große Bild mit `Viewfinder frame` (geschlossener Rahmen), so groß wie
      möglich bei 3:2. Linke und rechte Bildhälfte sind Klickflächen für zurück/weiter
      (`aria-hidden`, nicht fokussierbar; Tastatur nutzt Pfeiltasten und Mini-Leiste).
-   - Fuß: Ort als Messwert (weggelassen bei `TODO(content)`), darunter ein Mini-Film mit
+   - Fuß: Ort (weggelassen bei `TODO(content)`) in Hanken Grotesk 400, nicht in Mono
+     (Korrektur 2026-11-04: CLAUDE.md erlaubt Martian Mono ausschließlich für Messwerte,
+     ein Ortsname ist keiner; CLAUDE.md hat Vorrang), darunter ein Mini-Film mit
      allen Bildern als Knöpfe („Bild n“). Das aktuelle hat `aria-current="true"`, ist
      voll und gerahmt, die anderen sind gedimmt. Am Handy läuft die Leiste bei Bedarf
      seitlich innerhalb des Dialogs.
@@ -1405,7 +1407,8 @@ Bewegung folgt in 32.
      (Scrollbar-Platz halten, z. B. `scrollbar-gutter: stable`).
    - Messwert-Zeile unter dem Streifen: bei Hover oder Fokus eines Bildes `nn · Ort`
      (nur `nn`, wenn der Ort `TODO(content)` ist), sonst wieder die Anzahl. Ohne
-     Animation.
+     Animation. Nur `nn` steht in Mono, „· Ort“ in Hanken Grotesk 400 (Korrektur
+     2026-11-04, wie oben: CLAUDE.md hat Vorrang).
 3. **Tokens:** Wischschwelle (Strecke), Geschwindigkeitsschwelle, Dimm-Deckkraft der
    Mini-Leiste, Mini-Bildbreite, Innenabstände des Monitors.
 
@@ -1430,7 +1433,7 @@ Bewegung folgt in 32.
   eigene Domain.
 - Kontrast AA im Monitor, Touch-Ziele ≥ 44 px, Konsole leer.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-04, 1. Prüfrunde), Commit siehe Git-Log ("Step 31")
 
 ## 32 — Reise-Galerie: Bewegung für Filmstreifen und Monitor
 

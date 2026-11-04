@@ -1,0 +1,330 @@
+---
+// The large view of the film strip, "Monitor" (docs/TASKS.md Schritt 31,
+// concept: docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md,
+// "Großansicht"). Rendered once by FilmStrip.astro, driven by
+// src/scripts/film.ts; without JS it is never opened and every frame of the
+// strip simply links to its large version.
+//
+// A native modal <dialog> over the whole viewport, on the page colour. Like a
+// field monitor's on-screen display the controls sit at the edges: top left
+// the rec dot and the count `nn / NN` (a measured value, mono, announced
+// politely when it changes), top right "Schließen". In the middle the photo
+// as large as fits at 3:2, inside the viewfinder's closed frame (the active
+// state). Its left and right half step back and forth on click (aria-hidden,
+// not focusable: the keyboard has the arrow keys and the mini film). At the
+// foot the place (plain text in Hanken: not a measured value, CLAUDE.md) and
+// below it the same film small: every photo as a button "Bild n", the one
+// shown aria-current, full and framed, the others dimmed. On a phone the mini
+// film scrolls sideways inside the dialog when it does not fit.
+//
+// The large photo is not in the markup: film.ts creates its <img> without a
+// source and sets one only when a photo is shown, from the href of the
+// strip's link. So nothing large is fetched before the first click, also
+// without JS (lazy loading is off then, a hidden <img> would load at once).
+// The mini film uses the strip's own image set: the same widths as
+// FilmStrip.astro, so the build emits the same files and no second set. Its
+// images are lazy inside a closed dialog, so they load only once it opens. The place line is rendered only when at least one photo has a real
+// place, and then keeps its height for every photo, so the photo does not
+// jump while stepping through.
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Viewfinder from "./Viewfinder.astro";
+
+interface Props {
+  photos: { image: ImageMetadata; alt: string; focus?: string }[];
+  /** The widths of the strip's own srcset (FilmStrip.astro). */
+  widths: number[];
+  /** Whether any photo has a real place (not a TODO(content)). */
+  hasPlaces: boolean;
+}
+
+const { photos, widths, hasPlaces } = Astro.props;
+const total = photos.length;
+const pad = (value: number) => String(value).padStart(2, "0");
+/** Rendered width of a mini frame: --monitor-thumb-width (an attribute
+ * cannot read a custom property). */
+const THUMB_SIZES = "5rem";
+---
+
+<dialog class="monitor" aria-label="Foto in groß" data-monitor>
+  <div class="monitor__head">
+    <p class="monitor__count">
+      <span class="rec-dot" aria-hidden="true"></span>
+      <span class="readout" aria-live="polite" data-monitor-count>
+        {pad(1)} / {pad(total)}
+      </span>
+    </p>
+    <button
+      type="button"
+      class="monitor__close control-marks"
+      data-monitor-close
+    >
+      <svg
+        class="monitor__icon"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M2 2 14 14 M14 2 2 14"></path>
+      </svg>
+      <span>Schließen</span>
+    </button>
+  </div>
+  <div class="monitor__stage">
+    <div class="monitor__frame" data-monitor-stage>
+      <Viewfinder frame />
+      <span
+        class="monitor__zone monitor__zone--prev"
+        aria-hidden="true"
+        data-monitor-step="-1"
+      ></span>
+      <span
+        class="monitor__zone monitor__zone--next"
+        aria-hidden="true"
+        data-monitor-step="1"
+      ></span>
+    </div>
+  </div>
+  <div class="monitor__foot">
+    {hasPlaces && <p class="monitor__place" data-monitor-place />}
+    <div class="monitor__film">
+      <ol class="monitor__thumbs">
+        {photos.map((photo, index) => (
+          <li>
+            <button
+              type="button"
+              class="monitor__thumb"
+              aria-label={`Bild ${index + 1}`}
+              data-monitor-thumb={index}
+            >
+              <Image
+                class="monitor__thumb-photo"
+                src={photo.image}
+                alt=""
+                widths={widths}
+                sizes={THUMB_SIZES}
+                loading="lazy"
+                style={
+                  photo.focus ? `object-position: ${photo.focus}` : undefined
+                }
+              />
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  /* The page behind keeps still while the monitor is open, and keeps its
+     scrollbar's room at all times, so nothing shifts when it opens or
+     closes. */
+  :global(html) {
+    scrollbar-gutter: stable;
+  }
+
+  :global(html:has(.monitor[open])) {
+    overflow: hidden;
+  }
+
+  /* Over the whole viewport (the UA's dialog box and margins undone), on the
+     page colour, clear of notch and home indicator. */
+  .monitor {
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: var(--monitor-pad-top) var(--monitor-pad-right)
+      var(--monitor-pad-bottom) var(--monitor-pad-left);
+    border: 0;
+    border-radius: var(--radius-none);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    overscroll-behavior: contain;
+  }
+
+  .monitor[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--monitor-gap);
+  }
+
+  .monitor::backdrop {
+    background: var(--color-bg);
+  }
+
+  .monitor__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .monitor__count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .monitor__count .readout {
+    color: var(--color-ink);
+  }
+
+  /* As the theme toggle: label plus mark, radius 0, no box, the shared
+     control vocabulary (.control-marks), a touch target at least. */
+  .monitor__close {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    margin-inline-end: calc(-1 * var(--space-2));
+    padding-inline: var(--space-2);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-body);
+    font-size: var(--font-size-small);
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-none);
+    cursor: pointer;
+  }
+
+  .monitor__icon {
+    width: var(--size-icon);
+    height: var(--size-icon);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--line-strong);
+  }
+
+  .monitor__icon path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The photo as large as fits at 3:2, centred; room for the viewfinder
+     marks around it (they sit --viewfinder-offset outside the photo). */
+  .monitor__stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .monitor__frame {
+    position: relative;
+    width: min(
+      100cqi - 2 * var(--viewfinder-offset),
+      (100cqb - 2 * var(--viewfinder-offset)) * var(--film-ratio-w) /
+        var(--film-ratio-h)
+    );
+    aspect-ratio: var(--film-ratio-w) / var(--film-ratio-h);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* Created by film.ts (outside this component's style scope). */
+  .monitor__frame :global(.monitor__photo) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Viewfinder "frame": the closed frame is the state here, shown at once. */
+  .monitor__frame :global(.viewfinder__frame) {
+    opacity: 1;
+  }
+
+  .monitor__zone {
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+    cursor: pointer;
+  }
+
+  .monitor__zone--prev {
+    left: 0;
+  }
+
+  .monitor__zone--next {
+    right: 0;
+  }
+
+  .monitor__foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  /* One line kept even while empty (a photo without a place). */
+  .monitor__place {
+    min-height: calc(var(--font-size-small) * var(--line-height-body));
+    font-size: var(--font-size-small);
+    color: var(--color-muted);
+  }
+
+  /* The film small: the carrier and its edge as in the strip, scrolling
+     sideways inside the dialog when it does not fit. */
+  .monitor__film {
+    max-width: 100%;
+    width: max-content;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: var(--line-hair) solid var(--color-film-edge);
+    background: var(--color-film);
+    scrollbar-color: var(--color-film-print) var(--color-film);
+  }
+
+  .monitor__thumbs {
+    display: flex;
+    gap: var(--monitor-thumb-gap);
+    width: max-content;
+    margin: 0;
+    padding: var(--monitor-film-pad);
+    list-style: none;
+  }
+
+  .monitor__thumb {
+    position: relative;
+    display: block;
+    width: var(--monitor-thumb-width);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-none);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .monitor__thumb-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--film-ratio-w) / var(--film-ratio-h);
+    object-fit: cover;
+    opacity: var(--monitor-thumb-dim);
+  }
+
+  /* The frame shown: full, in a closed frame in the print colour (ink would
+     vanish on the light theme's black film). */
+  .monitor__thumb[aria-current="true"] .monitor__thumb-photo {
+    opacity: 1;
+  }
+
+  .monitor__thumb[aria-current="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: var(--line-strong) solid var(--color-film-print);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .monitor__thumb:hover .monitor__thumb-photo {
+      opacity: 1;
+    }
+  }
+</style>

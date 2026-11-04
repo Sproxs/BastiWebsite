@@ -89,7 +89,8 @@ lauter sein als die Videos.
   dem Bild im Steg. Kein Anschnitt, kein seitliches Scrollen.
 - **Messwert-Zeile unter dem Film:** links „`07 Bilder`“ (Anzahl aus den Daten, als
   Messwert in Martian Mono). Fährt die Maus über ein Bild oder hat ein Bild den Tastaturfokus,
-  zeigt sie dessen Ort (`03 · Ort`). Ort als `TODO(content)` → nur die Nummer. Rechts
+  zeigt sie dessen Ort (`03 · Ort`; nur die Nummer in Mono, der Ort in Hanken
+  Grotesk 400, Korrektur 2026-11-04). Ort als `TODO(content)` → nur die Nummer. Rechts
   „Bild antippen zum Vergrößern“ (Text als Platzhalter-freier Hinweis, keine
   Erfindung) in Hanken Grotesk 400, nicht in Mono. Korrektur 2026-11-04: „· dieselbe
   Reise“ entfällt; CLAUDE.md erlaubt Mono ausschließlich für Messwerte und hat Vorrang
@@ -115,7 +116,9 @@ lauter sein als die Videos.
   „Schließen“ mit gezeichnetem Kreuz (SVG, nicht `✕`).
 - **Mitte:** das Foto so groß wie möglich bei 3:2, mit **geschlossenem Rahmen**
   (aktiver Zustand) aus dem bestehenden `Viewfinder` (`frame`).
-- **Unten:** der Ort als Messwert (bei `TODO(content)` weggelassen), darunter derselbe
+- **Unten:** der Ort (bei `TODO(content)` weggelassen; Korrektur 2026-11-04: in Hanken
+  Grotesk 400, nicht als Messwert in Mono, weil CLAUDE.md Mono ausschließlich für
+  Messwerte erlaubt und Vorrang hat), darunter derselbe
   Film klein als Navigation: alle Bilder, das aktuelle voll mit Rahmen, die anderen
   gedimmt. Am Handy scrollt diese Mini-Leiste bei Bedarf seitlich *innerhalb* des
   Dialogs.

@@ -24,8 +24,14 @@
 // numbers keep --film-mark-clear from every frame, so neither touches them.
 // Only the count is a measured value (mono); the hint is plain text (CLAUDE.md:
 // no mono for anything else).
+//
+// With JS (src/scripts/film.ts, Schritt 31) a click opens the large view
+// instead (PhotoMonitor.astro, rendered once here), and while a frame is
+// hovered or focused the readout line shows its number (mono) and its place
+// (plain text, only once it is real: data-place on the link), else the count.
 import { Image, getImage } from "astro:assets";
 import Viewfinder from "./Viewfinder.astro";
+import PhotoMonitor from "./PhotoMonitor.astro";
 import { gallery } from "../data/gallery";
 
 /** At most this many frames per strip from 64rem on. */
@@ -34,6 +40,8 @@ const MAX_WIDE = 5;
 const MAX_MID = 3;
 /** Width of the large version every frame links to (px). */
 const LARGE_WIDTH = 1920;
+/** Widths of the strip's srcset; the monitor's mini film reuses them. */
+const WIDTHS = [320, 480, 640, 960];
 
 const { photos } = gallery;
 const total = photos.length;
@@ -50,10 +58,12 @@ const frames = await Promise.all(
   photos.map(async (photo, index) => {
     const large = await getImage({ src: photo.image, width: LARGE_WIDTH });
     const name = `Bild ${index + 1} von ${total} vergrößern`;
+    const place = isPlaceholder(photo.place) ? undefined : photo.place;
     return {
       photo,
       href: large.src,
-      label: isPlaceholder(photo.place) ? name : `${name}: ${photo.place}`,
+      place,
+      label: place ? `${name}: ${place}` : name,
     };
   }),
 );
@@ -76,14 +86,19 @@ const sizes = [
   style={`--film-cols-wide: ${colsWide}; --film-cols-mid: ${colsMid}`}
 >
   <ol class="film__strip">
-    {frames.map(({ photo, href, label }, index) => (
+    {frames.map(({ photo, href, place, label }, index) => (
       <li class="film__cell">
-        <a class="film__frame" href={href} aria-label={label}>
+        <a
+          class="film__frame"
+          href={href}
+          aria-label={label}
+          data-place={place}
+        >
           <Image
             class="film__photo"
             src={photo.image}
             alt={photo.alt}
-            widths={[320, 480, 640, 960]}
+            widths={WIDTHS}
             sizes={sizes}
             loading={index === 0 ? "eager" : "lazy"}
             style={photo.focus ? `object-position: ${photo.focus}` : undefined}
@@ -97,9 +112,19 @@ const sizes = [
     ))}
   </ol>
   <p class="film__readout" aria-hidden="true">
-    <span class="readout">{pad(total)} Bilder</span>
+    <span class="film__status">
+      <span class="readout" data-film-number>
+        {pad(total)} Bilder
+      </span>
+      <span class="film__place" data-film-place></span>
+    </span>
     <span class="film__hint">Bild antippen zum Vergrößern</span>
   </p>
+  <PhotoMonitor
+    photos={photos}
+    widths={WIDTHS}
+    hasPlaces={frames.some((frame) => frame.place)}
+  />
 </div>
 
 <style>
@@ -214,6 +239,21 @@ const sizes = [
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
     margin: var(--space-3) var(--space-gutter) 0 0;
+  }
+
+  .film__status {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .film__place {
+    font-size: var(--font-size-small);
+    color: var(--color-muted);
+  }
+
+  .film__place:empty {
+    display: none;
   }
 
   .film__hint {

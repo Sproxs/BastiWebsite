@@ -248,6 +248,53 @@
   --film-ratio-w: 3;
   --film-ratio-h: 2;
 
+  /* ---------- Photo monitor (PhotoMonitor.astro, film.ts, Schritt 31) ---------- */
+  /* The large view of the film strip: a full-viewport dialog on the page
+     colour. Head (rec dot, count, close) and foot (place, the film small as
+     navigation) sit at the edges like a field monitor's on-screen display,
+     the photo fills the rest at 3:2 inside the closed viewfinder frame. */
+  --monitor-pad-inline: var(--space-gutter);
+  --monitor-pad-block: var(--space-2);
+  /* The dialog extends under notch and home indicator: per edge the larger
+     of its padding and the safe area (0 wherever there is none). */
+  --monitor-pad-top: max(
+    var(--monitor-pad-block),
+    env(safe-area-inset-top, 0px)
+  );
+  --monitor-pad-right: max(
+    var(--monitor-pad-inline),
+    env(safe-area-inset-right, 0px)
+  );
+  --monitor-pad-bottom: max(
+    var(--monitor-pad-block),
+    env(safe-area-inset-bottom, 0px)
+  );
+  --monitor-pad-left: max(
+    var(--monitor-pad-inline),
+    env(safe-area-inset-left, 0px)
+  );
+  /* Between head, photo and foot; at least --viewfinder-offset plus a clear
+     8, so the frame around the photo never touches the controls. */
+  --monitor-gap: var(--space-4);
+  /* Mini film: frame width 80 (3:2, so 53 high: still a touch target),
+     gaps and the film around them wide enough for the focus ring (it would
+     be clipped by the film's own sideways scrolling otherwise). The frames
+     that are not shown step back to this opacity. */
+  --monitor-thumb-width: 5rem;
+  --monitor-thumb-gap: var(--space-2);
+  --monitor-film-pad: var(--space-2);
+  --monitor-thumb-dim: 0.4;
+  /* Drawn icons (the close cross). */
+  --size-icon: var(--space-4);
+  /* Swipe on a touch screen (read at runtime by film.ts): a swipe counts
+     once it runs this far sideways, or, from the minimum distance on, once
+     it is this fast (px per ms, from touch to release; 0.3 as common swipe
+     recognisers use it). A slow long swipe passes the first, a fast short
+     flick the second. */
+  --monitor-swipe-distance: 3rem;
+  --monitor-swipe-min: var(--space-4);
+  --monitor-swipe-velocity: 0.3;
+
   /* ---------- Measure ---------- */
   --measure-text: 68ch;
   --measure-page: 90rem;

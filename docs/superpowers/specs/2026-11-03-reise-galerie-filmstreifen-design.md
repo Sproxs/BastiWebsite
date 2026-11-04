@@ -87,11 +87,13 @@ lauter sein als die Videos.
 - **Handy (unter 40 rem, der bestehende Breakpoint):** ein einziger senkrechter Streifen,
   ein Bild pro Reihe in voller Breite, Perforation links und rechts, Bildnummer unter
   dem Bild im Steg. Kein Anschnitt, kein seitliches Scrollen.
-- **Messwert-Zeile unter dem Film:** links „`07 Bilder · dieselbe Reise`“ (Anzahl aus
-  den Daten). Fährt die Maus über ein Bild oder hat ein Bild den Tastaturfokus,
+- **Messwert-Zeile unter dem Film:** links „`07 Bilder`“ (Anzahl aus den Daten, als
+  Messwert in Martian Mono). Fährt die Maus über ein Bild oder hat ein Bild den Tastaturfokus,
   zeigt sie dessen Ort (`03 · Ort`). Ort als `TODO(content)` → nur die Nummer. Rechts
   „Bild antippen zum Vergrößern“ (Text als Platzhalter-freier Hinweis, keine
-  Erfindung). Die Zeile ist `aria-hidden`, weil jedes Bild seinen Ort im
+  Erfindung) in Hanken Grotesk 400, nicht in Mono. Korrektur 2026-11-04: „· dieselbe
+  Reise“ entfällt; CLAUDE.md erlaubt Mono ausschließlich für Messwerte und hat Vorrang
+  vor dieser Spezifikation. Die Zeile ist `aria-hidden`, weil jedes Bild seinen Ort im
   zugänglichen Namen trägt; ein Live-Bereich würde beim Überfahren dauernd vorlesen.
 
 ### Zustände der Bilder

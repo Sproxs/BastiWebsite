@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-03 (Schritt 30 fertig, 31–32 offen: Filmstreifen statt Slider)
+Letzte Aktualisierung: 2026-11-04 (Schritt 30 fertig und nachgeprüft, 31–32 offen: Filmstreifen statt Slider)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -92,7 +92,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 | 27 — Reise-Galerie: Foto zentriert sich beim Stillstand | 2026-11-02 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 27" |
 | 28 — Reise-Galerie: Wisch-Reihe lebendig (Fotos atmen, Rahmen sucht) | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 28" |
 | 29 — Reise-Galerie: Feinschliff nach Abnahme 28 | 2026-11-02 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 29" |
-| 30 — Reise-Galerie neu: Slider zurückbauen, Filmstreifen am Reisevlog (statisch) | 2026-11-03 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 30" |
+| 30 — Reise-Galerie neu: Slider zurückbauen, Filmstreifen am Reisevlog (statisch) | 2026-11-03 | Bestanden (1. Prüfrunde); Nachprüfung 2026-11-04 bestanden (2. Runde) | siehe Git-Log „Step 30" und „Step 30 follow-up" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -371,6 +371,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 30, Nachprüfung) Fokus-Eckwinkel stehen `--viewfinder-offset` außerhalb des Frames; alles, was an einen fokussierbaren Frame grenzt (Bildnummer, Nachbarframe), braucht mindestens `--film-mark-clear` Abstand. `sizes`-Breakpoints müssen wörtlich dieselbe Grenze und Inklusivität wie das CSS haben (`max-width: 40rem` ist inklusiv). Martian Mono nur für echte Messwerte — auch wenn TASKS/Spezifikation einen Text in die „Messwert-Zeile“ legen (gilt für Schritt 31: Ort in Hanken, nur die Nummer in Mono).
 - (Schritt 29) Abstand Foto → Messwert-Zeile nur über `--gallery-readout-gap` ändern; `--gallery-ride-stage-height` rechnet damit. Bedingung: `--gallery-readout-gap` ≥ `--viewfinder-offset` + `--gallery-hunt-open` + 4 px. Suchen der Wisch-Reihe wird nach Tastatur-Scrollen nicht ausgelöst (`lastInput` wie in Schritt 27).
 - (Schritt 28) Chromium rastet auf die *transformierte* Box ein: nie das Snap-Element (`.gallery__item`) skalieren/verschieben, sondern ein Kind (`.gallery__figure`); `gallery.ts` misst das `li`. Atmen per `animation-timeline: view(inline)` mit `animation-range: cover calc(50% ± var(--gallery-ride-shift))`; Verkleinerung zur Rahmenmitte verankert, sonst verschwinden die Nachbarstreifen bei 320–360 px. Eckhub `--gallery-hunt-open` muss < `--viewfinder-offset` bleiben (Lücke 16 px). Schließkurve als `linear()` mit `calc(var())`-Stopps (übersteht Lightning CSS; Safari < 17.2 fällt auf `ease` ohne Überschwingen zurück).
 - (Schritt 28) `scrollend` im Test entfernen: Prototypenkette von `window` durchlaufen und dort löschen (`delete Window.prototype.onscrollend` reicht nicht).
@@ -472,6 +473,8 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-04 — Schritt 30, vertiefte Nachprüfung (auf Wunsch des Nutzers, mit Screenshots 320–1920 px hell/dunkel): 1. Runde **NICHT BESTANDEN** — (1) Fokus-Eckwinkel/Fokusring berührten Bildnummern (Breit/Tablet eigene Nummer, Telefon Nummer des Vorgängers), (2) Bedienhinweis in Martian Mono verletzt „Mono ausschließlich für Messwerte“ (CLAUDE.md schlägt TASKS), (3) `sizes` an genau 640 px falscher Zweig. Behoben: `--film-mark-clear` (16 px) vor der Nummer, `--film-print-band` 32 px, Telefon-`row-gap`; nur „07 BILDER“ in Mono, Hinweis in Hanken 400, „· dieselbe Reise“ gestrichen; `sizes` mit `(max-width: 40rem)` zuerst. 2. Runde **BESTANDEN**, keine Befunde. Hinweise: `sizes` sind Näherungen (≤ 8 % Abweichung, nie zu kleiner Kandidat); Fokusring auf Film hell nur 3,28:1 (≥ 3:1).
 
 2026-11-03 — Schritt 30: **BESTANDEN** (1. Prüfrunde), keine Befunde. Hinweis: einziger grep-Treffer ist der Dateiname `gallery-placeholder.png` (registriertes Asset). Offen/ungetestet: Safari/Firefox (Hintergrund-Ebenen mit `cqi`), echtes Touch; bei 360 px reicht die Fokus-Ecke knapp an die Bildnummer; dunkler Platzhalter fast im Ton des Films (mit echten Fotos ansehen).
 

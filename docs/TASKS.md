@@ -1304,11 +1304,16 @@ Bewegung**. Die Großansicht folgt in 31, die Bewegung in 32.
    - Anschnitt rechts (ab 40 rem): Der Film läuft um `--space-gutter` über die
      Inhaltsbreite hinaus bis an die Kante des Seitencontainers (`--measure-page`),
      nicht bis an den Viewport. Bildgröße aus der Inhaltsbreite der 12 Spalten.
-   - Messwert-Zeile unter dem Film, `aria-hidden="true"`: links `NN Bilder · dieselbe
-     Reise` (Anzahl aus den Daten, zweistellig), rechts „Bild antippen zum
-     Vergrößern“. Der Ort beim Überfahren folgt in 31.
+   - Messwert-Zeile unter dem Film, `aria-hidden="true"`: links `NN Bilder` (Anzahl aus
+     den Daten, zweistellig, als Messwert in Martian Mono), rechts „Bild antippen zum
+     Vergrößern“ in Hanken Grotesk 400 (`--font-size-small`). Der Ort beim Überfahren
+     folgt in 31. (Korrektur 2026-11-04 nach Abnahme: „· dieselbe Reise“ entfällt und
+     der Hinweis steht nicht in Mono, weil CLAUDE.md Mono ausschließlich für Messwerte
+     erlaubt; CLAUDE.md hat Vorrang.)
    - Fokus ohne Bewegung: bestehender Fokusring plus Eckwinkel (`Viewfinder`,
-     Standardmodus) am Bild. Das Lichtpult-Dimmen folgt in 32.
+     Standardmodus) am Bild. Das Lichtpult-Dimmen folgt in 32. Bildnummern halten
+     Abstand zu Fokusring und Eckwinkel (`--film-mark-clear`), auch zum nächsten Bild
+     im senkrechten Streifen.
 4. **Platz in `Werkschau.astro`:**
    - Der Streifen steht direkt **nach** dem `<article>`, dessen `id` gleich
      `gallery.relatedProjectId` ist. Ohne Treffer (heute der Fall) steht er nach dem
@@ -1360,7 +1365,7 @@ Bewegung**. Die Großansicht folgt in 31, die Bewegung in 32.
 - `dist/`: `TODO(content)` nur an registrierten Stellen, kein Ort-Platzhalter im
   zugänglichen Namen.
 
-**Status:** fertig — Abnahme bestanden (2026-11-03, 1. Prüfrunde), Commit siehe Git-Log ("Step 30")
+**Status:** fertig — Abnahme bestanden (2026-11-03, 1. Prüfrunde), Commit siehe Git-Log ("Step 30"); vertiefte Nachprüfung 2026-11-04: 1. Runde nicht bestanden (Fokus-Eckwinkel berührten Bildnummern, Mono-Hinweistext, `sizes` an 640 px), nach Behebung 2. Runde bestanden, Commit siehe Git-Log ("Step 30 follow-up")
 
 ## 31 — Reise-Galerie: Großansicht „Monitor“
 

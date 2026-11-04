@@ -228,13 +228,17 @@
      3:2 with a narrow bar between them, the frame number in the edge below
      each frame. The bar stays wider than --viewfinder-offset, so the marks
      around a focused frame never reach into its neighbour. */
+  /* Room the focus marks (and the focus ring inside them) take outside a
+     frame, plus a clear 8: nothing printed on the film starts closer. */
+  --film-mark-clear: calc(var(--viewfinder-offset) + var(--space-2)); /* 16 */
   --film-hole: var(--space-2);
   --film-hole-pitch: 1.25rem; /* 20: hole plus 12 film */
   --film-perf-inset: var(--space-2); /* film edge -> holes */
   /* Perforation band: inset, holes, then film up to the frame. */
   --film-band: calc(var(--film-perf-inset) + var(--film-hole) + var(--space-3));
   --film-bar: var(--space-4); /* between two frames, and before the first */
-  --film-print-band: var(--space-5); /* frame numbers, below each frame */
+  /* Frame numbers below each frame: the clearance, then one label line. */
+  --film-print-band: calc(var(--film-mark-clear) + var(--space-4)); /* 32 */
   /* Between two strips of the cut film (wide screens), and from the vlog
      above to the film (it belongs to the vlog: closer than --space-entry). */
   --film-strip-gap: var(--space-4);

@@ -20,7 +20,10 @@
 // click opens the image file without JS. Accessible name "Bild n von N
 // vergrößern", plus ": Ort" once the place is real (never a TODO(content)).
 // Frame numbers and the readout line are aria-hidden: the names carry it.
-// Keyboard focus: the focus ring plus the viewfinder's corner marks.
+// Keyboard focus: the focus ring plus the viewfinder's corner marks; the
+// numbers keep --film-mark-clear from every frame, so neither touches them.
+// Only the count is a measured value (mono); the hint is plain text (CLAUDE.md:
+// no mono for anything else).
 import { Image, getImage } from "astro:assets";
 import Viewfinder from "./Viewfinder.astro";
 import { gallery } from "../data/gallery";
@@ -56,11 +59,13 @@ const frames = await Promise.all(
 );
 
 // Rendered width of a frame per layout (approximate; picks the srcset
-// candidate): the 12 columns split into frames, minus bars and edges.
+// candidate): the 12 columns split into frames, minus bars and edges. The
+// phone condition comes first and is the CSS one below, word for word
+// (max-width: 40rem, inclusive), so both switch at the same width.
 const sizes = [
+  "(max-width: 40rem) calc(100vw - 6rem)",
   `(min-width: 64rem) calc(min(100vw, 90rem) / ${colsWide} - 3rem)`,
-  `(min-width: 40rem) calc(100vw / ${colsMid} - 3rem)`,
-  "calc(100vw - 6rem)",
+  `calc(100vw / ${colsMid} - 3rem)`,
 ].join(", ");
 ---
 
@@ -91,9 +96,9 @@ const sizes = [
       </li>
     ))}
   </ol>
-  <p class="film__readout readout" aria-hidden="true">
-    <span>{pad(total)} Bilder · dieselbe Reise</span>
-    <span>Bild antippen zum Vergrößern</span>
+  <p class="film__readout" aria-hidden="true">
+    <span class="readout">{pad(total)} Bilder</span>
+    <span class="film__hint">Bild antippen zum Vergrößern</span>
   </p>
 </div>
 
@@ -192,10 +197,12 @@ const sizes = [
     opacity: 1;
   }
 
+  /* Starts --film-mark-clear below the frame: clear of its focus marks and
+     ring (and, on a phone, of the next frame's, see row-gap below). */
   .film__number {
-    display: flex;
-    align-items: center;
-    min-block-size: var(--film-print-band);
+    display: block;
+    block-size: var(--film-print-band);
+    padding-block-start: var(--film-mark-clear);
     color: var(--color-film-print);
   }
 
@@ -203,9 +210,16 @@ const sizes = [
   .film__readout {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
     margin: var(--space-3) var(--space-gutter) 0 0;
+  }
+
+  .film__hint {
+    font-size: var(--font-size-small);
+    font-weight: var(--weight-body);
+    color: var(--color-muted);
   }
 
   /* Breakpoint literal: CSS does not allow custom properties in @media
@@ -228,7 +242,8 @@ const sizes = [
     .film__strip {
       grid-template-columns: minmax(0, 1fr);
       grid-auto-rows: auto;
-      row-gap: 0;
+      /* Below a frame's number, room for the next frame's focus marks. */
+      row-gap: var(--film-mark-clear);
       padding: var(--film-bar) var(--film-band) var(--film-leader);
       border: var(--line-hair) solid var(--color-film-edge);
       background-image: var(--film-hole-tile), var(--film-hole-tile);

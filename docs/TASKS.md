@@ -1459,6 +1459,11 @@ Streifen und Monitor bringen. Grundlage: `impeccable/reference/animate.md` und
    folgt das Bild dem Finger (`transform` direkt am Element, nicht über eine geerbte
    Custom Property) und schnappt sonst mit `--ease-out` zurück.
 6. Neue Tokens nur, wo keine bestehende Dauer oder Kurve passt.
+7. Ergänzung 2026-11-05 (Hinweis 1 aus der Abnahme von Schritt 31): Die Messwert-Zeile
+   unter dem Streifen bleibt immer einzeilig — Nummer/Anzahl und Hinweis teilen sich
+   denselben Platz, solange ein Ort angezeigt wird, tritt der Hinweis zurück (unsichtbar,
+   Zeile bleibt), und ein Ort, der breiter ist als die Zeile, endet mit Auslassungspunkten;
+   so ändert Hover oder Fokus nie die Höhe und nichts darunter verschiebt sich.
 
 **Grenzen:**
 - `prefers-reduced-motion: reduce` schaltet alle Punkte oben ab. Dimmen, Rahmen und
@@ -1480,4 +1485,4 @@ Streifen und Monitor bringen. Grundlage: `impeccable/reference/animate.md` und
 - CLS 0, Konsole leer, nur eigene Domain. Zum Schluss den Diff am Maßstab von
   `review-animations` (emilkowalski) prüfen: Urteil „Approve“.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-05, 2. Prüfrunde), Commit siehe Git-Log ("Step 32")

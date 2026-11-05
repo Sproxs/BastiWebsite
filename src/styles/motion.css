@@ -23,7 +23,19 @@
  *               ([data-sharpen])
  * Elsewhere: the sliding frame in the header navigation and the timecode
  * (Header.astro), the poster hover (VideoEmbed.astro), the shutter on a
- * theme switch (ThemeToggle.astro).
+ * theme switch (ThemeToggle.astro), the light table and press on the film
+ * strip (FilmStrip.astro), stepping and swiping in the monitor (film.ts).
+ *
+ * Film strip and monitor (docs/TASKS.md Schritt 32):
+ *   run-in      from 40rem on each strip of the travel photos is pulled in
+ *               once from the right as it scrolls into view (film
+ *               transport); not on a phone, where scrolling down is the
+ *               transport already (.film__cell)
+ *   monitor     the photo grows out of its frame in the strip into the
+ *               monitor and goes back into the frame of the photo shown
+ *               last (view transition started by film.ts, shared element
+ *               "film-photo", html[data-film-transition]); without view
+ *               transitions the dialog fades in and out instead
  *
  * The authored moment from Schritt 11 stays: the viewfinder marks around each
  * poster close into a frame while the poster is fully in view, and open
@@ -135,6 +147,17 @@
       transform: scaleX(0);
     }
     to {
+      transform: none;
+    }
+  }
+
+  @keyframes motion-film-run-in {
+    from {
+      opacity: var(--motion-opacity-from);
+      transform: translateX(var(--film-run-in));
+    }
+    to {
+      opacity: 1;
       transform: none;
     }
   }
@@ -410,6 +433,106 @@
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(root);
+    }
+
+    /* Film strip run-in (cut film only; the phone breakpoint, inclusive,
+       is FilmStrip.astro's). Every frame of a strip has the same view
+       progress, so the strip moves as one piece: no stagger. Each frame
+       carries its own piece of film, so the carrier and the holes travel
+       too; the list clips sideways. Keyboard focus inside a frame: final
+       state at once, as for the reveals above. Without support for
+       scroll-driven animations the strip simply stands. */
+    @media not all and (max-width: 40rem) {
+      html:not([data-motion="io"]) .film__cell {
+        animation-name: motion-film-run-in;
+        animation-timing-function: var(--ease-out);
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: var(--film-run-in-start) var(--film-run-in-end);
+      }
+
+      html:not([data-motion="io"]) .film__cell:focus-within {
+        animation: none;
+      }
+    }
+  }
+
+  /* ---------- Monitor: view transition (film.ts) ---------- */
+  /* Only while film.ts runs one (html[data-film-transition]); film.ts
+     starts none with reduced motion. The photo (shared element) and the
+     crossfade of the rest share one curve and length: 300ms out of the
+     strip, 200ms back. */
+  html[data-film-transition]::view-transition-group(*),
+  html[data-film-transition]::view-transition-old(*),
+  html[data-film-transition]::view-transition-new(*) {
+    animation-duration: var(--duration-monitor-open);
+    animation-timing-function: var(--ease-out);
+  }
+
+  html[data-film-transition="close"]::view-transition-group(*),
+  html[data-film-transition="close"]::view-transition-old(*),
+  html[data-film-transition="close"]::view-transition-new(*) {
+    animation-duration: var(--duration-monitor-close);
+  }
+
+  /* Transform and opacity only (film.ts, onlyTransform): the photo's group
+     keeps one size, the larger of its two boxes, and is scaled from its
+     corner; old and new fill it exactly (both 3:2), so no rounding of the
+     aspect shows. The blend of a pair, which the browser animates, is set
+     here instead; a snapshot without a partner keeps the normal blend. */
+  html[data-film-morph]::view-transition-group(film-photo) {
+    width: var(--film-morph-width);
+    height: var(--film-morph-height);
+    transform-origin: 0 0;
+  }
+
+  html[data-film-morph]::view-transition-old(film-photo),
+  html[data-film-morph]::view-transition-new(film-photo) {
+    block-size: 100%;
+  }
+
+  html[data-film-transition]::view-transition-old(*),
+  html[data-film-transition]::view-transition-new(*) {
+    mix-blend-mode: plus-lighter;
+  }
+
+  html[data-film-transition]::view-transition-old(*):only-child,
+  html[data-film-transition]::view-transition-new(*):only-child {
+    mix-blend-mode: normal;
+  }
+
+  /* Without view transitions: the dialog (and its backdrop) fades in, and,
+     where the top layer can be kept for it (overlay), fades out faster. */
+  @supports not (view-transition-name: none) {
+    .monitor[open],
+    .monitor[open]::backdrop {
+      transition: opacity var(--duration-monitor-open) var(--ease-out);
+    }
+
+    @supports (overlay: auto) {
+      .monitor,
+      .monitor::backdrop {
+        opacity: 0;
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--duration-monitor-close);
+        transition-timing-function: var(--ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      .monitor[open],
+      .monitor[open]::backdrop {
+        opacity: 1;
+        transition-duration: var(--duration-monitor-open);
+      }
+    }
+
+    /* Last: same specificity as the open state above, which it must
+       override for the first frame. */
+    @starting-style {
+      .monitor[open],
+      .monitor[open]::backdrop {
+        opacity: 0;
+      }
     }
   }
 

@@ -432,7 +432,7 @@
   --motion-boot-delay-claim: 750ms;
   --motion-boot-delay-rec: 1400ms;
   /* Blur stays bounded (STANDARDS: under 20px), text and lines only, never
-     images. The power-on blur scales with the text it softens (em): about
+     images (one exception: the monitor's photo change, see below). The power-on blur scales with the text it softens (em): about
      15px on the 96px name, 8px on the claim. */
   --motion-blur-boot: 0.16em;
   --motion-blur-heading: 4px;
@@ -457,6 +457,24 @@
   /* Theme-switch shutter: about 350ms, exit faster than entrance. */
   --duration-shutter-close: 200ms;
   --duration-shutter-open: 150ms;
+  /* Film strip and monitor (FilmStrip.astro, film.ts, Schritt 32).
+     Run-in from 40rem on: each strip is pulled in from the right by two
+     perforation pitches while it enters the viewport (scroll-bound). */
+  --film-run-in: calc(2 * var(--film-hole-pitch)); /* 40 */
+  --film-run-in-start: entry 0%;
+  --film-run-in-end: entry 100%;
+  /* Light table: the photos not under the pointer step back to the level
+     of the mini film's frames that are not shown. */
+  --film-dim: var(--monitor-thumb-dim);
+  /* The photo grows out of the strip into the monitor (view transition,
+     overlay range) and goes back faster than it came. Without view
+     transitions the dialog only fades, with the same two durations. */
+  --duration-monitor-open: 300ms;
+  --duration-monitor-close: 200ms;
+  /* Stepping by click or swipe: the photo shown dissolves into the next
+     with a light blur (STANDARDS "blur to mask a crossfade", --duration-fast);
+     the one place a photo is blurred, only for that moment. */
+  --motion-blur-photo: 4px;
   /* Header timecode HH:MM:SS:FF, derived from the scroll position. */
   --motion-timecode-fps: 25;
   --motion-timecode-px-per-frame: 2;

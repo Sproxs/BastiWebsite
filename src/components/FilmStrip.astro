@@ -2,17 +2,17 @@
 // Film strip at the travel vlog (docs/TASKS.md Schritt 30, concept:
 // docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md):
 // the travel photos as evidence, right after the vlog in the Werkschau
-// (Werkschau.astro decides the place). Static: no script, no motion here.
+// (Werkschau.astro decides the place). The strip itself needs no script.
 //
 // One DOM for every width: a single ordered list of N frames is a grid; the
 // strips are cut by CSS only. From 64rem on at most MAX_WIDE frames per strip,
 // from 40rem at most MAX_MID, evenly split (strips = ceil(N / max), frames
 // per strip = ceil(N / strips)); the build computes both column counts and
 // hands them to CSS. The film carrier, its edge and the perforation are
-// background layers of the list, repeated once per strip (every strip has the
-// same height, every frame the same size), so a shorter last strip simply
-// ends in empty film and the film runs on to the right edge of the page
-// container (one --space-gutter past the 12 columns). Frame size comes from
+// background layers behind the frames (every strip has the same height,
+// every frame the same size), so a shorter last strip simply ends in empty
+// film and the film runs on to the right edge of the page container (one
+// --space-gutter past the 12 columns). Frame size comes from
 // the width of the 12 columns. Below 40rem: one vertical strip, one frame per
 // row, perforation left and right, the number in the bar below each frame.
 //
@@ -29,6 +29,18 @@
 // instead (PhotoMonitor.astro, rendered once here), and while a frame is
 // hovered or focused the readout line shows its number (mono) and its place
 // (plain text, only once it is real: data-place on the link), else the count.
+// Number and hint share one line: while a place is shown the hint makes room
+// for it, so the line never wraps and nothing below it moves.
+//
+// Motion (Schritt 32): from 40rem on every strip is pulled in once from the
+// right as it scrolls into view (motion.css, "Film strip"). The film is cut
+// by CSS only, so each frame carries its own piece of film (the carrier, the
+// holes, the bar before it; the last frame of a strip also the run-out) and
+// all frames of a strip move as one. Which column a frame sits in and
+// whether it ends a strip is computed here for both cuts (--film-col-*,
+// --film-tail-*). With a fine pointer the other photos dim while one is
+// hovered (light table) and the hovered one gets its corner marks; a press
+// contracts the frame a little.
 import { Image, getImage } from "astro:assets";
 import Viewfinder from "./Viewfinder.astro";
 import PhotoMonitor from "./PhotoMonitor.astro";
@@ -53,6 +65,23 @@ const colsMid = perStrip(MAX_MID);
 
 const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 const pad = (value: number) => String(value).padStart(2, "0");
+
+// Place of frame `index` in a cut of `cols` frames per strip: its column and
+// whether it is the last frame of its strip (1) or not (0).
+const cut = (index: number, cols: number) => ({
+  col: index % cols,
+  tail: index % cols === cols - 1 || index === total - 1 ? 1 : 0,
+});
+const cellStyle = (index: number): string => {
+  const wide = cut(index, colsWide);
+  const mid = cut(index, colsMid);
+  return [
+    `--film-col-wide: ${wide.col}`,
+    `--film-tail-wide: ${wide.tail}`,
+    `--film-col-mid: ${mid.col}`,
+    `--film-tail-mid: ${mid.tail}`,
+  ].join("; ");
+};
 
 const frames = await Promise.all(
   photos.map(async (photo, index) => {
@@ -87,7 +116,7 @@ const sizes = [
 >
   <ol class="film__strip">
     {frames.map(({ photo, href, place, label }, index) => (
-      <li class="film__cell">
+      <li class="film__cell" style={cellStyle(index)}>
         <a
           class="film__frame"
           href={href}
@@ -142,10 +171,10 @@ const sizes = [
   }
 
   /* Cut film (40rem and up). One row per strip, all rows the same height:
-     perforation band, frame, number band, perforation band. The film's
-     layers repeat every row plus the gap between strips (--film-period):
-     the square holes (a conic quadrant, the page colour), the left edge and
-     the carrier with its top and bottom edges. */
+     perforation band, frame, number band, perforation band. The list is
+     only the grid; it clips sideways, so a strip being pulled in from the
+     right (motion.css) never widens the page. An isolated stacking context:
+     the film behind each frame (below) stays behind every frame. */
   .film__strip {
     --film-cols: var(--film-cols-mid);
     --film-content: calc(100cqi - var(--space-gutter));
@@ -154,7 +183,6 @@ const sizes = [
       2 * var(--film-band) + var(--film-print-band) + var(--film-cell) *
         var(--film-ratio-h) / var(--film-ratio-w)
     );
-    --film-period: calc(var(--film-row) + var(--film-strip-gap));
     --film-hole-tile: conic-gradient(
       at var(--film-hole) var(--film-hole),
       transparent 75%,
@@ -168,34 +196,73 @@ const sizes = [
     margin: 0;
     padding: 0 0 0 var(--film-bar);
     list-style: none;
-    background-image:
-      var(--film-hole-tile), var(--film-hole-tile),
-      linear-gradient(var(--color-film-edge) var(--film-row), transparent 0),
-      linear-gradient(
-        var(--color-film-edge) var(--line-hair),
-        var(--color-film) 0 calc(var(--film-row) - var(--line-hair)),
-        var(--color-film-edge) 0 var(--film-row),
-        transparent 0
-      );
-    background-size:
-      var(--film-hole-pitch) var(--film-period),
-      var(--film-hole-pitch) var(--film-period),
-      var(--line-hair) var(--film-period),
-      100% var(--film-period);
-    background-position:
-      var(--film-perf-inset) var(--film-perf-inset),
-      var(--film-perf-inset)
-        calc(var(--film-row) - var(--film-perf-inset) - var(--film-hole)),
-      0 0,
-      0 0;
-    background-repeat: repeat, repeat, repeat-y, repeat-y;
+    overflow-x: clip;
+    isolation: isolate;
   }
 
+  /* Column and strip end of this frame in the current cut (set per frame
+     by the build, see above). */
   .film__cell {
+    --film-col: var(--film-col-mid);
+    --film-tail: var(--film-tail-mid);
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
     padding-block-start: var(--film-band);
+  }
+
+  /* A hovered or focused frame above its neighbours: their film (which
+     overlaps the bar between them) never covers its marks or focus ring. */
+  .film__cell:hover,
+  .film__cell:focus-within {
+    z-index: 1;
+  }
+
+  /* The frame's piece of film, behind it: from the bar before it to its
+     right edge (one hairline further, so no seam shows), for the last frame
+     of a strip on to the end of the run-out. Its layers: the square holes
+     (a conic quadrant, the page colour) top and bottom, placed as if the
+     whole strip were one piece; the left film edge (first frame only); the
+     carrier with its top and bottom edges. */
+  .film__cell::before {
+    --film-step: calc(var(--film-cell) + var(--film-bar));
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: calc(-1 * var(--film-bar));
+    inset-inline-end: calc(
+      -1 *
+        (
+          var(--line-hair) + var(--film-tail) *
+            (
+              (var(--film-cols) - 1 - var(--film-col)) * var(--film-step) +
+                var(--space-gutter)
+            )
+        )
+    );
+    background-image:
+      var(--film-hole-tile), var(--film-hole-tile),
+      linear-gradient(var(--color-film-edge), var(--color-film-edge)),
+      linear-gradient(
+        var(--color-film-edge) var(--line-hair),
+        var(--color-film) 0 calc(100% - var(--line-hair)),
+        var(--color-film-edge) 0
+      );
+    background-size:
+      var(--film-hole-pitch) var(--film-hole),
+      var(--film-hole-pitch) var(--film-hole),
+      calc(clamp(0, 1 - var(--film-col), 1) * var(--line-hair)) 100%,
+      100% 100%;
+    background-position:
+      left calc(var(--film-perf-inset) - var(--film-col) * var(--film-step)) top
+        var(--film-perf-inset),
+      left calc(var(--film-perf-inset) - var(--film-col) * var(--film-step))
+        bottom var(--film-perf-inset),
+      0 0,
+      0 0;
+    background-repeat: repeat-x, repeat-x, no-repeat, no-repeat;
   }
 
   .film__frame {
@@ -222,6 +289,62 @@ const sizes = [
     opacity: 1;
   }
 
+  /* Light table, only with a fine pointer (on touch a tap would leave the
+     dimming behind): while one photo is under the pointer the others step
+     back, and the hovered frame gets its corner marks (inactive state). */
+  @media (hover: hover) and (pointer: fine) {
+    .film__strip:has(.film__frame:hover) .film__frame:not(:hover) .film__photo {
+      opacity: var(--film-dim);
+    }
+
+    .film__frame:hover :global(.viewfinder) {
+      opacity: 1;
+    }
+  }
+
+  /* The same with motion: the dimming eases both ways (a transition, so a
+     quick pass over the strip retargets instead of restarting); the marks
+     come in from slightly open and close onto the frame, as the poster's
+     marks do. Declared on the hover state only, so they leave at once. */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .film__photo {
+      transition: opacity var(--duration-fast) var(--ease-hover);
+    }
+
+    .film__frame :global(.viewfinder__corners) {
+      transform: scale(var(--motion-lock-scale));
+    }
+
+    .film__frame:hover :global(.viewfinder) {
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .film__frame:hover :global(.viewfinder__corners) {
+      transform: none;
+      transition: transform var(--duration-fast) var(--ease-out);
+    }
+  }
+
+  /* Keyboard focus: the marks stand at once (no motion on keyboard
+     actions). After the hover rules: wins when both apply. */
+  .film__frame:focus-visible :global(.viewfinder),
+  .film__frame:focus-visible :global(.viewfinder__corners) {
+    transform: none;
+    transition: none;
+  }
+
+  /* Press: the frame contracts a little (scale 0.97, --duration-fast,
+     --ease-out), on every pointer. */
+  @media (prefers-reduced-motion: no-preference) {
+    .film__frame {
+      transition: transform var(--duration-fast) var(--ease-out);
+    }
+
+    .film__frame:active {
+      transform: scale(var(--motion-press-scale));
+    }
+  }
+
   /* Starts --film-mark-clear below the frame: clear of its focus marks and
      ring (and, on a phone, of the next frame's, see row-gap below). */
   .film__number {
@@ -231,23 +354,37 @@ const sizes = [
     color: var(--color-film-print);
   }
 
-  /* Below the film, within the 12 columns (not in the run-out). */
+  /* Below the film, within the 12 columns (not in the run-out). One line,
+     always: number (or count) and hint share the same grid cell, one at the
+     start, one at the end, neither wraps. While a place is shown the hint
+     makes room (hidden, it keeps its line) and the status may take the
+     whole width; a place longer than that is cut with an ellipsis (it is in
+     the frame's accessible name in full). So hovering or focusing a frame
+     never changes the line's height and nothing below it moves. */
   .film__readout {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
     margin: var(--space-3) var(--space-gutter) 0 0;
+    white-space: nowrap;
   }
 
+  .film__status,
+  .film__hint {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  /* The line's own size is the small text's, so the mono count sits in the
+     same line box as before. */
   .film__status {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
+    overflow: hidden;
+    font-size: var(--font-size-small);
+    text-overflow: ellipsis;
   }
 
   .film__place {
+    margin-inline-start: var(--space-2);
     font-size: var(--font-size-small);
     color: var(--color-muted);
   }
@@ -257,9 +394,14 @@ const sizes = [
   }
 
   .film__hint {
+    justify-self: end;
     font-size: var(--font-size-small);
     font-weight: var(--weight-body);
     color: var(--color-muted);
+  }
+
+  .film__status:has(.film__place:not(:empty)) + .film__hint {
+    visibility: hidden;
   }
 
   /* Breakpoint literal: CSS does not allow custom properties in @media
@@ -267,6 +409,11 @@ const sizes = [
   @media (min-width: 64rem) {
     .film__strip {
       --film-cols: var(--film-cols-wide);
+    }
+
+    .film__cell {
+      --film-col: var(--film-col-wide);
+      --film-tail: var(--film-tail-wide);
     }
   }
 
@@ -299,6 +446,11 @@ const sizes = [
 
     .film__cell {
       padding-block-start: 0;
+    }
+
+    /* One piece of film for the whole strip (the list above). */
+    .film__cell::before {
+      content: none;
     }
 
     .film__readout {

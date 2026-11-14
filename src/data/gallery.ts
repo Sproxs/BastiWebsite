@@ -7,8 +7,8 @@
 // ausgewählt (Doppelung und ein Foto mit erkennbaren fremden Personen raus,
 // Polaroid-Ränder abgeschnitten). Format im Streifen 3:2: andere Formate
 // werden per `object-fit: cover` beschnitten, `focus` wählt den Ausschnitt.
-// Orte nur, wo sie sicher erkennbar sind; sonst TODO(content): Ort, bis Basti
-// sie bestätigt. Alt-Texte beschreiben, was auf dem Bild zu sehen ist.
+// Orte, wo sie erkennbar oder (auf Nutzerwunsch) vermutet sind; sonst
+// TODO(content): Ort. Alt-Texte beschreiben, was auf dem Bild zu sehen ist.
 import type { ImageMetadata } from "astro";
 import zuckerhut from "../assets/gallery/01-zuckerhut.jpg";
 import corcovadoBlick from "../assets/gallery/02-corcovado-blick.jpg";
@@ -54,13 +54,15 @@ export const gallery: Gallery = {
     },
     {
       image: palmenallee,
-      place: unknownPlace,
+      // Vermutet (Nutzerfreigabe 2026-11-14), von Basti zu bestätigen.
+      place: "Rio de Janeiro",
       alt: "Allee aus hohen Königspalmen, von unten in den blauen Himmel fotografiert",
       focus: "50% 35%",
     },
     {
       image: promenade,
-      place: unknownPlace,
+      // Vermutet (Nutzerfreigabe 2026-11-14), von Basti zu bestätigen.
+      place: "Viña del Mar",
       alt: "Palmen und helle Gebäude hinter einer mit Graffiti bemalten Ufermauer an einem Fluss",
     },
     {

@@ -473,7 +473,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
 | Projekte | Jahr je Projekt (Titel, Poster, Embed-URL der drei YouTube-Videos gesetzt am 2026-11-14; Rolle entfällt) | Werkschau |
 | Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
-| Reisefotos (Werkschau) | Ortsname für 8 von 10 Fotos (Fotos geliefert 2026-11-14; nur die beiden Rio-Motive sind sicher erkennbar und eingetragen) | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |
+| Reisefotos (Werkschau) | Ortsname für Foto 05–10 (Fotos geliefert 2026-11-14; 01–02 Rio sicher erkannt, 03 Rio und 04 Viña del Mar nur vermutet — von Basti bestätigen lassen) | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |
 | Kontakt | E-Mail-Adresse | Kontakt-Sektion |
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |
 | Rechtliches | Impressumsangaben (Name, Anschrift, Kontakt nach § 5 TMG) | `impressum.astro` |

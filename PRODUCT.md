@@ -49,7 +49,7 @@ professionell"), nicht eine fertige künstlerische Handschrift behaupten.
 Bestätigte Arbeiten: drei YouTube-Videos in der Werkschau (Titel, Poster und Embed-URL
 gesetzt am 2026-11-14, Jahr fehlt noch). Ein Reisevlog wird nicht gezeigt
 (Nutzerentscheidung 2026-11-14). Stattdessen belegen Reisefotos (6–10 Stück, noch ohne
-Dateien, Orte und Alt-Texte) als Filmstreifen in „Über mich“, dass er dort war.
+Dateien, Orte und Alt-Texte) als Filmstreifen in der Werkschau unter den Videos, dass er dort war.
 Alle weiteren Inhalte (Name, Bio, Timeline, Kontakt) fehlen
 noch und sind im Platzhalter-Register von `CLAUDE.md` geführt. Nichts davon darf
 erfunden werden.

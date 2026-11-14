@@ -223,7 +223,7 @@
   --nav-observer-margin: -35% 0px -64% 0px;
 
   /* ---------- Film strip (FilmStrip.astro, Schritt 30) ---------- */
-  /* The travel photos as a strip of film below the biography. Square
+  /* The travel photos as a strip of film below the videos. Square
      perforation holes (radius 0) in a band along each long edge, frames
      3:2 with a narrow bar between them, the frame number in the edge below
      each frame. The bar stays wider than --viewfinder-offset, so the marks
@@ -239,11 +239,10 @@
   --film-bar: var(--space-4); /* between two frames, and before the first */
   /* Frame numbers below each frame: the clearance, then one label line. */
   --film-print-band: calc(var(--film-mark-clear) + var(--space-4)); /* 32 */
-  /* Between two strips of the cut film (wide screens). */
+  /* Between two strips of the cut film (wide screens). The gap from the
+     last video above to the film is the works list's row gap
+     (--space-entry), no token of its own. */
   --film-strip-gap: var(--space-4);
-  /* From the biography above to the film: it belongs to the biography, so
-     clearly less than --space-section (at least 64). */
-  --film-gap-bio: var(--space-7); /* 48 */
   /* Empty film at the end of the single strip on a phone. */
   --film-leader: var(--space-7);
   --film-ratio-w: 3;

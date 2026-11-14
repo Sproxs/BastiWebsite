@@ -4,11 +4,7 @@
 // offset here on purpose: the "Sucher" grid breaks only in a few deliberate
 // places (hero claim, Werkschau, Kontakt), not in every section. The portrait
 // is optional and currently empty (src/data/about.ts), so nothing is rendered
-// for it. The travel photos follow the biography as a film strip
-// (FilmStrip.astro): evidence that he was really there, so they belong to the
-// person, not to the Werkschau. An element of its own across all 12 columns,
-// without a heading; its readout line under the film is its only caption.
-import FilmStrip from "../components/FilmStrip.astro";
+// for it.
 import { about } from "../data/about";
 import { sections } from "../data/sections";
 ---
@@ -24,7 +20,6 @@ import { sections } from "../data/sections";
   <p class="about__bio" data-reveal="rise">
     {about.bio}
   </p>
-  <FilmStrip />
 </section>
 
 <style>

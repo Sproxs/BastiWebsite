@@ -4,12 +4,18 @@
 // between a left and an offset right position on the shared 12-column grid,
 // with generous space between them (this is the airy section; Lebenslauf is
 // the dense one). Alternation is cyclic (odd/even), so it keeps working for
-// the 3-6 projects the data model allows (counted per <article>).
+// the 3-6 projects the data model allows (counted per <article>, so the film
+// strip after the works never shifts it). The travel photos follow the last
+// work as a film strip (FilmStrip.astro): a fixed place at the end, tied to
+// no project, as an element of its own across all 12 columns, without a
+// heading (its readout line under the film is its only caption). No own
+// navigation entry, the navigation keeps four targets.
 //
 // Poster images run through astro:assets: project.poster is a static import
 // from src/assets/ (see src/data/projects.ts).
 import { projects } from "../data/projects";
 import VideoEmbed from "../components/VideoEmbed.astro";
+import FilmStrip from "../components/FilmStrip.astro";
 import { sections } from "../data/sections";
 
 // Measured values for the poster hover line (VideoEmbed): only real values,
@@ -41,6 +47,7 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
         </VideoEmbed>
       </article>
     ))}
+    <FilmStrip />
   </div>
 </section>
 

@@ -1603,3 +1603,39 @@ den Monitor (inkl. View Transition), Navigation/`aria-current` stimmt weiter, Ko
 nur eigene Domain; reduzierte Bewegung ohne Animation.
 
 **Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 35")
+
+## 36 — Reisefotos unter die Videos
+
+**Zweck:** Nutzerentscheidung 2026-11-14 (nach Schritt 35): Die Reisefotos gehören doch
+nicht nach „Über mich“, sondern unter die Videos der Werkschau. Weiterhin ohne Vlog-Bezug
+und ohne eigene Überschrift.
+
+**Umfang:**
+1. `src/sections/UeberMich.astro`: `<FilmStrip />` und den Kommentar dazu wieder entfernen.
+2. `src/sections/Werkschau.astro`: `<FilmStrip />` nach dem letzten Werk, als eigenes
+   Grid-Element über alle 12 Spalten der Werkschau-Liste (fester Platz am Ende, keine
+   Zuordnung zu einem Projekt). Die Links/Rechts-Abwechslung zählt weiter nur
+   `<article>`. Kommentare anpassen.
+3. `src/components/FilmStrip.astro` und `src/styles/tokens.css`: `--film-gap-bio`
+   ersetzen. Der Streifen steht als eigener Block unter den Videos, mit dem normalen
+   Abstand zwischen zwei Werken (`--space-entry`, also kein zusätzlicher
+   `margin-block-start`), damit er nicht wie ein Anhang des letzten Videos wirkt.
+   Kommentare anpassen.
+4. `src/data/gallery.ts`, `CLAUDE.md` (Platzhalter-Register „Reisefotos (Über mich)“ →
+   „Reisefotos (Werkschau)“, „Betrifft“ → „Werkschau, Filmstreifen“), `PRODUCT.md`,
+   `.impeccable/surfaces/src-pages-index-astro.md` (STORY) und die Notiz im Spec
+   `docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md` auf den
+   neuen Platz umstellen.
+
+**Grenzen:** Wie Schritt 35: Bewegung, Monitor, Tastatur-/Wischlogik unverändert, `sizes`
+nur nachziehen, falls sich die Breite ändert. Keine neuen Farben, nur Tokens. Keine
+Inhalte erfinden.
+
+**Gate:** Build ohne Warnungen, `npx astro check`, `npx prettier --check src`;
+`grep -rni "vlog\|relatedProjectId\|film-gap-bio" src` ohne Treffer; Browser bei
+1440/1024/360 px, hell/dunkel: Filmstreifen direkt nach dem dritten Video in der Werkschau,
+„Über mich“ ohne Streifen, Werkschau-Abwechslung intakt, kein horizontaler Scroll, Klick
+auf ein Foto öffnet den Monitor (inkl. View Transition), `aria-current` stimmt, Konsole
+leer, nur eigene Domain; reduzierte Bewegung ohne Animation.
+
+**Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 36")

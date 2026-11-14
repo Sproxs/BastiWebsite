@@ -1,8 +1,8 @@
 // TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Reisefotos
-// (Über mich)". 6–10 Reisefotos (Konzept:
+// (Werkschau)". 6–10 Reisefotos (Konzept:
 // docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md). Sie
-// belegen, dass Basti wirklich dort war, und stehen deshalb als Filmstreifen
-// in "Über mich" direkt nach der Biografie (FilmStrip.astro). Bis zur
+// belegen, dass Basti wirklich dort war, und stehen als Filmstreifen in der
+// Werkschau unter den Videos, nach dem letzten Werk (FilmStrip.astro). Bis zur
 // Lieferung zeigen alle Einträge dasselbe, klar generische Platzhalterbild. Ein
 // echtes Foto wird hier statisch importiert und als `image` gesetzt; Format 3:2
 // (alle Bilder im Streifen sind gleich groß, andere Formate werden per

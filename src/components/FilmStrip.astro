@@ -1,8 +1,8 @@
 ---
-// Film strip of the travel photos (docs/TASKS.md Schritte 30 and 35, concept:
-// docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md):
-// evidence that Basti was really there, right after the biography in
-// "Über mich" (UeberMich.astro). The strip itself needs no script.
+// Film strip of the travel photos (docs/TASKS.md Schritte 30, 35 and 36,
+// concept: docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md):
+// evidence that Basti was really there, below the videos of the Werkschau
+// (Werkschau.astro, after the last work). The strip itself needs no script.
 //
 // One DOM for every width: a single ordered list of N frames is a grid; the
 // strips are cut by CSS only. From 64rem on at most MAX_WIDE frames per strip,
@@ -157,15 +157,16 @@ const sizes = [
 </div>
 
 <style>
-  /* A grid item of "Über mich" (UeberMich.astro) across all 12 columns,
+  /* A grid item of the works list (Werkschau.astro) across all 12 columns,
      running one gutter past them on the right: to the edge of the page
-     container, not of the viewport. Close below the biography (the section
-     has no row gap), so it reads as part of it. An inline-size container:
-     the frame size is computed from its width. */
+     container, not of the viewport. No margin above: the row gap of the list
+     (--space-entry, the gap between two works) sets it apart from the last
+     video, so it reads as a block of its own, not as an appendix to that
+     video. An inline-size container: the frame size is computed from its
+     width. */
   .film {
     grid-column: 1 / -1;
     min-width: 0;
-    margin-block-start: var(--film-gap-bio);
     margin-inline-end: calc(-1 * var(--space-gutter));
     container-type: inline-size;
   }

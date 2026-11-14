@@ -473,9 +473,9 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
 | Projekte | Jahr je Projekt (Titel, Poster, Embed-URL der drei YouTube-Videos gesetzt am 2026-11-14; Rolle entfällt) | Werkschau |
 | Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
-| Reisefotos (Über mich) | 6–10 Reisefotos (3:2, statischer Import in `src/data/gallery.ts`; bis dahin `src/assets/gallery-placeholder.png`) | Über mich, Filmstreifen |
-| Reisefotos (Über mich) | Ortsname je Foto | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |
-| Reisefotos (Über mich) | Alt-Text je Foto | Filmstreifen |
+| Reisefotos (Werkschau) | 6–10 Reisefotos (3:2, statischer Import in `src/data/gallery.ts`; bis dahin `src/assets/gallery-placeholder.png`) | Werkschau, Filmstreifen |
+| Reisefotos (Werkschau) | Ortsname je Foto | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |
+| Reisefotos (Werkschau) | Alt-Text je Foto | Filmstreifen |
 | Kontakt | E-Mail-Adresse | Kontakt-Sektion |
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |
 | Rechtliches | Impressumsangaben (Name, Anschrift, Kontakt nach § 5 TMG) | `impressum.astro` |

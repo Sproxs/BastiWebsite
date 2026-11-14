@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-14 (Reisefotos eingepflegt: 10 echte Fotos im Filmstreifen)
+Letzte Aktualisierung: 2026-11-14 (Schritt 37 fertig: Filmstreifen läuft rechts aus und links wieder ein, Film endet mit Filmkante)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -101,6 +101,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 | 34 — Monitor: sichtbare Knöpfe „Vorheriges/Nächstes Bild“ | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 34" |
 | 35 — Reisefotos in „Über mich“, ohne Reisevlog | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 35" |
 | 36 — Reisefotos unter die Videos | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 36" |
+| 37 — Filmstreifen: Einlauf von links ab dem zweiten Streifen, Filmkante am Ende | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 37" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -379,6 +380,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 37) Filmstreifen: `.film` reicht jetzt links und rechts eine `--space-gutter` über die 12 Spalten (`--film-content` = 100cqi − 2 Gutter, Streifen-Padding links Gutter + Steg). Pro Bild und Schnitt `--film-col-*`, `--film-head-*` (Streifen nach dem ersten beginnt: Einlauf links ohne Kante), `--film-tail-*`, `--film-last-*` (Bild im letzten Streifen: Lochphase vom Ende her, `--film-span`), dazu `--film-end` (letztes Bild: Filmkante einen Steg nach den Spalten) und am `.film` `--film-solo-*` (nur ein Streifen: Löcher mittig per `mod()`). Lochlage prüfen per Rechnung aus `getComputedStyle(cell, '::before')` (left/right/backgroundPositionX), nicht per Pixel-Farbe. Fallstrick: Windows-Junction auf `node_modules` in einem Test-Worktree nie mit `Remove-Item` löschen (hängt an einer Rückfrage, Risiko für das Ziel) — `cmd /c rmdir <junction>` entfernt nur den Link.
 - (Schritt 34) Monitor-Bühne: `.monitor__stage` ist jetzt ein Grid `prev | screen | next`, der Size-Container ist `.monitor__screen` (nicht mehr die Bühne) — braucht `grid-template-rows: minmax(0, 1fr)`, sonst kollabiert die Zeile (Size-Containment = Inhaltshöhe 0). Unter 40 rem bekommt der Screen `aspect-ratio` 3:2, damit die Knöpfe direkt unter dem Foto sitzen. `package.json`/`package-lock.json` hatten am 2026-11-14 eine fremde, nicht committete Änderung (astro ^7.4.12, sitemap ^3.7.5) — nicht mit Schritt 34, aber auf Nutzerfreigabe mit Schritt 35 committet.
 - (Schritt 35) Der Filmstreifen ist Grid-Element der Über-mich-Sektion (`.film` mit `grid-column: 1 / -1`, Abstand `--film-gap-bio` = `--space-7`); `.about` hat keinen `row-gap`. Gemessen mit Bewegung 36 statt 48 px, weil die Biografie per `data-reveal="rise"` noch verschoben ist (Transform, kein Layout). `Project.id`/`.work[id]` bleiben als allgemeiner Anker, derzeit ungenutzt. Am 2026-11-14 arbeitete parallel eine zweite Sitzung im Repo (Schritt 34, YouTube-Videos) — vor Start immer `git status`/`git log` prüfen.
 - (Schritt 36) Nutzer hat den Platz nach Schritt 35 revidiert: Filmstreifen ist letztes Grid-Kind von `.works__list` (Wurzel `div`, stört `.work:nth-of-type` nicht), kein eigener Abstand mehr, `--film-gap-bio` gestrichen. Parallele Sitzungen committen hier mit (z. B. `1bab7b3` Autoplay nach Klick, inkl. CLAUDE.md-Regel) — fremde Änderungen nie mitcommitten, Diff von CLAUDE.md vor dem Commit prüfen.
@@ -489,6 +491,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-14 — Schritt 37: **BESTANDEN** (2. Prüfrunde). 1. Runde nicht bestanden (Prüfung lief gegen einen Zwischenstand): neue Endkante schnitt je nach Breite ein Perforationsloch an (641 px) bzw. Loch bündig an der Kante (1300 px) → Lochphase im letzten Streifen vom Ende her, Ein-Streifen-Film mittig per `mod()`. 2. Runde: Hinweis `@supports (width: mod(3px, 2px))` als px-Literal → auf `rem` geändert. Hinweise: ohne `mod()` fällt nur der Ein-Streifen-Film auf die Anfangsphase zurück; Rundung ±0,03 px gegenüber HEAD. Geprüft bei 360–1920 px und mit 1–7 Fotos (Worktree).
 
 2026-11-14 — Schritt 36: **BESTANDEN** (1. Prüfrunde), keine Befunde. Playwright 1440/1024/360 px, hell/dunkel, reduzierte Bewegung: Streifen direkt nach dem 3. Video, Abstand 128/96/64 px = `--space-entry`, „Über mich“ ohne Streifen, Abwechslung intakt, kein horizontaler Scroll, Monitor/View Transition, Konsole leer, nur eigene Domain.
 

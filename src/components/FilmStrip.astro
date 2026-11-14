@@ -12,7 +12,12 @@
 // background layers behind the frames (every strip has the same height,
 // every frame the same size), so a shorter last strip simply ends in empty
 // film and the film runs on to the right edge of the page container (one
-// --space-gutter past the 12 columns). Frame size comes from
+// --space-gutter past the 12 columns). Every strip after the first comes
+// back in from the left edge of the page container, without a film edge, as
+// if the film ran out on the right and in again on the left (Schritt 37);
+// only the first strip starts with the film's edge, and only the last one
+// ends with it: one bar after the end of the 12 columns, a shorter last strip
+// with empty film up to there. Frame size comes from
 // the width of the 12 columns. Below 40rem: one vertical strip, one frame per
 // row, perforation left and right, the number in the bar below each frame.
 //
@@ -37,8 +42,9 @@
 // by CSS only, so each frame carries its own piece of film (the carrier, the
 // holes, the bar before it; the last frame of a strip also the run-out) and
 // all frames of a strip move as one. Which column a frame sits in and
-// whether it ends a strip is computed here for both cuts (--film-col-*,
-// --film-tail-*). With a fine pointer the other photos dim while one is
+// whether it starts a strip after the first or ends one is computed here
+// for both cuts (--film-col-*, --film-head-*, --film-tail-*); the last frame
+// of all ends the film (--film-end). With a fine pointer the other photos dim while one is
 // hovered (light table) and the hovered one gets its corner marks; a press
 // contracts the frame a little.
 import { Image, getImage } from "astro:assets";
@@ -66,20 +72,31 @@ const colsMid = perStrip(MAX_MID);
 const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 const pad = (value: number) => String(value).padStart(2, "0");
 
-// Place of frame `index` in a cut of `cols` frames per strip: its column and
-// whether it is the last frame of its strip (1) or not (0).
+// Place of frame `index` in a cut of `cols` frames per strip: its column,
+// whether it is the first frame of a strip after the first (1, the film
+// comes in from the left there) or not (0), and whether it is the last
+// frame of its strip (1) or not (0).
 const cut = (index: number, cols: number) => ({
   col: index % cols,
+  head: index % cols === 0 && index > 0 ? 1 : 0,
   tail: index % cols === cols - 1 || index === total - 1 ? 1 : 0,
+  last: index >= (Math.ceil(total / cols) - 1) * cols ? 1 : 0,
 });
+// Whether a cut has a single strip only (it starts and ends the film).
+const solo = (cols: number): number => (total <= cols ? 1 : 0);
 const cellStyle = (index: number): string => {
   const wide = cut(index, colsWide);
   const mid = cut(index, colsMid);
   return [
     `--film-col-wide: ${wide.col}`,
+    `--film-head-wide: ${wide.head}`,
     `--film-tail-wide: ${wide.tail}`,
+    `--film-last-wide: ${wide.last}`,
     `--film-col-mid: ${mid.col}`,
+    `--film-head-mid: ${mid.head}`,
     `--film-tail-mid: ${mid.tail}`,
+    `--film-last-mid: ${mid.last}`,
+    `--film-end: ${index === total - 1 ? 1 : 0}`,
   ].join("; ");
 };
 
@@ -112,7 +129,12 @@ const sizes = [
   class="film"
   role="group"
   aria-label="Fotos von der Reise"
-  style={`--film-cols-wide: ${colsWide}; --film-cols-mid: ${colsMid}`}
+  style={[
+    `--film-cols-wide: ${colsWide}`,
+    `--film-cols-mid: ${colsMid}`,
+    `--film-solo-wide: ${solo(colsWide)}`,
+    `--film-solo-mid: ${solo(colsMid)}`,
+  ].join("; ")}
 >
   <ol class="film__strip">
     {frames.map(({ photo, href, place, label }, index) => (
@@ -158,8 +180,9 @@ const sizes = [
 
 <style>
   /* A grid item of the works list (Werkschau.astro) across all 12 columns,
-     running one gutter past them on the right: to the edge of the page
-     container, not of the viewport. No margin above: the row gap of the list
+     running one gutter past them on both sides: to the edges of the page
+     container, not of the viewport (right: the run-out of every strip;
+     left: the run-in of every strip after the first). No margin above: the row gap of the list
      (--space-entry, the gap between two works) sets it apart from the last
      video, so it reads as a block of its own, not as an appendix to that
      video. An inline-size container: the frame size is computed from its
@@ -167,7 +190,7 @@ const sizes = [
   .film {
     grid-column: 1 / -1;
     min-width: 0;
-    margin-inline-end: calc(-1 * var(--space-gutter));
+    margin-inline: calc(-1 * var(--space-gutter));
     container-type: inline-size;
   }
 
@@ -178,7 +201,8 @@ const sizes = [
      the film behind each frame (below) stays behind every frame. */
   .film__strip {
     --film-cols: var(--film-cols-mid);
-    --film-content: calc(100cqi - var(--space-gutter));
+    --film-solo: var(--film-solo-mid);
+    --film-content: calc(100cqi - 2 * var(--space-gutter));
     --film-cell: calc(var(--film-content) / var(--film-cols) - var(--film-bar));
     --film-row: calc(
       2 * var(--film-band) + var(--film-print-band) + var(--film-cell) *
@@ -195,7 +219,7 @@ const sizes = [
     column-gap: var(--film-bar);
     row-gap: var(--film-strip-gap);
     margin: 0;
-    padding: 0 0 0 var(--film-bar);
+    padding: 0 0 0 calc(var(--space-gutter) + var(--film-bar));
     list-style: none;
     overflow-x: clip;
     isolation: isolate;
@@ -205,7 +229,9 @@ const sizes = [
      by the build, see above). */
   .film__cell {
     --film-col: var(--film-col-mid);
+    --film-head: var(--film-head-mid);
     --film-tail: var(--film-tail-mid);
+    --film-last: var(--film-last-mid);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -222,29 +248,35 @@ const sizes = [
 
   /* The frame's piece of film, behind it: from the bar before it to its
      right edge (one hairline further, so no seam shows), for the last frame
-     of a strip on to the end of the run-out. Its layers: the square holes
-     (a conic quadrant, the page colour) top and bottom, placed as if the
-     whole strip were one piece; the left film edge (first frame only); the
-     carrier with its top and bottom edges. */
+     of a strip on to the end of the run-out; for the last frame of all
+     (--film-end) instead to one bar past the end of the 12 columns, where
+     the film ends. Its layers: the square holes (a conic quadrant, the page
+     colour) top and bottom, placed as if the whole strip were one piece;
+     the left film edge (first frame only); the right film edge (last frame
+     only); the carrier with its top and bottom edges. */
   .film__cell::before {
     --film-step: calc(var(--film-cell) + var(--film-bar));
     content: "";
     position: absolute;
     z-index: -1;
     inset-block: 0;
-    inset-inline-start: calc(-1 * var(--film-bar));
+    inset-inline-start: calc(
+      -1 * (var(--film-bar) + var(--film-head) * var(--space-gutter))
+    );
     inset-inline-end: calc(
       -1 *
         (
-          var(--line-hair) + var(--film-tail) *
+          (1 - var(--film-end)) * var(--line-hair) + var(--film-tail) *
             (
               (var(--film-cols) - 1 - var(--film-col)) * var(--film-step) +
-                var(--space-gutter)
+                (1 - var(--film-end)) * var(--space-gutter) + var(--film-end) *
+                var(--film-bar)
             )
         )
     );
     background-image:
       var(--film-hole-tile), var(--film-hole-tile),
+      linear-gradient(var(--color-film-edge), var(--color-film-edge)),
       linear-gradient(var(--color-film-edge), var(--color-film-edge)),
       linear-gradient(
         var(--color-film-edge) var(--line-hair),
@@ -254,16 +286,62 @@ const sizes = [
     background-size:
       var(--film-hole-pitch) var(--film-hole),
       var(--film-hole-pitch) var(--film-hole),
-      calc(clamp(0, 1 - var(--film-col), 1) * var(--line-hair)) 100%,
+      calc(
+          clamp(0, 1 - var(--film-col), 1) * (1 - var(--film-head)) *
+            var(--line-hair)
+        )
+        100%,
+      calc(var(--film-end) * var(--line-hair)) 100%,
       100% 100%;
+    /* The holes' phase: from the start of the film (the first strip's
+       edge), so the first hole sits --film-perf-inset after it. In the last
+       strip (not the first) from its end instead, so the last hole sits as
+       far before the end edge: that strip comes in without an edge on the
+       left, where the phase does not show. The film between the two edges is
+       --film-span plus a hole and two insets long; shifting the phase by it
+       counts the holes from the end. */
+    --film-span: calc(
+      var(--film-cols) * var(--film-step) + var(--film-bar) - 2 *
+        var(--film-perf-inset) - var(--film-hole)
+    );
+    --film-phase: calc(
+      var(--film-perf-inset) - var(--film-col) * var(--film-step) +
+        var(--film-head) * var(--space-gutter) + var(--film-last) *
+        (1 - var(--film-solo)) * var(--film-span)
+    );
     background-position:
-      left calc(var(--film-perf-inset) - var(--film-col) * var(--film-step)) top
-        var(--film-perf-inset),
-      left calc(var(--film-perf-inset) - var(--film-col) * var(--film-step))
-        bottom var(--film-perf-inset),
+      left var(--film-phase) top var(--film-perf-inset),
+      left var(--film-phase) bottom var(--film-perf-inset),
       0 0,
+      100% 0,
       0 0;
-    background-repeat: repeat-x, repeat-x, no-repeat, no-repeat;
+    background-repeat: repeat-x, repeat-x, no-repeat, no-repeat, no-repeat;
+  }
+
+  /* A film of a single strip has both edges: the holes are centred
+     between them, the same gap at either end. The gap stays between
+     --film-solo-min and that plus half a pitch, below a pitch minus a hole,
+     so no part of a further hole ever shows at an edge (needs mod();
+     without it the phase stays as at the start). */
+  @supports (width: mod(3rem, 2rem)) {
+    .film__cell::before {
+      --film-solo-min: calc(var(--film-hole-pitch) / 2 - var(--film-hole));
+      --film-solo-gap: calc(
+        var(--film-solo-min) +
+          mod(
+            var(--film-cols) * var(--film-step) + var(--film-bar) -
+              var(--film-hole) - 2 * var(--film-solo-min),
+            var(--film-hole-pitch)
+          ) /
+          2
+      );
+      --film-phase: calc(
+        var(--film-perf-inset) - var(--film-col) * var(--film-step) +
+          var(--film-head) * var(--space-gutter) + var(--film-last) *
+          (1 - var(--film-solo)) * var(--film-span) + var(--film-solo) *
+          (var(--film-solo-gap) - var(--film-perf-inset))
+      );
+    }
   }
 
   .film__frame {
@@ -381,7 +459,7 @@ const sizes = [
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: baseline;
-    margin: var(--space-3) var(--space-gutter) 0 0;
+    margin: var(--space-3) var(--space-gutter) 0;
     white-space: nowrap;
   }
 
@@ -425,11 +503,14 @@ const sizes = [
   @media (min-width: 64rem) {
     .film__strip {
       --film-cols: var(--film-cols-wide);
+      --film-solo: var(--film-solo-wide);
     }
 
     .film__cell {
       --film-col: var(--film-col-wide);
+      --film-head: var(--film-head-wide);
       --film-tail: var(--film-tail-wide);
+      --film-last: var(--film-last-wide);
     }
   }
 
@@ -439,7 +520,7 @@ const sizes = [
      Breakpoint literal: as in Werkschau.astro. */
   @media (max-width: 40rem) {
     .film {
-      margin-inline-end: 0;
+      margin-inline: 0;
     }
 
     .film__strip {
@@ -470,7 +551,7 @@ const sizes = [
     }
 
     .film__readout {
-      margin-inline-end: 0;
+      margin-inline: 0;
     }
   }
 </style>

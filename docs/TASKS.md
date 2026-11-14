@@ -1639,3 +1639,39 @@ auf ein Foto öffnet den Monitor (inkl. View Transition), `aria-current` stimmt,
 leer, nur eigene Domain; reduzierte Bewegung ohne Animation.
 
 **Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 36")
+
+## 37 — Filmstreifen: Einlauf von links ab dem zweiten Streifen
+
+**Zweck:** Nutzerwunsch 2026-11-14: Der obere Filmstreifen läuft rechts über den Rand
+hinaus; der nächste soll links vom Rand wieder hereinkommen, als liefe ein einziger Film
+weiter.
+
+**Umfang:**
+1. Ab 40 rem beginnt jeder Streifen nach dem ersten am linken Rand des Seiten-Containers
+   (eine `--space-gutter` vor den 12 Spalten, spiegelbildlich zum Auslauf rechts), ohne
+   Filmkante; Träger und Perforation laufen durch. Nur der erste Streifen beginnt mit der
+   Filmkante.
+2. Für beide Schnitte (breit/mittel) berechnet der Build pro Bild, ob es einen Streifen
+   nach dem ersten beginnt (`--film-head-wide`/`--film-head-mid`).
+3. Bildgrößen und -positionen, Messwert-Zeile und Telefon-Ansicht (unter 40 rem, ein
+   senkrechter Streifen) bleiben unverändert.
+4. Ergänzung (Nutzerentscheidung 2026-11-14): Der letzte Streifen läuft nicht mehr rechts
+   aus, sondern endet mit der Filmkante, einen Steg (`--film-bar`) nach dem Ende der 12
+   Spalten — spiegelbildlich zum Anfang des ersten Streifens; ein kürzerer letzter Streifen
+   füllt bis dorthin mit leerem Film (`--film-end` am letzten Bild).
+5. Perforation an der Endkante: Im letzten Streifen (wenn er nicht zugleich der erste ist)
+   zählen die Löcher vom Ende her, sodass das letzte Loch genau `--film-perf-inset` vor der
+   Endkante sitzt wie das erste nach der Anfangskante; keine angeschnittenen Löcher an einer
+   Kante. Besteht der Film aus einem einzigen Streifen (beide Kanten), sitzen die Löcher
+   mittig dazwischen, an beiden Enden gleicher Abstand, nie ein angeschnittenes Loch.
+
+**Grenzen:** Kein horizontaler Scroll; nur Tokens; Einlauf-Animation (Schritt 32) und
+Leuchttisch unverändert.
+
+**Gate:** Build ohne Warnungen, `astro check`, `npx prettier --check src`; Browser bei
+360/640/641/1023/1024/1440/1920 px: Bildpositionen und Messwert-Zeile wie vorher, kein
+horizontaler Scroll, Streifen 2+ reichen links bis an den Container-Rand ohne Filmkante,
+der letzte Streifen endet rechts mit Filmkante einen Steg nach den 12 Spalten (auch
+kürzerer letzter Streifen bei 641–1023 px), Perforation ohne Versatz; Konsole leer.
+
+**Status:** fertig — Abnahme bestanden (2026-11-14, 2. Prüfrunde), Commit siehe Git-Log ("Step 37")

@@ -270,11 +270,18 @@ const osdLine = ["REC", ...readouts].join(" · ");
     trigger.addEventListener("click", () => {
       let replacement: HTMLElement;
       if (isEmbeddable(videoUrl)) {
+        // The click on the poster is the play command: the player starts
+        // right away (with sound, user decision 2026-11-14), instead of
+        // showing a second, near-identical play button of its own.
+        // autoplay=1 is understood by YouTube and Vimeo alike; the iframe
+        // needs allow="autoplay" for the click to carry over.
+        const src = new URL(videoUrl);
+        src.searchParams.set("autoplay", "1");
         const iframe = document.createElement("iframe");
-        iframe.src = videoUrl;
+        iframe.src = src.toString();
         iframe.title = title;
-        iframe.loading = "lazy";
-        iframe.allow = "encrypted-media; picture-in-picture; fullscreen";
+        iframe.allow =
+          "autoplay; encrypted-media; picture-in-picture; fullscreen";
         iframe.className = "video-embed__frame";
         replacement = iframe;
       } else {

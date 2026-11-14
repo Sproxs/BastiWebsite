@@ -179,7 +179,7 @@ Projekte sind Video-/Filmarbeiten. Eingebunden wird ausschließlich als **Zwei-K
    (Vimeo/YouTube) nachlädt und dabei eine Verbindung zu dessen Server herstellt.
 3. Erst der Klick lädt das `<iframe>`/den Player nach. Vor diesem Klick darf im
    Netzwerk-Panel keine Anfrage an den externen Anbieter sichtbar sein.
-4. Kein Autoplay, nie mit Ton startend.
+4. Kein Autoplay beim Laden der Seite. Erst der Klick des Besuchers auf das Poster startet die Wiedergabe direkt (mit Ton, Nutzerentscheidung 2026-11-14), damit kein zweiter Klick im Player nötig ist.
 5. Der Hero zeigt **kein** bewegtes Showreel — er ist rein typografisch (siehe
    Design-System). Bewegung im Hero kommt ausschließlich aus CSS/Scroll-Motion, nicht aus
    Video.

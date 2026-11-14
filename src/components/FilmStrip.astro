@@ -1,8 +1,8 @@
 ---
-// Film strip at the travel vlog (docs/TASKS.md Schritt 30, concept:
+// Film strip of the travel photos (docs/TASKS.md Schritte 30 and 35, concept:
 // docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md):
-// the travel photos as evidence, right after the vlog in the Werkschau
-// (Werkschau.astro decides the place). The strip itself needs no script.
+// evidence that Basti was really there, right after the biography in
+// "Über mich" (UeberMich.astro). The strip itself needs no script.
 //
 // One DOM for every width: a single ordered list of N frames is a grid; the
 // strips are cut by CSS only. From 64rem on at most MAX_WIDE frames per strip,
@@ -157,15 +157,15 @@ const sizes = [
 </div>
 
 <style>
-  /* A grid item of the works list (Werkschau.astro) across all 12 columns,
+  /* A grid item of "Über mich" (UeberMich.astro) across all 12 columns,
      running one gutter past them on the right: to the edge of the page
-     container, not of the viewport. Closer to the vlog above than one entry
-     gap (the row gap of the list), so it reads as part of the vlog. An
-     inline-size container: the frame size is computed from its width. */
+     container, not of the viewport. Close below the biography (the section
+     has no row gap), so it reads as part of it. An inline-size container:
+     the frame size is computed from its width. */
   .film {
     grid-column: 1 / -1;
     min-width: 0;
-    margin-block-start: calc(var(--film-gap-vlog) - var(--space-entry));
+    margin-block-start: var(--film-gap-bio);
     margin-inline-end: calc(-1 * var(--space-gutter));
     container-type: inline-size;
   }

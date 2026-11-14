@@ -1,5 +1,9 @@
 # Konzept: Reise-Galerie als Filmstreifen am Reisevlog
 
+> **Notiz 2026-11-14 (Schritt 35):** Platz geändert, kein Reisevlog (Nutzerentscheidung
+> 2026-11-14). Der Filmstreifen steht jetzt in „Über mich“ direkt nach der Biografie;
+> `relatedProjectId` entfällt. Aussehen, Monitor und Bewegung bleiben wie hier beschrieben.
+
 Ersetzt `docs/superpowers/specs/2026-11-01-reise-galerie-design.md` (Slider „Fester
 Sucher“, Schritte 25–29). Ausgearbeitet am 2026-11-03 mit `superpowers:brainstorming`,
 `impeccable` (Projektkontext, `animate`, `craft-floor`; Modus **Experience**,

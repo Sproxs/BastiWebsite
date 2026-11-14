@@ -10,11 +10,7 @@ import posterBikepacking from "../assets/poster-bikepacking-bad-toelz-gardasee.j
 import posterBier from "../assets/poster-bier-werbung.jpg";
 
 export interface Project {
-  /**
-   * Optionaler Anker auf dem <article> der Werkschau (z. B. für den
-   * Reisevlog, nach dem der Filmstreifen steht: gallery.relatedProjectId
-   * in src/data/gallery.ts).
-   */
+  /** Optionaler Anker (HTML-id) auf dem <article> der Werkschau. */
   id?: string;
   title: string;
   /** Als String, nicht Zahl — der Wert ist bis auf Weiteres ein Platzhalter. */

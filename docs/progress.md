@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-14 (Schritte 33–34 fertig: Bewegung nachgeschärft; Monitor mit sichtbaren Knöpfen Vorheriges/Nächstes Bild)
+Letzte Aktualisierung: 2026-11-14 (Schritte 33–35 fertig: Bewegung nachgeschärft; Monitor-Knöpfe; Reisefotos in „Über mich“ ohne Reisevlog)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -56,7 +56,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt. Schritte 30–32 (Filmstreifen, Großansicht, Bewegung) sind fertig. Offen ist nur Inhalt von Basti (Platzhalter-Register in `CLAUDE.md`, u. a. 6–10 Reisefotos mit Ort und Alt-Text). Kleinere Nachträge siehe „Letzte Abnahmeprüfung“ (Fokus nach Doppelklick, Verlauf nach Vorwärts).
+Kein offener Bauschritt. Schritt 35 (2026-11-14): Kein Reisevlog mehr; die Reisefotos stehen als Filmstreifen in „Über mich“ unter der Biografie, die Werkschau zeigt nur die drei YouTube-Videos. Offen ist nur Inhalt von Basti (Platzhalter-Register in `CLAUDE.md`, u. a. 6–10 Reisefotos mit Ort und Alt-Text, Jahr je Video). Kleinere Nachträge siehe „Letzte Abnahmeprüfung“ (Fokus nach Doppelklick, Verlauf nach Vorwärts).
 
 Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im Brainstorming mit Browser-Entwürfen (`.superpowers/brainstorm/…/filmstreifen.html`, lokal, gitignored) Variante „Filmstreifen“ gewählt, Bilder groß, am Handy ein senkrechter Streifen. Plan (30–32) vom Nutzer freigegeben. Die Skills impeccable und emilkowalski liegen in `.agents/skills/` und müssen nach `.claude/skills/` kopiert sein, damit Claude Code sie lädt.
 
@@ -98,6 +98,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 | 32 — Reise-Galerie: Bewegung für Filmstreifen und Monitor | 2026-11-05 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 32" |
 | 33 — Bewegung nachschärfen | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 33" |
 | 34 — Monitor: sichtbare Knöpfe „Vorheriges/Nächstes Bild“ | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 34" |
+| 35 — Reisefotos in „Über mich“, ohne Reisevlog | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 35" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -376,7 +377,8 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 
 ## Erkenntnisse für spätere Sitzungen
 
-- (Schritt 34) Monitor-Bühne: `.monitor__stage` ist jetzt ein Grid `prev | screen | next`, der Size-Container ist `.monitor__screen` (nicht mehr die Bühne) — braucht `grid-template-rows: minmax(0, 1fr)`, sonst kollabiert die Zeile (Size-Containment = Inhaltshöhe 0). Unter 40 rem bekommt der Screen `aspect-ratio` 3:2, damit die Knöpfe direkt unter dem Foto sitzen. `package.json`/`package-lock.json` hatten am 2026-11-14 eine fremde, nicht committete Änderung (astro ^7.4.12, sitemap ^3.7.5) — bewusst nicht mitcommittet.
+- (Schritt 34) Monitor-Bühne: `.monitor__stage` ist jetzt ein Grid `prev | screen | next`, der Size-Container ist `.monitor__screen` (nicht mehr die Bühne) — braucht `grid-template-rows: minmax(0, 1fr)`, sonst kollabiert die Zeile (Size-Containment = Inhaltshöhe 0). Unter 40 rem bekommt der Screen `aspect-ratio` 3:2, damit die Knöpfe direkt unter dem Foto sitzen. `package.json`/`package-lock.json` hatten am 2026-11-14 eine fremde, nicht committete Änderung (astro ^7.4.12, sitemap ^3.7.5) — nicht mit Schritt 34, aber auf Nutzerfreigabe mit Schritt 35 committet.
+- (Schritt 35) Der Filmstreifen ist Grid-Element der Über-mich-Sektion (`.film` mit `grid-column: 1 / -1`, Abstand `--film-gap-bio` = `--space-7`); `.about` hat keinen `row-gap`. Gemessen mit Bewegung 36 statt 48 px, weil die Biografie per `data-reveal="rise"` noch verschoben ist (Transform, kein Layout). `Project.id`/`.work[id]` bleiben als allgemeiner Anker, derzeit ungenutzt. Am 2026-11-14 arbeitete parallel eine zweite Sitzung im Repo (Schritt 34, YouTube-Videos) — vor Start immer `git status`/`git log` prüfen.
 - (Schritt 33) Audit nach `improve-animations`, Umsetzung nach `animate`. Monitor-Schritte: `step(index, animate, dir, speed)` in `film.ts` — `dir` ±1 = Filmtransport, 0 = Blur-Überblendung (Mini-Film-Sprung > 1); Richtung kommt bei Hälften/Wisch vom Aufrufer (bei 2 Bildern wäre sie aus dem Index nicht ableitbar). Kopf/Fuß des Monitors heißen nur während `html[data-film-transition]` `monitor-head`/`monitor-foot` (CSS, nicht JS). Leuchttisch-Hold (`--film-dim-hold`) steht bewusst außerhalb des Motion-Gates: eine Verzögerung ohne Bewegung, die globale Reduced-Motion-Regel in `base.css` überschreibt nur Dauern, nicht Delays. Poster rendern keinen `.viewfinder__frame` mehr (`focus` ≠ `frame`). Playwright frisch in `C:/Users/theom/AppData/Local/Temp/claude/d4c27b578839d255/d6a727a3-cab0-43f1-9b90-747c811db219/scratchpad/pw` (die ältere Installation im Scratchpad von Schritt 25 ist unvollständig); bei CSS-View-Transition-Animationen steht die Kurve in `getKeyframes()[0].easing`, nicht in `getTiming().easing`.
 - (Schritt 32) View Transition `film-photo`: Chromiums Standard-Keyframes der Gruppe animieren `width`/`height` (und `backdrop-filter`, an old/new `mix-blend-mode`) — verstößt gegen „nur transform/opacity/filter“. Lösung in `film.ts` `onlyTransform()`: nach `ready` UA-Animationen abbrechen, Gruppe auf feste Größe (`--film-morph-width/-height`, `transform-origin: 0 0`) und eine reine transform-WAAPI-Animation; `mix-blend-mode: plus-lighter` statisch in CSS; Aufräumen in `finished` immer (sonst hängt `fill: both`). Tastatur (Enter/Esc) öffnet/schließt bewusst ohne VT. Film liegt pro Bild (`.film__cell::before`), damit der Teilstreifen samt Perforation als ein Stück einläuft; gehoverte/fokussierte Zelle braucht `z-index`. `@starting-style` muss nach gleich spezifischen Offen-Regeln stehen. `git checkout` schreibt hier wegen `autocrlf` CRLF — LF-Dateien danach mit `sed -i "s/
 $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.getAnimations()` auf `.film`/`.monitor`/VT-Pseudos filtern.
@@ -483,6 +485,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-14 — Schritt 35: **BESTANDEN** (1. Prüfrunde), keine Befunde. Playwright bei 1440/1024/360 px, hell/dunkel und reduzierte Bewegung: Streifen in `#ueber-mich` nach der Biografie, Werkschau 3 Artikel mit intakter Abwechslung, kein horizontaler Scroll, Monitor/View Transition, `aria-current`, Konsole leer, nur eigene Domain. Zusätzlich eine unabhängige Prüfung von Schritt 34 (bestanden, keine Befunde).
 
 2026-11-14 — Schritt 34: **BESTANDEN** (1. Prüfrunde), keine Befunde. Geprüft per Playwright bei 1440/1024/360 px, hell/dunkel, beide Motion-Modi (Lage, 44×44, Wrap, Enter/Leertaste sofort, Tab-Schleife, Fokusring, VT-Namen `monitor-prev`/`-next`). Hinweis: mit reduzierter Bewegung läuft `header-glass-lit` (scroll-gebunden, Schritt 22/23, bestehend). Nutzerentscheidung: Knöpfe seitlich am Foto, unter 40 rem direkt darunter.
 

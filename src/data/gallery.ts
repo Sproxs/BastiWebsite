@@ -1,8 +1,8 @@
-// TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Filmstreifen
-// am Reisevlog". Fotos derselben Reise wie der Reisevlog in der Werkschau
-// (6–10 Stück, Konzept:
+// TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Reisefotos
+// (Über mich)". 6–10 Reisefotos (Konzept:
 // docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md). Sie
-// stehen als Filmstreifen direkt nach dem Vlog (FilmStrip.astro). Bis zur
+// belegen, dass Basti wirklich dort war, und stehen deshalb als Filmstreifen
+// in "Über mich" direkt nach der Biografie (FilmStrip.astro). Bis zur
 // Lieferung zeigen alle Einträge dasselbe, klar generische Platzhalterbild. Ein
 // echtes Foto wird hier statisch importiert und als `image` gesetzt; Format 3:2
 // (alle Bilder im Streifen sind gleich groß, andere Formate werden per
@@ -22,12 +22,6 @@ export interface GalleryPhoto {
 }
 
 export interface Gallery {
-  /**
-   * id des Vlog-Projekts in src/data/projects.ts (Project.id). Bestimmt nur
-   * den Platz des Filmstreifens: direkt nach diesem Werk. Ohne Treffer (bis
-   * zur Zuordnung) steht er nach dem letzten Werk der Werkschau.
-   */
-  relatedProjectId?: string;
   photos: GalleryPhoto[];
 }
 

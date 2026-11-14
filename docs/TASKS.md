@@ -1559,3 +1559,47 @@ Klick und Enter schalten richtig (inkl. Wrap), Tab-Reihenfolge wie oben, Konsole
 eigene Domain.
 
 **Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 34")
+
+## 35 — Reisefotos in „Über mich“, ohne Reisevlog
+
+**Zweck:** Nutzerentscheidung 2026-11-14: Basti zeigt keinen Reisevlog. Die Reisefotos
+(Filmstreifen + Monitor, Schritte 30–34) sollen nur belegen, dass er wirklich dort war,
+und gehören deshalb zur Person, nicht zur Werkschau. Die Werkschau zeigt nur noch die
+drei YouTube-Videos (keins davon ist ein Reisevlog).
+
+**Umfang:**
+1. `src/sections/Werkschau.astro`: Filmstreifen samt Platzierungslogik
+   (`gallery.relatedProjectId`, „nach dem Vlog, sonst nach dem letzten Werk“) entfernen;
+   Kommentare ohne Vlog-/Filmstreifen-Bezug.
+2. `src/sections/UeberMich.astro`: `<FilmStrip />` nach der Biografie, als eigenes
+   Grid-Element über alle 12 Spalten; mobil (einspaltig) ebenso. **Keine** Überschrift,
+   keine eigene Zeile für den Streifen (Nutzerentscheidung) — die bestehende
+   Messwert-/Hinweiszeile des Streifens bleibt.
+3. `src/components/FilmStrip.astro`: Abstand nach oben nicht mehr über
+   `--space-entry` der Werkschau-Liste verrechnen (die Über-mich-Sektion hat keinen
+   `row-gap`), sondern eigenes Token. Kommentare auf „Über mich“ umstellen.
+4. `src/styles/tokens.css`: `--film-gap-vlog` ersetzen durch ein Token für den Abstand
+   Biografie → Filmstreifen (sichtbar zur Biografie gehörend, kleiner als
+   `--space-section`, aus `--space-*`). Kommentare ohne Vlog-Bezug.
+5. `src/data/gallery.ts`: `relatedProjectId` aus dem Modell entfernen; Kopfkommentar:
+   Reisefotos in „Über mich“.
+6. `src/data/projects.ts`: Verweise auf den Reisevlog/Filmstreifen in Kommentaren
+   entfernen bzw. neutral fassen.
+7. `CLAUDE.md`, Platzhalter-Register: Bereich „Filmstreifen am Reisevlog“ wird
+   „Reisefotos (Über mich)“; „Fotos derselben Reise wie der Reisevlog“ → „6–10 Reisefotos“;
+   Zeile „Vlog-Zuordnung“ streichen; „Betrifft“ → „Über mich, Filmstreifen“.
+8. Spec `docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md`: kurze
+   Notiz oben — Platz geändert, kein Vlog (Nutzerentscheidung 2026-11-14).
+
+**Grenzen:** Bewegung, Monitor, Tastatur-/Wischlogik, Bildgrößen-Logik unverändert
+(außer `sizes`, falls sich die verfügbare Breite dadurch ändert — dann nachziehen). Keine
+neuen Farben, nur Tokens, beide Themes. Keine Inhalte erfinden.
+
+**Gate:** Build ohne Warnungen, `npx astro check`, `npx prettier --check src`;
+`grep -rni "vlog\|relatedProjectId" src` ohne Treffer; Browser bei 1440/1024/360 px,
+hell/dunkel: Filmstreifen unter der Biografie in „Über mich“, Werkschau nur Videos mit
+intakter Links/Rechts-Abwechslung, kein horizontaler Scroll, Klick auf ein Foto öffnet
+den Monitor (inkl. View Transition), Navigation/`aria-current` stimmt weiter, Konsole leer,
+nur eigene Domain; reduzierte Bewegung ohne Animation.
+
+**Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 35")

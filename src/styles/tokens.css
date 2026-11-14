@@ -79,7 +79,7 @@
      >= 4.5 on medium). */
   --light-glass-sheen: rgb(255 255 255 / 0.4);
   --dark-glass-sheen: rgb(255 255 255 / 0.04);
-  /* Film strip at the travel vlog (FilmStrip.astro, Schritt 30): the
+  /* Film strip of the travel photos (FilmStrip.astro, Schritt 30): the
      carrier is the negative black (the ink) on chalk white; on monitor
      black it sits one step lighter with a hairline edge (the line colour),
      or it would vanish into the page. Print = the frame numbers in the
@@ -223,7 +223,7 @@
   --nav-observer-margin: -35% 0px -64% 0px;
 
   /* ---------- Film strip (FilmStrip.astro, Schritt 30) ---------- */
-  /* The travel photos as a strip of film right after the vlog. Square
+  /* The travel photos as a strip of film below the biography. Square
      perforation holes (radius 0) in a band along each long edge, frames
      3:2 with a narrow bar between them, the frame number in the edge below
      each frame. The bar stays wider than --viewfinder-offset, so the marks
@@ -239,10 +239,11 @@
   --film-bar: var(--space-4); /* between two frames, and before the first */
   /* Frame numbers below each frame: the clearance, then one label line. */
   --film-print-band: calc(var(--film-mark-clear) + var(--space-4)); /* 32 */
-  /* Between two strips of the cut film (wide screens), and from the vlog
-     above to the film (it belongs to the vlog: closer than --space-entry). */
+  /* Between two strips of the cut film (wide screens). */
   --film-strip-gap: var(--space-4);
-  --film-gap-vlog: var(--space-6);
+  /* From the biography above to the film: it belongs to the biography, so
+     clearly less than --space-section (at least 64). */
+  --film-gap-bio: var(--space-7); /* 48 */
   /* Empty film at the end of the single strip on a phone. */
   --film-leader: var(--space-7);
   --film-ratio-w: 3;

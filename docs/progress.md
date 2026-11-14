@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-14 (Schritt 37 fertig: Filmstreifen läuft rechts aus und links wieder ein, Film endet mit Filmkante)
+Letzte Aktualisierung: 2026-11-14 (Plan „versandfest“, Schritt 38 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -57,9 +57,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Kein offener Bauschritt. Schritt 35 (2026-11-14): Kein Reisevlog mehr; Schritt 36: die Reisefotos stehen als Filmstreifen in der Werkschau unter den drei YouTube-Videos (fester Platz am Ende, Abstand = `--space-entry`, ohne Überschrift). Offen ist nur Inhalt von Basti (Platzhalter-Register in `CLAUDE.md`, u. a. 6–10 Reisefotos mit Ort und Alt-Text, Jahr je Video). Kleinere Nachträge siehe „Letzte Abnahmeprüfung“ (Fokus nach Doppelklick, Verlauf nach Vorwärts).
-
-Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im Brainstorming mit Browser-Entwürfen (`.superpowers/brainstorm/…/filmstreifen.html`, lokal, gitignored) Variante „Filmstreifen“ gewählt, Bilder groß, am Handy ein senkrechter Streifen. Plan (30–32) vom Nutzer freigegeben. Die Skills impeccable und emilkowalski liegen in `.agents/skills/` und müssen nach `.claude/skills/` kopiert sein, damit Claude Code sie lädt.
+Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. Schritt 38 fertig (Monitor-Fokus nach Doppelklick, Verlauf bei Vorwärts/Neuladen, kein `style` mehr an `<html>`, E-Mail-Umbruch per `<wbr>` nach dem @). **Als Nächstes Schritt 39 — Cross-Browser & Mobil.** Danach 39 (Cross-Browser/Mobil), 40 (Hosting-Header), 41 (Rechtstexte-Entwurf, § 5 DDG statt TMG), 42 (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte). Offene Nutzerentscheidungen: Domain (kaufen ~5–12 €/Jahr oder `pages.dev`), eigene 404-Seite ja/nein, Impressum mit Wohnadresse oder c/o-Service.
 
 ## Abgeschlossene Schritte
 
@@ -102,6 +100,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 | 35 — Reisefotos in „Über mich“, ohne Reisevlog | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 35" |
 | 36 — Reisefotos unter die Videos | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 36" |
 | 37 — Filmstreifen: Einlauf von links ab dem zweiten Streifen, Filmkante am Ende | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 37" |
+| 38 — Versandfest I: Restbefunde & Worst-Case | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 38“ |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -380,6 +379,11 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 38 (2026-11-14):** In Chromium nie einen nur vorübergehend gebrauchten Inline-Style setzen und wieder entfernen: nach `setProperty`/`removeProperty` schreibt Chromium `style=""` verzögert ins Attribut zurück, sogar nach `removeAttribute`. Stattdessen `data-`Attribut + CSS-Regel oder eigenes Stylesheet über `document.adoptedStyleSheets` (so jetzt in `film.ts`). Prüfskripte dürfen `style`/`style.length` während des Ablaufs nicht lesen — das lässt den Effekt verschwinden und meldet fälschlich „behoben“.
+- Während einer View Transition gehen Klicks an `<html>` und setzen den Fokus auf `body`: Fokus im `finished`-Handler nachziehen. `history.replaceState` in `pagehide` überlebt in Chromium kein Neuladen, in `beforeunload` schon; nicht bei jedem Bildwechsel aufrufen (Browser drosselt).
+- `<wbr>` direkt in einem `inline-flex`-Link wird ein eigenes Flex-Element → in ein `<span>` packen. Testdaten per Kopie sichern und zurückkopieren, nicht `git checkout` (schreibt hier CRLF).
+- Bekannt, nicht behoben (kein Verstoß): leeres `style` an `IMG.monitor__photo` bei reduzierter Bewegung (`objectPosition = ""`, besteht seit vor 38); bei reduzierter Bewegung blättert der zweite Klick eines Doppelklicks im Monitor ein Bild weiter; sehr lange lokale E-Mail-Teile brechen bei 360 px im Wort um (ohne Überlauf).
+
 - (Schritt 37) Filmstreifen: `.film` reicht jetzt links und rechts eine `--space-gutter` über die 12 Spalten (`--film-content` = 100cqi − 2 Gutter, Streifen-Padding links Gutter + Steg). Pro Bild und Schnitt `--film-col-*`, `--film-head-*` (Streifen nach dem ersten beginnt: Einlauf links ohne Kante), `--film-tail-*`, `--film-last-*` (Bild im letzten Streifen: Lochphase vom Ende her, `--film-span`), dazu `--film-end` (letztes Bild: Filmkante einen Steg nach den Spalten) und am `.film` `--film-solo-*` (nur ein Streifen: Löcher mittig per `mod()`). Lochlage prüfen per Rechnung aus `getComputedStyle(cell, '::before')` (left/right/backgroundPositionX), nicht per Pixel-Farbe. Fallstrick: Windows-Junction auf `node_modules` in einem Test-Worktree nie mit `Remove-Item` löschen (hängt an einer Rückfrage, Risiko für das Ziel) — `cmd /c rmdir <junction>` entfernt nur den Link.
 - (Schritt 34) Monitor-Bühne: `.monitor__stage` ist jetzt ein Grid `prev | screen | next`, der Size-Container ist `.monitor__screen` (nicht mehr die Bühne) — braucht `grid-template-rows: minmax(0, 1fr)`, sonst kollabiert die Zeile (Size-Containment = Inhaltshöhe 0). Unter 40 rem bekommt der Screen `aspect-ratio` 3:2, damit die Knöpfe direkt unter dem Foto sitzen. `package.json`/`package-lock.json` hatten am 2026-11-14 eine fremde, nicht committete Änderung (astro ^7.4.12, sitemap ^3.7.5) — nicht mit Schritt 34, aber auf Nutzerfreigabe mit Schritt 35 committet.
 - (Schritt 35) Der Filmstreifen ist Grid-Element der Über-mich-Sektion (`.film` mit `grid-column: 1 / -1`, Abstand `--film-gap-bio` = `--space-7`); `.about` hat keinen `row-gap`. Gemessen mit Bewegung 36 statt 48 px, weil die Biografie per `data-reveal="rise"` noch verschoben ist (Transform, kein Layout). `Project.id`/`.work[id]` bleiben als allgemeiner Anker, derzeit ungenutzt. Am 2026-11-14 arbeitete parallel eine zweite Sitzung im Repo (Schritt 34, YouTube-Videos) — vor Start immer `git status`/`git log` prüfen.
@@ -491,6 +495,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-14 — Schritt 38: **BESTANDEN** (2. Prüfrunde). Runde 1 nicht bestanden: `style=""` blieb an `<html>` (Chromium schreibt Inline-Style verzögert zurück) → Inline-Styles durch `adoptedStyleSheets`/`data-film-name` ersetzt. Runde 2 ohne Befund: Playwright 360/640/1024/1440 × hell/dunkel × beide Motion-Modi, Worst-Case-Daten (danach md5-genau zurück), Konsole leer, nur eigene Domain. Hinweise siehe „Erkenntnisse“.
 
 2026-11-14 — Schritt 37: **BESTANDEN** (2. Prüfrunde). 1. Runde nicht bestanden (Prüfung lief gegen einen Zwischenstand): neue Endkante schnitt je nach Breite ein Perforationsloch an (641 px) bzw. Loch bündig an der Kante (1300 px) → Lochphase im letzten Streifen vom Ende her, Ein-Streifen-Film mittig per `mod()`. 2. Runde: Hinweis `@supports (width: mod(3px, 2px))` als px-Literal → auf `rem` geändert. Hinweise: ohne `mod()` fällt nur der Ein-Streifen-Film auf die Anfangsphase zurück; Rundung ±0,03 px gegenüber HEAD. Geprüft bei 360–1920 px und mit 1–7 Fotos (Worktree).
 

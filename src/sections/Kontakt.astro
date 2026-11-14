@@ -18,6 +18,11 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 
 const emailIsUsable =
   !isPlaceholder(contact.email) && contact.email.includes("@");
+// A long address wraps after the "@" first (a <wbr> there), not at any
+// letter of the domain; in one span, so the link keeps a single flex item.
+const at = contact.email.lastIndexOf("@");
+const mailUser = contact.email.slice(0, at + 1);
+const mailHost = contact.email.slice(at + 1);
 
 // Same validation as sameAs in the Person JSON-LD (see site.ts).
 const linkIsUsable = isHttpsUrl;
@@ -41,7 +46,11 @@ const linkIsUsable = isHttpsUrl;
       <span class="rec-dot" aria-hidden="true" data-rec></span>
       {emailIsUsable ? (
         <a class="contact__email" href={`mailto:${contact.email}`}>
-          {contact.email}
+          <span>
+            {mailUser}
+            <wbr />
+            {mailHost}
+          </span>
         </a>
       ) : (
         <span class="contact__email contact__email--placeholder">

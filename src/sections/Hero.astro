@@ -19,6 +19,11 @@ import { contact } from "../data/contact";
 
 const emailIsUsable =
   !contact.email.startsWith("TODO(content)") && contact.email.includes("@");
+// A long address wraps after the "@" first (a <wbr> there), not at any
+// letter of the domain; in one span, so the link keeps a single flex item.
+const at = contact.email.lastIndexOf("@");
+const mailUser = contact.email.slice(0, at + 1);
+const mailHost = contact.email.slice(at + 1);
 ---
 
 <section class="hero" data-hero aria-labelledby="hero-name">
@@ -37,7 +42,11 @@ const emailIsUsable =
     <span class="rec-dot" aria-hidden="true" data-rec></span>
     {emailIsUsable ? (
       <a class="hero__mail" href={`mailto:${contact.email}`}>
-        {contact.email}
+        <span>
+          {mailUser}
+          <wbr />
+          {mailHost}
+        </span>
       </a>
     ) : (
       <span class="hero__mail hero__mail--placeholder">{contact.email}</span>

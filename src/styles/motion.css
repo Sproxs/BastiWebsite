@@ -454,6 +454,11 @@
      corner; old and new fill it exactly (both 3:2), so no rounding of the
      aspect shows. The blend of a pair, which the browser animates, is set
      here instead; a snapshot without a partner keeps the normal blend. */
+  /* The photo a monitor transition starts from or ends on (film.ts). */
+  [data-film-name] {
+    view-transition-name: film-photo;
+  }
+
   html[data-film-morph]::view-transition-group(film-photo) {
     width: var(--film-morph-width);
     height: var(--film-morph-height);

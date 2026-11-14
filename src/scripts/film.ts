@@ -13,8 +13,11 @@
  * - Opening adds a history entry, so the browser's / phone's back closes the
  *   monitor instead of leaving the page. Esc and "Schließen" go back through
  *   that entry (history.back()); popstate then closes the dialog without a
- *   further step. Focus goes to "Schließen" on opening and back to the
- *   strip's frame of the photo shown last on closing.
+ *   further step. A forward onto that entry again, or a reload while it is
+ *   current, opens the monitor again on the photo shown last (Schritt 38),
+ *   so no stale entry is left. Focus goes to "Schließen" on opening and back
+ *   to the strip's frame of the photo shown last on closing, also after a
+ *   click during the view transition (Schritt 38).
  * - The large photo is the href of the strip's link: loaded when shown, the
  *   two neighbours are fetched right after. Until it has loaded the monitor
  *   shows the strip's own (already loaded) image of it, so it is never
@@ -128,18 +131,32 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
   const NAME = "film-photo";
 
   let current = 0;
-  // Each opening marks its history entry with a fresh token; the dialog is
-  // open exactly while that entry is the current one.
+  // Each opening marks its history entry with a fresh token (and the photo
+  // shown); the dialog is open exactly while that entry is the current one.
+  // Arriving on such an entry with the dialog closed (forward after closing
+  // by back, or a reload with the monitor open) opens it again on that photo
+  // (see adopt below), so no entry is left that a back would leave without
+  // any visible effect.
   const STATE_KEY = "filmMonitor";
+  const INDEX_KEY = "filmPhoto";
   let openToken = 0;
   let restoration: ScrollRestoration = history.scrollRestoration;
-  const entryToken = (): unknown =>
-    (history.state as Record<string, unknown> | null)?.[STATE_KEY];
+  const entry = (): Record<string, unknown> | null =>
+    history.state as Record<string, unknown> | null;
+  const entryToken = (): unknown => entry()?.[STATE_KEY];
   const ownEntry = (): boolean => openToken !== 0 && entryToken() === openToken;
-
-  // A reload while a monitor entry was current: the dialog is closed, so the
-  // entry must not claim otherwise.
-  if (entryToken() !== undefined) history.replaceState(null, "");
+  // The entry remembers the photo shown: written as the page goes (a
+  // reload; pagehide is too late for that in Chromium), not on every step
+  // (a held arrow key would make the browser throttle history writes); a
+  // forward within the page takes it from memory (closedToken, see adopt).
+  // Listened to only while the monitor is open, so the page's back/forward
+  // cache stays untouched otherwise.
+  let closedToken: unknown;
+  const keep = (): void => {
+    if (ownEntry()) {
+      history.replaceState({ ...entry(), [INDEX_KEY]: current }, "");
+    }
+  };
 
   // ---------- Showing a photo ----------
   // Large versions by href: asked for, and loaded. Once the one shown has
@@ -283,12 +300,21 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
   // gives it to the photo it starts from, and in its update to the photo it
   // ends on. A newer one makes an older one stale (`run`): the older one's
   // update still runs, but names nothing.
+  // The name comes with data-film-name (motion.css), not as an inline style:
+  // Chromium writes an inline style back into the attribute late, so one
+  // set and cleared again leaves an empty style="" behind.
   let run = 0;
+  const name = (element: HTMLElement): void => {
+    element.dataset.filmName = "";
+  };
+  const unname = (element: HTMLElement): void => {
+    delete element.dataset.filmName;
+  };
   const clearNames = (): void => {
-    photo.style.viewTransitionName = "";
-    for (const index of links.keys()) {
-      const image = imageOf(index);
-      if (image) image.style.viewTransitionName = "";
+    for (const element of document.querySelectorAll<HTMLElement>(
+      "[data-film-name]",
+    )) {
+      unname(element);
     }
   };
 
@@ -305,6 +331,7 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
     new DOMMatrix(
       typeof value === "string" && value !== "none" ? value : undefined,
     );
+  let morphSheet: CSSStyleSheet | null = null;
   function onlyTransform(): Animation | null {
     let move: Animation | null = null;
     for (const animation of document.getAnimations()) {
@@ -351,8 +378,18 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
       if (pseudo !== `::view-transition-group(${NAME})`) continue;
       animation.cancel();
       const size = from.width * from.height >= to.width * to.height ? from : to;
-      root.style.setProperty("--film-morph-width", `${size.width}px`);
-      root.style.setProperty("--film-morph-height", `${size.height}px`);
+      // The fixed size lives in a sheet of its own, not in an inline style
+      // on <html> (which would leave style="" behind, see clearNames).
+      if (!morphSheet) {
+        morphSheet = new CSSStyleSheet();
+        document.adoptedStyleSheets = [
+          ...document.adoptedStyleSheets,
+          morphSheet,
+        ];
+      }
+      morphSheet.replaceSync(
+        `:root { --film-morph-width: ${size.width}px; --film-morph-height: ${size.height}px; }`,
+      );
       root.dataset.filmMorph = "";
       // The browser's matrix places a box of its own size about its centre;
       // here the fixed box is scaled down to that size from its corner.
@@ -377,8 +414,7 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
   }
   const dropMorph = (): void => {
     delete root.dataset.filmMorph;
-    root.style.removeProperty("--film-morph-width");
-    root.style.removeProperty("--film-morph-height");
+    morphSheet?.replaceSync("");
   };
 
   function morph(
@@ -389,14 +425,14 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
     const id = ++run;
     clearNames();
     dropMorph();
-    if (from) from.style.viewTransitionName = NAME;
+    if (from) name(from);
     root.dataset.filmTransition = kind;
     const transition = document.startViewTransition(async () => {
       const to = update();
       if (id !== run) return;
-      if (from) from.style.viewTransitionName = "";
+      if (from) unname(from);
       if (!to) return;
-      to.style.viewTransitionName = NAME;
+      name(to);
       // The new state is captured once this resolves: wait until the photo
       // can be painted, at most as long as the move itself.
       if (to === photo) {
@@ -422,6 +458,20 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
         clearNames();
         dropMorph();
         delete root.dataset.filmTransition;
+        // A click during the transition lands on the page behind it and
+        // takes the focus to body: give it back where the update put it.
+        const lost =
+          document.activeElement === null ||
+          document.activeElement === document.body;
+        if (
+          kind === "open" &&
+          dialog.open &&
+          !dialog.contains(document.activeElement)
+        ) {
+          closeButton!.focus();
+        } else if (kind === "close" && !dialog.open && lost) {
+          links[current].focus({ preventScroll: true });
+        }
       });
   }
 
@@ -442,7 +492,7 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
     // to the new entry; closing hands the page entry back its own mode.
     restoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    history.pushState({ [STATE_KEY]: openToken }, "");
+    history.pushState({ [STATE_KEY]: openToken, [INDEX_KEY]: wrap(index) }, "");
     const enter = (): HTMLElement | null => {
       opening = false;
       // Gone back before it showed: stay closed.
@@ -455,6 +505,7 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
       settle();
       show(index);
       dialog.showModal();
+      window.addEventListener("beforeunload", keep);
       revealThumb(thumbs[current]);
       closeButton!.focus();
       return photo;
@@ -506,11 +557,32 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
     }
   }
 
+  // Back on an entry of an earlier opening while the dialog is closed (a
+  // forward after closing by back, or a reload with the monitor open): open
+  // it again, at once, on the photo that entry remembers, and make the entry
+  // its own. Its page entry below keeps its scroll mode ("auto"; this entry
+  // was "manual" already).
+  function adopt(): void {
+    const token = entryToken();
+    if (typeof token !== "number" || dialog.open || opening) return;
+    const saved =
+      token === closedToken ? current : Number(entry()?.[INDEX_KEY]);
+    openToken = token;
+    restoration = "auto";
+    settle();
+    show(Number.isInteger(saved) ? saved : 0);
+    dialog.showModal();
+    window.addEventListener("beforeunload", keep);
+    revealThumb(thumbs[current]);
+    closeButton!.focus();
+  }
+
   window.addEventListener("popstate", () => {
     leaving = false;
     const byKey = closingByKey;
     closingByKey = false;
     if (!ownEntry() && dialog.open) hide(byKey);
+    else if (!dialog.open) adopt();
   });
 
   dialog.addEventListener("close", () => {
@@ -519,6 +591,8 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
       leaving = true;
       history.back();
     }
+    window.removeEventListener("beforeunload", keep);
+    closedToken = openToken;
     openToken = 0;
     links[current].focus();
   });
@@ -677,6 +751,8 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
     start = null;
     springBack();
   });
+
+  adopt();
 
   // ---------- Readout line under the strip ----------
   if (number && numberPlace) {

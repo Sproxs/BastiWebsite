@@ -1675,3 +1675,138 @@ der letzte Streifen endet rechts mit Filmkante einen Steg nach den 12 Spalten (a
 kürzerer letzter Streifen bei 641–1023 px), Perforation ohne Versatz; Konsole leer.
 
 **Status:** fertig — Abnahme bestanden (2026-11-14, 2. Prüfrunde), Commit siehe Git-Log ("Step 37")
+
+## 38 — Versandfest I: bekannte Restbefunde und Worst-Case-Inhalte
+
+**Zweck:** Die Seite wird in Bastis Bewerbung verlinkt (Plan „versandfest“, 2026-11-14).
+Alle in früheren Abnahmen notierten, noch offenen Hinweise werden geschlossen, und das
+Layout muss echte Inhalte jeder realistischen Länge aushalten, bevor sie eingepflegt werden.
+
+**Umfang:**
+1. Monitor: Nach einem Doppelklick während der Übergangs-Transition landet der Fokus auf
+   „Schließen“, nicht auf `body` (Fokus nach `finished` erneut setzen).
+2. Monitor-Verlauf: Nach Schließen per Zurück und dann Vorwärts bzw. Neuladen mit offenem
+   Monitor bleibt kein veralteter Verlaufseintrag; ein Zurück verlässt dann nicht dieselbe
+   Seite ohne sichtbare Wirkung.
+3. Messwert-Zeile bei 360 px: Ortsnamen bis 30 Zeichen werden vollständig angezeigt
+   (einzeilig mit Auslassungspunkten nur als Notfall, wie in Schritt 32 festgelegt), und der
+   Fokus auf ein Bild verschiebt den Inhalt darunter nicht.
+4. Nach dem Aufräumen der View Transition bleibt kein leeres `style=""` an `<html>`.
+5. Worst-Case-Prüfung (Skill `break-ui`) mit **temporären** Daten: Name 40 Zeichen, E-Mail
+   45 Zeichen ohne natürliche Umbruchstelle, Claim zwei Zeilen, Ort 30 Zeichen, Bio
+   1500 Zeichen, sechs Timeline-Stationen mit langen Titeln, Description 160 Zeichen. Jeder
+   Bruch (Überlauf, horizontaler Scroll, abgeschnittener Text, Layout-Sprung) wird im Code
+   behoben. Die Testdaten werden danach vollständig zurückgenommen (`git diff src/data`
+   leer).
+
+**Grenzen:** Keine neuen Inhalte, keine Gestaltungsänderung über die Reparatur hinaus; nur
+Tokens; Bewegung (Schritte 32/33) unverändert.
+
+**Gate:** Build ohne Warnungen, `astro check`, `npx prettier --check src`; Browser bei
+360/640/1024/1440 px, hell/dunkel, reduzierte Bewegung: Punkte 1–4 nachgestellt und
+behoben; Worst-Case-Daten ohne horizontalen Scroll und ohne abgeschnittenen Text;
+`git diff src/data` nach Rücknahme leer; Konsole leer; nur eigene Domain.
+
+**Status:** fertig — Abnahme bestanden (2026-11-14, 2. Prüfrunde), Commit siehe Git-Log ("Step 38")
+
+## 39 — Versandfest II: Cross-Browser und Mobil
+
+**Zweck:** Safari/iOS, Firefox und echte Touch-Geräte wurden nie geprüft; Ausbildende
+öffnen den Link oft am Handy.
+
+**Umfang:**
+1. Playwright mit WebKit und Firefox zusätzlich zu Chromium: Seite, Monitor (inkl.
+   Rückfall ohne View Transitions), Zwei-Klick-Video, Theme-Umschalter, reduzierte
+   Bewegung, Tastaturpfad.
+2. Mobil-Prüfung (Skill `mobile-native`): Viewport-Höhen, Tap-Highlight, Safe-Area,
+   Scroll-Sperre des Monitors unter iOS, Touch-Ziele ≥ 44×44 px.
+3. Befunde beheben; Ergebnisse in `docs/audit.md`.
+4. Kurze Checkliste für einen Test auf einem echten iPhone und Android-Gerät in
+   `docs/audit.md` (führt der Nutzer aus).
+
+**Grenzen:** Keine Gestaltungsänderung über Fehlerbehebung hinaus.
+
+**Gate:** Build ohne Warnungen, `astro check`, `prettier --check src`; alle Prüfungen aus
+Punkt 1 in allen drei Engines bei 360 und 1440 px ohne Fehler, Konsole leer in allen drei.
+
+**Status:** offen
+
+## 40 — Versandfest III: Hosting-Härtung
+
+**Zweck:** Sicherheits-Header und ein sauberes Verhalten bei unbekannten Adressen.
+
+**Umfang:**
+1. `public/_headers`: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`,
+   Schutz vor Einbettung in fremde Seiten, HSTS.
+2. Content-Security-Policy nur, wenn sie mit der CSP-Unterstützung der installierten
+   Astro-Version ohne `unsafe-inline` sauber umsetzbar ist; sonst bewusst weggelassen und
+   begründet in `docs/deploy.md`.
+3. 404-Verhalten: nur nach Nutzerfreigabe eine eigene 404-Seite (CLAUDE.md erlaubt sonst
+   nur Impressum/Datenschutz als Unterseiten); ohne Freigabe dokumentieren.
+4. Prüfung auf einer Cloudflare-Pages-Vorschauadresse (Header wirken lokal nicht).
+
+**Gate:** Header per `curl -I` auf der Vorschauadresse belegt; dort Konsole ohne
+CSP-Verletzungen, Video lädt nach Klick, Netzwerk vor Interaktion nur eigene Domain.
+
+**Status:** offen
+
+## 41 — Versandfest IV: Rechtstexte (Entwurf)
+
+**Zweck:** Impressum und Datenschutzerklärung auf aktuellem Rechtsstand, aus belegten
+technischen Fakten; Freigabe durch Basti. Keine Rechtsberatung.
+
+**Umfang:**
+1. Verweise „§ 5 TMG“ → „§ 5 DDG“ (TMG seit 14.05.2024 ersetzt).
+2. Datenschutzerklärung als strukturierte Abschnitte in `src/data/legal.ts`, gerendert mit
+   `h2` je Abschnitt.
+3. Entwurf nur aus Verarbeitungen, die nachweislich stattfinden (Code + Netzwerk-Panel):
+   Hosting Cloudflare Pages, YouTube-nocookie nach Klick, `localStorage` für die
+   Theme-Wahl, selbst gehostete Schriften, E-Mail-Kontakt, keine Cookies/Analytics;
+   Betroffenenrechte, Beschwerderecht. Personenangaben bleiben `TODO(content)`.
+4. Rechtsgrundlagen per Recherche aktuell belegt; Entwurfsstatus in `docs/progress.md`.
+
+**Gate:** Build ohne Warnungen; jede genannte Verarbeitung findet statt, keine
+stattfindende fehlt (gegen Netzwerk-Panel und `grep` nach Storage/externen Hosts geprüft).
+
+**Status:** offen
+
+## 42 — Versandfest V: Release-Wächter
+
+**Zweck:** Die Go-live-Checkliste wird zum Skript, das einen fehlerhaften Stand stoppt.
+
+**Umfang:**
+1. `scripts/verify-release.mjs` + `npm run verify:release`: baut und bricht ab bei
+   `TODO(content)`/`example.invalid` in `dist/`, toten internen Links, fehlendem
+   OG-Bild/Favicon, externen Skript-/Stylesheet-Hosts, Video-URLs außerhalb der Allowlist.
+2. Frischer Klon + `npm ci && npm run build` geprüft; `npm audit` ohne hohe Befunde.
+3. `docs/deploy.md`: Go-live-Checkliste nutzt das Skript; Hinweis zur Einbettbarkeit der
+   YouTube-Videos (öffentlich/nicht gelistet, Einbetten erlaubt).
+
+**Gate:** Skript meldet im jetzigen Platzhalterzustand die erwarteten Befunde (Exit ≠ 0)
+und mit temporär gefüllten Testwerten 0 Befunde; Testwerte danach zurückgenommen.
+
+**Status:** offen
+
+## 43 — Versandfest VI: Inhaltsabfrage an Basti
+
+**Zweck:** Alle fehlenden Inhalte gesammelt und mit Format-/Längenvorgaben anfordern.
+
+**Umfang:** Fragebogen zu jedem Eintrag des Platzhalter-Registers (inkl. Domain-Wahl,
+Freigabe Datenschutz-Entwurf, Impressum mit Wohnadresse oder c/o-Service).
+
+**Gate:** Jeder Registereintrag hat eine Frage.
+
+**Status:** offen
+
+## 44 — Go-live
+
+**Zweck:** Echte Inhalte, Domain, finale Gesamtabnahme, Release-Freeze.
+
+**Umfang:** Inhalte in `src/data/*`; Platzhalter-Register leer; `site.domain` gesetzt;
+Cloudflare-Skriptinjektionen aus; `npm run verify:release` = 0 Befunde; Live-Prüfung;
+Gesamtabnahme durch frischen Prüf-Agenten; Tag `v1.0-bewerbung`; Release-Freeze in
+`docs/deploy.md`.
+
+**Gate:** wie Umfang, auf der Live-Domain.
+
+**Status:** offen (blockiert durch Inhalte von Basti)

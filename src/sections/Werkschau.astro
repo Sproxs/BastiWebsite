@@ -1,6 +1,6 @@
 ---
 // Werkschau: one work per row, poster inside the viewfinder marks, title and
-// a mono readout (year · role) below it. Not a card grid: works alternate
+// a mono readout (year) below it. Not a card grid: works alternate
 // between a left and an offset right position on the shared 12-column grid,
 // with generous space between them (this is the airy section; Lebenslauf is
 // the dense one). Alternation is cyclic (odd/even), so it keeps working for
@@ -11,16 +11,9 @@
 // its own across all 12 columns; without a match (until Basti sets it) after
 // the last work. No own navigation entry, the navigation keeps four targets.
 //
-// Poster images run through astro:assets. Every project in
-// src/data/projects.ts still has only a TODO(content) path (a raw string that
-// astro:assets cannot optimise; it always needs a static import at build
-// time), so one clearly generic placeholder image
-// (src/assets/poster-placeholder.png) serves all projects until real posters
-// exist (see docs/progress.md "Autonome Entscheidungen"). Once a real poster
-// exists: import it statically in projects.ts and set project.poster to the
-// import (type changes from string to ImageMetadata).
+// Poster images run through astro:assets: project.poster is a static import
+// from src/assets/ (see src/data/projects.ts).
 import { projects } from "../data/projects";
-import placeholderPoster from "../assets/poster-placeholder.png";
 import VideoEmbed from "../components/VideoEmbed.astro";
 import FilmStrip from "../components/FilmStrip.astro";
 import { gallery } from "../data/gallery";
@@ -51,17 +44,17 @@ const filmAfter = vlogIndex >= 0 ? vlogIndex : projects.length - 1;
       <>
         <article class="work" id={project.id}>
           <VideoEmbed
-            poster={placeholderPoster}
+            poster={project.poster}
             title={project.title}
             videoUrl={project.videoUrl}
-            readouts={[project.year, project.role].filter(
+            readouts={[project.year].filter(
               (value) => !isPlaceholder(value),
             )}
           >
             <div class="work__caption">
               <h3 class="work__title">{project.title}</h3>
               <p class="work__meta readout">
-                {project.year} · {project.role}
+                {project.year}
               </p>
             </div>
           </VideoEmbed>

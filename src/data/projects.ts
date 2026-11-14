@@ -1,21 +1,26 @@
-// TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Projekte".
-// Werkschau soll laut docs/TASKS.md (Schritt 06) 3–6 Projekte zeigen; hier stehen
-// drei Platzhalter-Einträge als Minimum der vereinbarten Spanne. Weitere Einträge
-// (bis zu sechs) können ergänzt werden, sobald echte Projekte feststehen.
+// Projekte der Werkschau: Bastis drei YouTube-Videos (Kanal 4Basti). Titel
+// wörtlich von YouTube übernommen (oEmbed, 2026-11-14). Die Poster sind die
+// YouTube-Vorschaubilder, einmalig heruntergeladen und als eigene Dateien in
+// src/assets/ abgelegt, damit vor einem Klick keine Anfrage an YouTube geht
+// (CLAUDE.md "Harte Regeln"). Eine Rolle wird nicht genannt: Basti hat bei
+// allen drei Projekten alles selbst gemacht (Nutzerentscheidung 2026-11-14).
+import type { ImageMetadata } from "astro";
+import posterTce from "../assets/poster-tce-saison-abschluss-2026.jpg";
+import posterBikepacking from "../assets/poster-bikepacking-bad-toelz-gardasee.jpg";
+import posterBier from "../assets/poster-bier-werbung.jpg";
 
 export interface Project {
   /**
    * Optionaler Anker auf dem <article> der Werkschau (z. B. für den
    * Reisevlog, nach dem der Filmstreifen steht: gallery.relatedProjectId
-   * in src/data/gallery.ts). Platzhalter-Projekte haben keine id.
+   * in src/data/gallery.ts).
    */
   id?: string;
   title: string;
   /** Als String, nicht Zahl — der Wert ist bis auf Weiteres ein Platzhalter. */
   year: string;
-  role: string;
-  /** Pfad zum Poster-Bild (wird in Schritt 06 über astro:assets eingebunden). */
-  poster: string;
+  /** Statisch importiertes Poster (astro:assets). */
+  poster: ImageMetadata;
   /**
    * Fertige, datenschutzfreundliche Embed-URL (kein "Watch"-Link!) —
    * https://player.vimeo.com/video/{id} oder
@@ -29,27 +34,22 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: "TODO(content): Projekttitel 1",
+    title: "TCE Saison Abschluss 2026",
+    // Upload-Datum (2026-11-12) ist nicht das Projektjahr.
     year: "TODO(content): Jahr",
-    role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
-    poster: "TODO(content): Pfad zum Poster-Bild",
-    videoUrl:
-      "TODO(content): Embed-URL — https://player.vimeo.com/video/{id} oder https://www.youtube-nocookie.com/embed/{id}, kein Watch-Link",
+    poster: posterTce,
+    videoUrl: "https://www.youtube-nocookie.com/embed/GL3zLi-ONDY",
   },
   {
-    title: "TODO(content): Projekttitel 2",
+    title: "Bike-packing // Bad Tölz - Gradasee // 320 Km - 3067 Hm",
     year: "TODO(content): Jahr",
-    role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
-    poster: "TODO(content): Pfad zum Poster-Bild",
-    videoUrl:
-      "TODO(content): Embed-URL — https://player.vimeo.com/video/{id} oder https://www.youtube-nocookie.com/embed/{id}, kein Watch-Link",
+    poster: posterBikepacking,
+    videoUrl: "https://www.youtube-nocookie.com/embed/M9wTy4oT4EM",
   },
   {
-    title: "TODO(content): Projekttitel 3",
+    title: "Bier Werbung (arbeitsprobe)",
     year: "TODO(content): Jahr",
-    role: "TODO(content): Rolle (z. B. Regie, Schnitt, Kamera)",
-    poster: "TODO(content): Pfad zum Poster-Bild",
-    videoUrl:
-      "TODO(content): Embed-URL — https://player.vimeo.com/video/{id} oder https://www.youtube-nocookie.com/embed/{id}, kein Watch-Link",
+    poster: posterBier,
+    videoUrl: "https://www.youtube-nocookie.com/embed/NtF1cPAX4WY",
   },
 ];

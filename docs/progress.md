@@ -9,6 +9,7 @@ Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01�
 2. **Offen ist nur Inhalt von Basti** (Platzhalter-Register in `CLAUDE.md`: Name, Claim, Description, Domain, Biografie, Projekte inkl. Poster/Embed-URL, Timeline, Kontakt, Impressum, Datenschutz, OG-Bild, Favicon) sowie die Hoster-Wahl. Alles steckt in `src/data/*` plus `public/og-image.png`, `public/favicon.svg`, `src/assets/` für Poster.
 3. **Vor dem Go-live:** Checkliste in `docs/deploy.md` abarbeiten (`site.domain` MUSS gesetzt sein; danach `dist/` auf `TODO(content)` und `example.invalid` prüfen, erwartet 0 Treffer).
 4. **Nach einem abgebrochenen Agenten immer `git status`/`git diff` prüfen** (Agenten hinterlassen Testwerte).
+5. **Projekte eingepflegt (2026-11-14, Inhalt, kein TASKS-Schritt):** drei YouTube-Videos von Basti in `src/data/projects.ts` (Titel wörtlich von YouTube, youtube-nocookie-Embed-URLs). Poster = YouTube-Vorschaubilder, einmalig nach `src/assets/poster-*.jpg` geladen (Live-Laden von i.ytimg.com hätte die DSGVO-Regel verletzt; Bike-packing hat kein maxres-Bild, daher sddefault 640×480 auf 640×360 beschnitten, Letterbox entfernt). Feld `role` entfernt (Nutzerentscheidung: Basti hat alles selbst gemacht). Jahr bleibt `TODO(content)` (Upload-Datum 2026-11-12 ist nicht das Projektjahr). Bike-packing ist laut Nutzer NICHT der Reisevlog des Filmstreifens. Unabhängige Abnahme 2026-11-14: bestanden (ein veralteter Kommentar in VideoEmbed.astro danach korrigiert).
 
 ## Aktueller Stand
 

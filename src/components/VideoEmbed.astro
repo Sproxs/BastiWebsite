@@ -7,8 +7,8 @@
 // Entscheidungen", Schritt 07) und gegen eine Host-Allowlist geprüft:
 // nur https://player.vimeo.com/video/{id} oder
 // https://www.youtube-nocookie.com/embed/{id}. Liegt noch keine valide
-// URL vor (aktuell immer, da projects[].videoUrl ein TODO(content)-
-// Platzhalter ist), zeigt der Klick eine Zwischenmeldung statt eines
+// URL vor (z. B. ein TODO(content)-
+// Platzhalter), zeigt der Klick eine Zwischenmeldung statt eines
 // kaputten <iframe> — kein <iframe src="..."> mit ungültiger URL, keine
 // Konsolenfehler.
 // Hover auf dem Poster (Schritt 19/20, nur feiner Zeiger): die vier
@@ -35,7 +35,7 @@ interface Props {
   poster: ImageMetadata;
   title: string;
   videoUrl: string;
-  /** Vorhandene Messwerte (Jahr, Rolle) für die Hover-Zeile; Platzhalter
+  /** Vorhandene Messwerte (Jahr) für die Hover-Zeile; Platzhalter
       sind bereits herausgefiltert (Werkschau.astro). */
   readouts?: string[];
 }

@@ -471,7 +471,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Design | ~~Konkrete Akzentfarbe~~ — entschieden: Design-System „Sucher" (Aufnahme-Rot auf Kreideweiß/Monitor-Schwarz, 2026-10-31; ersetzt „Arbeitsindigo"), siehe `PRODUCT.md` und `src/styles/tokens.css` | `tokens.css` |
 | Über mich | Biografietext | Sektion „Über mich" |
 | Über mich | Profilbild (optional) | Sektion „Über mich" |
-| Projekte | 3–6 Projekte: Titel, Jahr, Rolle, Poster-Frame, Embed-URL (`player.vimeo.com/video/{id}` oder `www.youtube-nocookie.com/embed/{id}` — kein Watch-Link) | Werkschau |
+| Projekte | Jahr je Projekt (Titel, Poster, Embed-URL der drei YouTube-Videos gesetzt am 2026-11-14; Rolle entfällt) | Werkschau |
 | Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
 | Filmstreifen am Reisevlog | 6–10 Fotos derselben Reise wie der Reisevlog (3:2, statischer Import in `src/data/gallery.ts`; bis dahin `src/assets/gallery-placeholder.png`) | Werkschau, Filmstreifen |
 | Filmstreifen am Reisevlog | Ortsname je Foto | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |

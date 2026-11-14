@@ -4,8 +4,9 @@
 // belegen, dass Basti wirklich dort war, und stehen als Filmstreifen in der
 // Werkschau unter den Videos, nach dem letzten Werk (FilmStrip.astro).
 // Geliefert am 2026-11-14 per WhatsApp (12 Fotos, ohne Metadaten), davon 10
-// ausgewählt (Doppelung und ein Foto mit erkennbaren fremden Personen raus,
-// Polaroid-Ränder abgeschnitten). Format im Streifen 3:2: andere Formate
+// ausgewählt (Polaroid-Doppelung und Veranda-Ausblick raus; das Mate-Foto mit
+// erkennbaren Personen ist auf Nutzerentscheidung 2026-11-14 drin; Polaroid-
+// Rand bei Foto 09 abgeschnitten). Format im Streifen 3:2: andere Formate
 // werden per `object-fit: cover` beschnitten, `focus` wählt den Ausschnitt.
 // Orte, wo sie erkennbar oder (auf Nutzerwunsch) vermutet sind; sonst
 // TODO(content): Ort. Alt-Texte beschreiben, was auf dem Bild zu sehen ist.
@@ -14,7 +15,7 @@ import zuckerhut from "../assets/gallery/01-zuckerhut.jpg";
 import corcovadoBlick from "../assets/gallery/02-corcovado-blick.jpg";
 import palmenallee from "../assets/gallery/03-palmenallee.jpg";
 import promenade from "../assets/gallery/04-promenade-palmen.jpg";
-import veranda from "../assets/gallery/05-ausblick-veranda.jpg";
+import mate from "../assets/gallery/05-mate.jpg";
 import strandBaum from "../assets/gallery/06-strand-baum.jpg";
 import kuesteWolken from "../assets/gallery/07-kueste-wolken.jpg";
 import buchtDaemmerung from "../assets/gallery/08-bucht-daemmerung.jpg";
@@ -66,10 +67,10 @@ export const gallery: Gallery = {
       alt: "Palmen und helle Gebäude hinter einer mit Graffiti bemalten Ufermauer an einem Fluss",
     },
     {
-      image: veranda,
+      image: mate,
       place: unknownPlace,
-      alt: "Blick von einer Veranda mit türkisem Pfeiler über üppiges Grün auf eine Stadt vor einem Berg",
-      focus: "50% 60%",
+      alt: "Zwei junge Männer unter einem Glasdach: einer gießt aus einer Thermoskanne Wasser nach, der andere trinkt Mate mit einem Metallstrohhalm",
+      focus: "50% 45%",
     },
     {
       image: strandBaum,

@@ -30,7 +30,7 @@ export const site: SiteIdentity = {
   name: "TODO(content): Vollständiger Name / Künstlername",
   claim: "TODO(content): Claim/Einzeiler für den Hero",
   description: "TODO(content): Meta-Description (ca. 150 Zeichen)",
-  domain: "TODO(content): Domain, z. B. https://example.de",
+  domain: "https://bastiwebsite.pages.dev",
   meta: {
     // TODO(content): echtes Open-Graph-Bild (1200×630); bis dahin generische Platzhaltergrafik.
     ogImage: "/og-image.png",

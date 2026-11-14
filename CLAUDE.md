@@ -5,7 +5,7 @@ eine Ausbildungsstelle im Video-/Medienbereich. Zielgruppe sind Ausbildende und
 Personalverantwortliche, die Bewerbungen sichten und schnell erfassen wollen, wer er ist,
 was er schon gemacht hat und wie man ihn erreicht; daneben Kontakte aus seinem Umfeld
 (Details: `PRODUCT.md`). Die Seite ist deutschsprachig, besteht aus einer Seite (keine Unterseiten außer den
-rechtlich nötigen) und wird statisch gehostet (Netlify/Vercel/Pages).
+rechtlich nötigen und der 404-Seite) und wird statisch gehostet (Netlify/Vercel/Pages).
 
 Der Bauplan steht in `docs/TASKS.md`. Diese Datei ist das Regelwerk: Design-System,
 harte Regeln, Projektstruktur. Bei Widerspruch zwischen `docs/TASKS.md` und dieser Datei
@@ -454,7 +454,8 @@ unverändert; ein Schritt = ein Commit.
   unnötig. Entsteht doch ein Bedarf dafür, ist das ein Zeichen, dass eine andere Regel
   verletzt wurde, nicht dass ein Banner fehlt.
 - Keine zweite Sprachfassung.
-- Keine Unterseiten außer Impressum und Datenschutz.
+- Keine Unterseiten außer Impressum, Datenschutz und der 404-Fehlerseite (404-Seite:
+  Nutzerentscheidung 2026-11-14).
 - Keine Inhalte erfinden (siehe harte Regeln) — auch keine „realistischen" Platzhalter
   wie erfundene Firmennamen oder Telefonnummern.
 
@@ -467,7 +468,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 |---|---|---|
 | Identität | Vollständiger Name / Künstlername | Hero, `Person`-Metadaten, Footer |
 | Identität | Claim/Einzeiler für den Hero | Hero |
-| Identität | Domain | Meta-Tags, Open-Graph-URLs, Sitemap-Basis |
+| Identität | ~~Domain~~ — gesetzt: `https://bastiwebsite.pages.dev` (keine gekaufte Domain, Nutzerentscheidung 2026-11-14) | Meta-Tags, Open-Graph-URLs, Sitemap-Basis |
 | Design | ~~Konkrete Akzentfarbe~~ — entschieden: Design-System „Sucher" (Aufnahme-Rot auf Kreideweiß/Monitor-Schwarz, 2026-10-31; ersetzt „Arbeitsindigo"), siehe `PRODUCT.md` und `src/styles/tokens.css` | `tokens.css` |
 | Über mich | Biografietext | Sektion „Über mich" |
 | Über mich | Profilbild (optional) | Sektion „Über mich" |

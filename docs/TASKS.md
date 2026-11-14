@@ -1741,8 +1741,9 @@ Punkt 1 in allen drei Engines bei 360 und 1440 px ohne Fehler, Konsole leer in a
 2. Content-Security-Policy nur, wenn sie mit der CSP-Unterstützung der installierten
    Astro-Version ohne `unsafe-inline` sauber umsetzbar ist; sonst bewusst weggelassen und
    begründet in `docs/deploy.md`.
-3. 404-Verhalten: nur nach Nutzerfreigabe eine eigene 404-Seite (CLAUDE.md erlaubt sonst
-   nur Impressum/Datenschutz als Unterseiten); ohne Freigabe dokumentieren.
+3. Eigene 404-Seite `src/pages/404.astro` im Design-System „Sucher“ (Nutzerentscheidung
+   2026-11-14): Überschrift, kurzer Hinweis, Link zur Startseite; `noindex`, nicht in der
+   Sitemap; Cloudflare Pages liefert sie mit Status 404 aus.
 4. Prüfung auf einer Cloudflare-Pages-Vorschauadresse (Header wirken lokal nicht).
 
 **Gate:** Header per `curl -I` auf der Vorschauadresse belegt; dort Konsole ohne
@@ -1763,6 +1764,10 @@ technischen Fakten; Freigabe durch Basti. Keine Rechtsberatung.
    Hosting Cloudflare Pages, YouTube-nocookie nach Klick, `localStorage` für die
    Theme-Wahl, selbst gehostete Schriften, E-Mail-Kontakt, keine Cookies/Analytics;
    Betroffenenrechte, Beschwerderecht. Personenangaben bleiben `TODO(content)`.
+5. Beispielimpressum (Nutzerwunsch 2026-11-14): vollständige Struktur nach § 5 DDG und
+   § 18 Abs. 2 MStV (Angaben, Kontakt, inhaltlich Verantwortlicher) mit sichtbar
+   markierten Platzhaltern in eckigen Klammern (z. B. „[Vor- und Nachname]“) — keine
+   erfundenen, realistisch wirkenden Namen, Adressen oder Telefonnummern (CLAUDE.md).
 4. Rechtsgrundlagen per Recherche aktuell belegt; Entwurfsstatus in `docs/progress.md`.
 
 **Gate:** Build ohne Warnungen; jede genannte Verarbeitung findet statt, keine
@@ -1791,7 +1796,7 @@ und mit temporär gefüllten Testwerten 0 Befunde; Testwerte danach zurückgenom
 
 **Zweck:** Alle fehlenden Inhalte gesammelt und mit Format-/Längenvorgaben anfordern.
 
-**Umfang:** Fragebogen zu jedem Eintrag des Platzhalter-Registers (inkl. Domain-Wahl,
+**Umfang:** Fragebogen zu jedem Eintrag des Platzhalter-Registers (inkl.
 Freigabe Datenschutz-Entwurf, Impressum mit Wohnadresse oder c/o-Service).
 
 **Gate:** Jeder Registereintrag hat eine Frage.

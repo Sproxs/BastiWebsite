@@ -104,6 +104,8 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 
 ## Offene Entscheidungen des Nutzers
 
+- **Entschieden 2026-11-14:** keine Domain kaufen → `site.domain = https://bastiwebsite.pages.dev` (gesetzt; Seite dort bereits öffentlich, noch mit sichtbaren Platzhaltern; Cloudflare setzt bereits `nosniff`, `Referrer-Policy` und einen NEL-Header an `a.nel.cloudflare.com` — für Datenschutz-Entwurf Schritt 41 relevant; unbekannte Pfade liefern dort 200 → Schritt 40); eigene 404-Seite ja (Schritt 40, CLAUDE.md „Nicht tun“ angepasst); Beispielimpressum mit sichtbar markierten Platzhaltern (Schritt 41). Offen: Impressum mit Wohnadresse oder c/o-Service (Basti).
+
 - **Design-System „Sucher" — in Schritt 16 umgesetzt** (2026-10-31). Rückfragen aus Schritt 16/17 vom Nutzer beantwortet (2026-10-31):
   - Anker-ids **deutsch** (sichtbar in der Adresszeile) → umgesetzt in Schritt 18: `#ueber-mich`, `#werkschau`, `#lebenslauf`, `#kontakt`.
   - Externe Links mit **„↗"** statt „(öffnet neuen Tab)", Hinweis für Screenreader als visuell versteckter Text → umgesetzt in Schritt 18.

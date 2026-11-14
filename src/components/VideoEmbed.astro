@@ -249,6 +249,36 @@ const osdLine = ["REC", ...readouts].join(" · ");
     "www.youtube-nocookie.com",
   ]);
 
+  // Permissions handed to the player. A browser that does not know a name
+  // logs a console warning for it (Firefox: autoplay and encrypted-media).
+  // Chromium lists the names it knows (document.featurePolicy); Firefox
+  // does not, and decides autoplay by its own policy, which it reports
+  // through navigator.getAutoplayPolicy instead: there the two are left
+  // out. Everywhere else (Safari) the full list stays.
+  const PLAYER_PERMISSIONS = [
+    "autoplay",
+    "encrypted-media",
+    "picture-in-picture",
+    "fullscreen",
+  ];
+  const OWN_AUTOPLAY_POLICY = new Set(["autoplay", "encrypted-media"]);
+
+  function playerPermissions(): string {
+    const policy = (
+      document as Document & { featurePolicy?: { features(): string[] } }
+    ).featurePolicy;
+    if (policy) {
+      const known = new Set(policy.features());
+      return PLAYER_PERMISSIONS.filter((name) => known.has(name)).join("; ");
+    }
+    if ("getAutoplayPolicy" in navigator) {
+      return PLAYER_PERMISSIONS.filter(
+        (name) => !OWN_AUTOPLAY_POLICY.has(name),
+      ).join("; ");
+    }
+    return PLAYER_PERMISSIONS.join("; ");
+  }
+
   function isEmbeddable(url: string): boolean {
     try {
       const parsed = new URL(url);
@@ -280,8 +310,7 @@ const osdLine = ["REC", ...readouts].join(" · ");
         const iframe = document.createElement("iframe");
         iframe.src = src.toString();
         iframe.title = title;
-        iframe.allow =
-          "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        iframe.allow = playerPermissions();
         iframe.className = "video-embed__frame";
         replacement = iframe;
       } else {

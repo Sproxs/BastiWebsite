@@ -1729,7 +1729,7 @@ behoben; Worst-Case-Daten ohne horizontalen Scroll und ohne abgeschnittenen Text
 **Gate:** Build ohne Warnungen, `astro check`, `prettier --check src`; alle Prüfungen aus
 Punkt 1 in allen drei Engines bei 360 und 1440 px ohne Fehler, Konsole leer in allen drei.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 39")
 
 ## 40 — Versandfest III: Hosting-Härtung
 

@@ -281,8 +281,11 @@ const THUMB_SIZES = "5rem";
   }
 
   /* Breakpoint literal: CSS does not allow custom properties in @media
-     conditions (the phone breakpoint of FilmStrip.astro). */
-  @media (max-width: 40rem) {
+     conditions (the phone breakpoint of FilmStrip.astro). Upright only: a
+     phone held sideways has no height for the photo at full width plus the
+     buttons under it (the photo ran over "Schließen", Schritt 39); there the
+     buttons stay beside the photo, as on wider screens. */
+  @media (max-width: 40rem) and (orientation: portrait) {
     .monitor__stage {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-rows: auto auto;

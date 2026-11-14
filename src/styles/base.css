@@ -47,6 +47,10 @@ html {
   scrollbar-color: var(--color-line) var(--color-bg);
   /* No grey rounded tap box from the browser (radius 0 everywhere). */
   -webkit-tap-highlight-color: transparent;
+  /* iOS Safari enlarges text on its own when a phone is turned sideways;
+     the type scale stays as set (pinch zoom is untouched). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {

@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-14 (Plan „versandfest“, Schritt 38 fertig)
+Letzte Aktualisierung: 2026-11-14 (Plan „versandfest“, Schritt 39 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -57,7 +57,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. Schritt 38 fertig (Monitor-Fokus nach Doppelklick, Verlauf bei Vorwärts/Neuladen, kein `style` mehr an `<html>`, E-Mail-Umbruch per `<wbr>` nach dem @). **Als Nächstes Schritt 39 — Cross-Browser & Mobil.** Danach 39 (Cross-Browser/Mobil), 40 (Hosting-Header), 41 (Rechtstexte-Entwurf, § 5 DDG statt TMG), 42 (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte). Offene Nutzerentscheidungen: Domain (kaufen ~5–12 €/Jahr oder `pages.dev`), eigene 404-Seite ja/nein, Impressum mit Wohnadresse oder c/o-Service.
+Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. Schritt 38 fertig (Monitor-Fokus nach Doppelklick, Verlauf bei Vorwärts/Neuladen, kein `style` mehr an `<html>`, E-Mail-Umbruch per `<wbr>` nach dem @). Schritt 39 fertig (WebKit-Token-Timing, Firefox-`allow`, Monitor quer, `text-size-adjust`; Geräte-Checkliste in `docs/audit.md`). **Als Nächstes Schritt 40 — Hosting-Härtung inkl. 404-Seite.** Danach 39 (Cross-Browser/Mobil), 40 (Hosting-Header), 41 (Rechtstexte-Entwurf, § 5 DDG statt TMG), 42 (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte). Offene Nutzerentscheidungen: Domain (kaufen ~5–12 €/Jahr oder `pages.dev`), eigene 404-Seite ja/nein, Impressum mit Wohnadresse oder c/o-Service.
 
 ## Abgeschlossene Schritte
 
@@ -101,6 +101,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 | 36 — Reisefotos unter die Videos | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 36" |
 | 37 — Filmstreifen: Einlauf von links ab dem zweiten Streifen, Filmkante am Ende | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 37" |
 | 38 — Versandfest I: Restbefunde & Worst-Case | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 38“ |
+| 39 — Versandfest II: Cross-Browser & Mobil | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 39“ |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -381,6 +382,11 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 39 (2026-11-14):** WebKit führt Modul-Skripte aus, bevor die Stylesheets geladen sind → `getComputedStyle` liefert leere Tokens. Jedes Skript, das beim Start Tokens liest, braucht `await styled()` (`src/scripts/styled.ts`) oder liest erst bei Bedarf. Chromium/Firefox verdecken das.
+- Firefox warnt bei unbekannten Namen im iframe-`allow` (autoplay, encrypted-media) → `playerPermissions()` in `VideoEmbed.astro`. Gestapelte Telefon-Layouts zusätzlich an `orientation: portrait` binden (quer bricht sonst).
+- Playwright: WebKit/Firefox in `C:/Users/theom/AppData/Local/ms-playwright`; Playwright 1.65.1 in einem `scratchpad/pw`-Ordner. Unter Windows bildet Alt+Tab Safaris Wahltaste+Tab nicht nach. Die 1-µs-Transitions des Reduce-Kollaps in `base.css` erscheinen in `getAnimations()` — kein Fehler.
+- Offen bis echter Name feststeht: Hero ragt bei Höhen < ~385 px (Handy quer) über den ersten Bildschirm. Echte Geräte: Checkliste in `docs/audit.md` (Nutzer).
+
 - **Schritt 38 (2026-11-14):** In Chromium nie einen nur vorübergehend gebrauchten Inline-Style setzen und wieder entfernen: nach `setProperty`/`removeProperty` schreibt Chromium `style=""` verzögert ins Attribut zurück, sogar nach `removeAttribute`. Stattdessen `data-`Attribut + CSS-Regel oder eigenes Stylesheet über `document.adoptedStyleSheets` (so jetzt in `film.ts`). Prüfskripte dürfen `style`/`style.length` während des Ablaufs nicht lesen — das lässt den Effekt verschwinden und meldet fälschlich „behoben“.
 - Während einer View Transition gehen Klicks an `<html>` und setzen den Fokus auf `body`: Fokus im `finished`-Handler nachziehen. `history.replaceState` in `pagehide` überlebt in Chromium kein Neuladen, in `beforeunload` schon; nicht bei jedem Bildwechsel aufrufen (Browser drosselt).
 - `<wbr>` direkt in einem `inline-flex`-Link wird ein eigenes Flex-Element → in ein `<span>` packen. Testdaten per Kopie sichern und zurückkopieren, nicht `git checkout` (schreibt hier CRLF).
@@ -497,6 +503,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-14 — Schritt 39: **BESTANDEN** (1. Prüfrunde), keine Befunde. Eigene Playwright-Skripte: 3 Engines × 360/1440 × hell/dunkel × beide Motion-Modi, mit/ohne View Transitions, Chromium 1024, Telefon quer (568×320, iPhone/Pixel), Tastaturpfad Chromium/Firefox. Konsole leer (Firefox-Layout-Warnung nur aus der YouTube-Ersatzseite des Prüfers), nur eigene Domain, Touch-Ziele ≥ 44 px.
 
 2026-11-14 — Schritt 38: **BESTANDEN** (2. Prüfrunde). Runde 1 nicht bestanden: `style=""` blieb an `<html>` (Chromium schreibt Inline-Style verzögert zurück) → Inline-Styles durch `adoptedStyleSheets`/`data-film-name` ersetzt. Runde 2 ohne Befund: Playwright 360/640/1024/1440 × hell/dunkel × beide Motion-Modi, Worst-Case-Daten (danach md5-genau zurück), Konsole leer, nur eigene Domain. Hinweise siehe „Erkenntnisse“.
 

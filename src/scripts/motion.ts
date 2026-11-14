@@ -17,6 +17,8 @@
  * on <html>, which would restyle every descendant on every frame.
  */
 
+import { styled } from "./styled";
+
 const root = document.documentElement;
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const native = CSS.supports("animation-timeline: view()");
@@ -246,5 +248,7 @@ function start(): void {
   update();
 }
 
+// Both read tokens as they start (styled.ts).
+await styled();
 if (!reduce) recIndicators();
 if (!reduce && !native) start();

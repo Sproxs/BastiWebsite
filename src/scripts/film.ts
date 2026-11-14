@@ -49,10 +49,16 @@
  *   middle of a transport.
  */
 
+import { styled } from "./styled";
+
 const film = document.querySelector<HTMLElement>(".film");
 const dialog = film?.querySelector<HTMLDialogElement>("[data-monitor]");
 
-if (film && dialog) setUp(film, dialog);
+// setUp reads tokens (styled.ts).
+if (film && dialog) {
+  await styled();
+  setUp(film, dialog);
+}
 
 function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
   const links = Array.from(

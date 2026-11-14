@@ -368,6 +368,11 @@ const {
 </style>
 
 <script>
+  import { styled } from "../scripts/styled";
+
+  // The section spy and the timecode read tokens as they start.
+  await styled();
+
   const root = document.documentElement;
   const token = (name: string): string =>
     getComputedStyle(root).getPropertyValue(name).trim();

@@ -125,17 +125,25 @@
   const blades = Array.from(
     document.querySelectorAll<HTMLElement>("[data-shutter] .shutter__blade"),
   );
-  const styles = getComputedStyle(root);
-  const token = (name: string): string => styles.getPropertyValue(name).trim();
+  const token = (name: string): string =>
+    getComputedStyle(root).getPropertyValue(name).trim();
   // Durations are time tokens; the build's CSS minifier may rewrite "200ms"
   // as ".2s", so the unit is read, not assumed. The curve is a cubic-bezier().
   const toMs = (value: string): number =>
     value.endsWith("ms")
       ? Number.parseFloat(value)
       : Number.parseFloat(value) * 1000;
-  const closeMs = toMs(token("--duration-shutter-close"));
-  const openMs = toMs(token("--duration-shutter-open"));
-  const easing = token("--ease-out");
+  // Read on the click, not as the script starts: WebKit can run this before
+  // the stylesheets apply, and the tokens would be empty (styled.ts).
+  let closeMs = Number.NaN;
+  let openMs = Number.NaN;
+  let easing = "";
+  const readTiming = (): boolean => {
+    closeMs = toMs(token("--duration-shutter-close"));
+    openMs = toMs(token("--duration-shutter-open"));
+    easing = token("--ease-out");
+    return Number.isFinite(closeMs) && Number.isFinite(openMs) && easing !== "";
+  };
   const closed = [{ transform: "scaleY(0)" }, { transform: "none" }];
   const open = [{ transform: "none" }, { transform: "scaleY(0)" }];
 
@@ -181,7 +189,7 @@
       return;
     }
     const keyboard = event.detail === 0;
-    if (keyboard || reduce.matches || blades.length === 0) {
+    if (keyboard || reduce.matches || blades.length === 0 || !readTiming()) {
       phase = "idle";
       switchTheme();
       return;

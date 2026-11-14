@@ -1,17 +1,28 @@
-// TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Reisefotos
-// (Werkschau)". 6–10 Reisefotos (Konzept:
+// Reisefotos (CLAUDE.md "Platzhalter-Register", Bereich "Reisefotos
+// (Werkschau)"; Konzept:
 // docs/superpowers/specs/2026-11-03-reise-galerie-filmstreifen-design.md). Sie
 // belegen, dass Basti wirklich dort war, und stehen als Filmstreifen in der
-// Werkschau unter den Videos, nach dem letzten Werk (FilmStrip.astro). Bis zur
-// Lieferung zeigen alle Einträge dasselbe, klar generische Platzhalterbild. Ein
-// echtes Foto wird hier statisch importiert und als `image` gesetzt; Format 3:2
-// (alle Bilder im Streifen sind gleich groß, andere Formate werden per
-// `object-fit: cover` beschnitten, `focus` wählt dabei den Ausschnitt).
+// Werkschau unter den Videos, nach dem letzten Werk (FilmStrip.astro).
+// Geliefert am 2026-11-14 per WhatsApp (12 Fotos, ohne Metadaten), davon 10
+// ausgewählt (Doppelung und ein Foto mit erkennbaren fremden Personen raus,
+// Polaroid-Ränder abgeschnitten). Format im Streifen 3:2: andere Formate
+// werden per `object-fit: cover` beschnitten, `focus` wählt den Ausschnitt.
+// Orte nur, wo sie sicher erkennbar sind; sonst TODO(content): Ort, bis Basti
+// sie bestätigt. Alt-Texte beschreiben, was auf dem Bild zu sehen ist.
 import type { ImageMetadata } from "astro";
-import placeholder from "../assets/gallery-placeholder.png";
+import zuckerhut from "../assets/gallery/01-zuckerhut.jpg";
+import corcovadoBlick from "../assets/gallery/02-corcovado-blick.jpg";
+import palmenallee from "../assets/gallery/03-palmenallee.jpg";
+import promenade from "../assets/gallery/04-promenade-palmen.jpg";
+import veranda from "../assets/gallery/05-ausblick-veranda.jpg";
+import strandBaum from "../assets/gallery/06-strand-baum.jpg";
+import kuesteWolken from "../assets/gallery/07-kueste-wolken.jpg";
+import buchtDaemmerung from "../assets/gallery/08-bucht-daemmerung.jpg";
+import sonnenuntergangInsel from "../assets/gallery/09-sonnenuntergang-insel.jpg";
+import sonnenuntergangStrand from "../assets/gallery/10-sonnenuntergang-strand.jpg";
 
 export interface GalleryPhoto {
-  /** Statischer Import, bis zur Lieferung das Platzhalterbild. */
+  /** Statischer Import aus src/assets/gallery/. */
   image: ImageMetadata;
   /** Ortsname, sonst "TODO(content): Ort". */
   place: string;
@@ -25,12 +36,66 @@ export interface Gallery {
   photos: GalleryPhoto[];
 }
 
-const placeholderPhoto = (): GalleryPhoto => ({
-  image: placeholder,
-  place: "TODO(content): Ort",
-  alt: "TODO(content): Alt-Text",
-});
+const unknownPlace = "TODO(content): Ort";
 
 export const gallery: Gallery = {
-  photos: Array.from({ length: 7 }, placeholderPhoto),
+  photos: [
+    {
+      image: zuckerhut,
+      place: "Rio de Janeiro",
+      alt: "Blick über Hochhäuser und grüne Hänge auf den Zuckerhut im Abendlicht",
+      focus: "50% 52%",
+    },
+    {
+      image: corcovadoBlick,
+      place: "Rio de Janeiro",
+      alt: "Blick von oben über die Stadt, die Bucht mit dem Zuckerhut und das Meer",
+      focus: "50% 58%",
+    },
+    {
+      image: palmenallee,
+      place: unknownPlace,
+      alt: "Allee aus hohen Königspalmen, von unten in den blauen Himmel fotografiert",
+      focus: "50% 35%",
+    },
+    {
+      image: promenade,
+      place: unknownPlace,
+      alt: "Palmen und helle Gebäude hinter einer mit Graffiti bemalten Ufermauer an einem Fluss",
+    },
+    {
+      image: veranda,
+      place: unknownPlace,
+      alt: "Blick von einer Veranda mit türkisem Pfeiler über üppiges Grün auf eine Stadt vor einem Berg",
+      focus: "50% 60%",
+    },
+    {
+      image: strandBaum,
+      place: unknownPlace,
+      alt: "Drei junge Männer von hinten, im Schatten eines Baumes am Sandstrand mit Blick aufs Meer",
+      focus: "50% 58%",
+    },
+    {
+      image: kuesteWolken,
+      place: unknownPlace,
+      alt: "Breiter Sandstrand vor bewaldeten Bergen unter großen Wolken",
+      focus: "50% 70%",
+    },
+    {
+      image: buchtDaemmerung,
+      place: unknownPlace,
+      alt: "Ruhige Bucht in der Dämmerung mit bewaldeten Inseln und Bergen im Dunst",
+    },
+    {
+      image: sonnenuntergangInsel,
+      place: unknownPlace,
+      alt: "Menschen als Silhouetten am Strand vor einer Insel im orangen Abendhimmel",
+    },
+    {
+      image: sonnenuntergangStrand,
+      place: unknownPlace,
+      alt: "Viele Menschen und Strandstühle am Meer im Gegenlicht der untergehenden Sonne",
+      focus: "50% 60%",
+    },
+  ],
 };

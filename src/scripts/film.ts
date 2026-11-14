@@ -31,12 +31,18 @@
  *   older one stale, so fast repeats never leave two elements with the name
  *   (or a second dialog). Without view transitions motion.css fades the
  *   dialog.
- * - Stepping by click (halves, mini film) or swipe: the photo shown
- *   dissolves into the next with a light blur (--duration-fast); by arrow
- *   key or a keyboard press on the mini film at once.
+ * - Stepping to a neighbour by click (halves, mini film) or swipe is film
+ *   transport (Schritt 33): the photo shown runs out to one side and the
+ *   next runs in from the other, side by side like frames on a film
+ *   (--duration-monitor-step); after a swipe from where the finger left
+ *   it and at least at the finger's speed. A jump further along the mini
+ *   film dissolves the photo into the next with a light blur
+ *   (--duration-fast). By arrow key or a keyboard press on the mini film at
+ *   once.
  * - Swipe: the photo follows the finger (transform on the photo itself, not
  *   an inherited custom property) and springs back with --ease-out when the
- *   swipe does not count; a new touch picks it up where it is.
+ *   swipe does not count; a new touch picks it up where it is, also in the
+ *   middle of a transport.
  */
 
 const film = document.querySelector<HTMLElement>(".film");
@@ -103,6 +109,8 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
       ? Number.parseFloat(value)
       : Number.parseFloat(value) * 1000;
   const fastTime = toMs(token("--duration-fast"));
+  const stepTime = toMs(token("--duration-monitor-step"));
+  const stepTimeMin = toMs(token("--duration-monitor-step-min"));
   const openTime = toMs(token("--duration-monitor-open"));
   const easeOut = token("--ease-out");
   const blur = `blur(${token("--motion-blur-photo")})`;
@@ -193,9 +201,11 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
   }
 
   // ---------- Stepping ----------
-  // The photo shown dissolves into the next: the ghost takes its image (and
-  // where a finger left it) and fades out with a light blur above the next
-  // one, which sharpens. A new step first finishes the last one (settle).
+  // The ghost takes the image of the photo shown (and where a finger left
+  // it). Transport: ghost and photo move as one piece of film by one window
+  // width, the ghost out, the next photo in from the other side. Dissolve:
+  // the ghost fades out with a light blur above the next one, which
+  // sharpens. A new step first finishes the last one (settle).
   function settle(): void {
     for (const animation of [
       ...ghost.getAnimations(),
@@ -206,15 +216,53 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
     photo.style.transform = "";
   }
 
-  function step(index: number, dissolve: boolean): void {
+  // The direction of a step from the mini film: to a neighbour (also round
+  // the end) 1 or -1, anything further 0 (dissolve).
+  function directionTo(index: number): number {
+    const forward = wrap(index - current);
+    if (total > 1 && forward === 1) return 1;
+    if (total > 2 && forward === total - 1) return -1;
+    return 0;
+  }
+
+  // `animate`: by pointer (false: by key, at once). `dir`: 1 / -1 transport
+  // in that direction, 0 dissolve. `speed`: the finger's speed in px per ms
+  // after a swipe (0 otherwise).
+  function step(index: number, animate: boolean, dir = 0, speed = 0): void {
     const before = photo.currentSrc;
     const position = photo.style.objectPosition;
-    const shifted = photo.style.transform;
+    const moved = photo.getAnimations().length > 0 || photo.style.transform;
+    const shift = moved ? shiftOf() : 0;
+    const shifted = moved ? `translateX(${shift}px)` : "";
     settle();
     show(index);
-    if (!dissolve || !moving() || !before) return;
+    if (!animate || !moving() || !before) return;
     ghost.src = before;
     ghost.style.objectPosition = position;
+    if (dir !== 0) {
+      const width = view.clientWidth;
+      const remaining = Math.max(0, width - Math.abs(shift));
+      const duration =
+        speed > 0
+          ? Math.min(stepTime, Math.max(stepTimeMin, remaining / speed))
+          : stepTime;
+      const timing = { duration, easing: easeOut };
+      ghost.animate(
+        [
+          { opacity: 1, transform: `translateX(${shift}px)` },
+          { opacity: 1, transform: `translateX(${-dir * width}px)` },
+        ],
+        timing,
+      );
+      photo.animate(
+        [
+          { transform: `translateX(${shift + dir * width}px)` },
+          { transform: "none" },
+        ],
+        timing,
+      );
+      return;
+    }
     const timing = { duration: fastTime, easing: easeOut };
     ghost.animate(
       [
@@ -499,7 +547,9 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
   // A press on the mini film by key (Enter / Space: click without a pointer,
   // detail 0) changes at once, like the arrow keys.
   thumbs.forEach((thumb, index) => {
-    thumb.addEventListener("click", (event) => step(index, event.detail > 0));
+    thumb.addEventListener("click", (event) =>
+      step(index, event.detail > 0, directionTo(index)),
+    );
   });
 
   // A swipe ends in a click on the half it started on: ignore that one.
@@ -513,7 +563,7 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
         swiped = false;
         return;
       }
-      step(current + offset, true);
+      step(current + offset, true, offset);
     });
   }
 
@@ -607,7 +657,8 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
       return;
     }
     swiped = true;
-    step(current + (dx < 0 ? 1 : -1), true);
+    const dir = dx < 0 ? 1 : -1;
+    step(current + dir, true, dir, distance / time);
   });
   stage.addEventListener("pointercancel", () => {
     start = null;

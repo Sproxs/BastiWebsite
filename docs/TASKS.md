@@ -1486,3 +1486,47 @@ Streifen und Monitor bringen. Grundlage: `impeccable/reference/animate.md` und
   `review-animations` (emilkowalski) prüfen: Urteil „Approve“.
 
 **Status:** fertig — Abnahme bestanden (2026-11-05, 2. Prüfrunde), Commit siehe Git-Log ("Step 32")
+
+## 33 — Bewegung nachschärfen (Filmtransport, Monitor-Flug, Leuchttisch, Scroll-Tempo, Poster-Eckwinkel)
+
+**Zweck:** Nutzer-Feedback 2026-11-14: Die Bewegungen sind in der Idee richtig, wirken
+aber noch nicht ausgearbeitet. Audit nach `improve-animations` (emilkowalski) gegen
+Stand `d872432`; Umsetzung mit `animate`. Keine neuen Effekte darüber hinaus.
+
+**Umfang:**
+1. **Filmtransport im Monitor:** Schritt zum Nachbarbild per Klick auf eine Hälfte, per
+   Wisch oder per Mini-Film-Klick auf den direkten Nachbarn (auch über das Ende hinweg):
+   das gezeigte Bild läuft zur einen Seite hinaus, das nächste von der anderen herein,
+   nebeneinander wie Bilder auf einem Film (`translateX` um eine Fensterbreite,
+   `--duration-monitor-step`, `--ease-out`). Nach einem Wisch ab der Stelle, an der der
+   Finger das Bild ließ, und mindestens mit Fingertempo (nicht kürzer als
+   `--duration-monitor-step-min`). Sprünge im Mini-Film über mehr als ein Bild: weiter
+   Überblendung mit leichtem Weichzeichnen. Pfeiltasten/Tastendruck: sofort.
+2. **Monitor öffnen/schließen:** Flug des Fotos auf der Drawer-Kurve `--ease-morph`
+   (`cubic-bezier(0.32, 0.72, 0, 1)`), 400 ms auf / 300 ms zu. Kopf- und Fußleiste des
+   Monitors kommen beim Öffnen als eigene Snapshots kurz nach dem Foto
+   (`--motion-monitor-chrome-delay`, `--duration-state`, Deckkraft + kleiner Anstieg) und
+   gehen beim Schließen sofort und schnell (`--duration-fast`).
+3. **Leuchttisch ohne Flackern:** Auf dem Steg zwischen zwei Bildern hält der Streifen
+   `--film-dim-hold`, bevor er aufhellt; Abdunkeln, das gehoverte Bild und das Verlassen
+   des Streifens reagieren sofort. Gilt auch mit reduzierter Bewegung (Verzögerung, keine
+   Bewegung).
+4. **Gleiches Scroll-Tempo:** `--motion-range-in-end: entry calc(0% + 20vh)` statt
+   `entry 100%` — Reveals und die Verriegelung der Eckwinkel hängen nicht mehr von der
+   Elementhöhe ab.
+5. **Video-Poster nur mit Eckwinkeln** (Nutzerentscheidung): kein geschlossener Rahmen
+   mehr am Poster; der aktive Zustand ist dort die Verriegelung der Eckwinkel. Der Monitor
+   behält seinen Rahmen.
+
+**Grenzen:** wie Schritt 32 — nur `transform`/`opacity`/`filter`, jeder Wert ein Token,
+`prefers-reduced-motion: reduce` schaltet alle Bewegung ab, Tastaturaktionen sofort.
+
+**Gate:**
+- Build ohne Warnungen, `astro check`, `npx prettier --check src`.
+- Browser (Playwright/DevTools): Poster ohne `.viewfinder__frame`; View Transition mit
+  `--ease-morph` 400/300 ms, Kopf/Fuß verzögert; Klick rechts/links transportiert in die
+  richtige Richtung; Mini-Film-Sprung >1 überblendet; Pfeiltaste ohne Animation; Steg
+  zwischen zwei Bildern ohne Aufhellen; reduzierte Bewegung ohne jede Animation.
+- Konsole leer, nur eigene Domain.
+
+**Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 33")

@@ -17,10 +17,12 @@
 // shown aria-current, full and framed, the others dimmed. On a phone the mini
 // film scrolls sideways inside the dialog when it does not fit.
 //
-// Motion (Schritt 32, film.ts and motion.css): the photo grows out of the
-// strip into the monitor and back (view transition); stepping by click or
-// swipe dissolves it into the next with a light blur, by key at once; a
-// swipe moves it with the finger.
+// Motion (Schritt 32, refined in Schritt 33; film.ts and motion.css): the
+// photo grows out of the strip into the monitor and back (view transition),
+// the controls at head and foot follow once it is under way; stepping to a
+// neighbour by click or swipe is film transport (the photo runs out to one
+// side, the next in from the other), a jump in the mini film dissolves with
+// a light blur, by key at once; a swipe moves the photo with the finger.
 //
 // The large photo is not in the markup: film.ts creates its <img> without a
 // source and sets one only when a photo is shown, from the href of the

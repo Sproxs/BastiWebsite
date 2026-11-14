@@ -135,7 +135,9 @@ Konkretisierung für dieses Projekt:
   (Fokusring, Mail-Kontakt mit Aufnahmepunkt, Fortschrittslinie). Kein zweiter Akzentton.
 - **Form:** Radius 0 überall; das einzige Runde ist der Aufnahmepunkt. Haarlinien-
   Eckwinkel statt Kästen. Aktiv = geschlossener Rahmen (durchgezogene Linie), inaktiv =
-  Eckwinkel — Zustand über die Linienart, nicht über eine zweite Farbe.
+  Eckwinkel — Zustand über die Linienart, nicht über eine zweite Farbe. Ausnahme
+  Video-Poster (Nutzerentscheidung 2026-11-14): dort kein geschlossener Rahmen, der
+  aktive Zustand ist die Verriegelung der Eckwinkel.
 - **Raster:** jeder Abstand ein Vielfaches von 4 px (`--space-*`). Gemeinsames
   12-Spalten-Raster, ruhig gebrochen: wenige bewusste Versatzbewegungen (Hero-Claim,
   Werkschau, Kontakt) statt in jeder Sektion. Gemeinsamer Grundtakt `--space-section`,

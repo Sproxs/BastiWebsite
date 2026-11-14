@@ -382,7 +382,10 @@
      close onto the poster while it is fully in view. */
   --motion-lock-scale: 1.04;
   --motion-range-in-start: entry 0%;
-  --motion-range-in-end: entry 100%;
+  /* A fixed stretch of scrolling after the first pixel enters (as for
+     --motion-range-sharpen-end), so a short CV row and a long bio arrive at
+     the same pace; entry 100% would tie it to the element's height. */
+  --motion-range-in-end: entry calc(0% + 20vh);
   --motion-range-out-start: exit 0%;
   --motion-range-out-end: exit 100%;
   /* IntersectionObserver fallback (read at runtime by motion.ts). */
@@ -466,14 +469,33 @@
   /* Light table: the photos not under the pointer step back to the level
      of the mini film's frames that are not shown. */
   --film-dim: var(--monitor-thumb-dim);
+  /* While the pointer crosses the bar between two frames the strip waits
+     this long before brightening again, so passing from one photo to the
+     next never flashes the whole strip. */
+  --film-dim-hold: 80ms;
   /* The photo grows out of the strip into the monitor (view transition,
-     overlay range) and goes back faster than it came. Without view
-     transitions the dialog only fades, with the same two durations. */
-  --duration-monitor-open: 300ms;
-  --duration-monitor-close: 200ms;
-  /* Stepping by click or swipe: the photo shown dissolves into the next
-     with a light blur (STANDARDS "blur to mask a crossfade", --duration-fast);
-     the one place a photo is blurred, only for that moment. */
+     overlay range) and goes back faster than it came, on the iOS drawer
+     curve: a large move that has to read as a flight, where the strong
+     --ease-out would cover most of the way in the first frames. Without
+     view transitions the dialog only fades, with the same two durations
+     (on --ease-out). */
+  --ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-monitor-open: 400ms;
+  --duration-monitor-close: 300ms;
+  /* The monitor's controls (count, close, place, mini film) come in once
+     the photo is under way, so the photo leads; on closing they go at once
+     (--duration-fast). */
+  --motion-monitor-chrome-delay: 120ms;
+  /* Stepping to a neighbour (click on a half, swipe, mini film by one):
+     film transport, the photo shown runs out to one side and the next runs
+     in from the other. After a swipe it keeps at least the finger's speed,
+     never shorter than the minimum. */
+  --duration-monitor-step: 250ms;
+  --duration-monitor-step-min: 150ms;
+  /* A jump in the mini film past a neighbour: the photo shown dissolves
+     into the next with a light blur (STANDARDS "blur to mask a crossfade",
+     --duration-fast); the one place a photo is blurred, only for that
+     moment. */
   --motion-blur-photo: 4px;
   /* Header timecode HH:MM:SS:FF, derived from the scroll position. */
   --motion-timecode-fps: 25;

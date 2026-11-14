@@ -300,6 +300,21 @@ const sizes = [
     .film__frame:hover :global(.viewfinder) {
       opacity: 1;
     }
+
+    /* On the bar between two frames no frame is hovered for a moment: the
+       strip waits before brightening, so on the way to the next photo it
+       never flashes. Dimming and the hovered photo itself react at once;
+       leaving the strip brightens at once (no :hover, no hold). A delay,
+       not motion: it holds with reduced motion too, where the change
+       itself is instant. */
+    .film__strip:hover .film__photo {
+      transition-property: opacity;
+      transition-delay: var(--film-dim-hold);
+    }
+
+    .film__strip:has(.film__frame:hover) .film__photo {
+      transition-delay: var(--duration-none);
+    }
   }
 
   /* The same with motion: the dimming eases both ways (a transition, so a

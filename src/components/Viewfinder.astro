@@ -4,10 +4,11 @@
 // decorative, hidden from assistive technology.
 //
 // - Default: corner marks only, the inactive / standby state.
-// - `focus`: also renders the closed frame (the active state) and takes part
-//   in the one authored motion moment (motion.css): the marks start slightly
-//   open and close into a frame while the subject is fully in view. Without
-//   motion (reduced motion, no support, no JS) the marks simply stay open.
+// - `focus`: takes part in the one authored motion moment (motion.css): the
+//   marks start slightly open and lock onto the subject while it is fully in
+//   view. Marks only, no closed frame (Schritt 33, the user's call: the
+//   locking marks are the active state on the posters). Without motion
+//   (reduced motion, no support, no JS) the marks simply stay open.
 // - `frame`: also renders the closed frame, but without the focus moment
 //   (no data-viewfinder="focus"). Someone else decides when it closes (the
 //   large view of the film strip, Schritt 31, shows it closed around the
@@ -39,7 +40,7 @@ const { focus = false, frame = false, flush = false } = Astro.props;
     <span class="viewfinder__corner viewfinder__corner--bl"></span>
     <span class="viewfinder__corner viewfinder__corner--br"></span>
   </span>
-  {(focus || frame) && <span class="viewfinder__frame" />}
+  {frame && <span class="viewfinder__frame" />}
 </span>
 
 <style>
@@ -106,7 +107,8 @@ const { focus = false, frame = false, flush = false } = Astro.props;
     background-position: right bottom;
   }
 
-  /* Closed frame = active state. Hidden at rest; motion.css fades it in. */
+  /* Closed frame = active state. Hidden at rest; whoever renders it
+     decides when it shows (the monitor: always, PhotoMonitor.astro). */
   .viewfinder__frame {
     border: var(--line-strong) solid var(--color-ink);
     opacity: 0;

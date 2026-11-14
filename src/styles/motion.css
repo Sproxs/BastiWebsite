@@ -34,12 +34,15 @@
  *   monitor     the photo grows out of its frame in the strip into the
  *               monitor and goes back into the frame of the photo shown
  *               last (view transition started by film.ts, shared element
- *               "film-photo", html[data-film-transition]); without view
- *               transitions the dialog fades in and out instead
+ *               "film-photo", html[data-film-transition]); the controls
+ *               follow once the photo is under way ("monitor-head",
+ *               "monitor-foot"); without view transitions the dialog fades
+ *               in and out instead
  *
- * The authored moment from Schritt 11 stays: the viewfinder marks around each
- * poster close into a frame while the poster is fully in view, and open
- * again as it leaves ([data-viewfinder="focus"], Viewfinder.astro).
+ * The authored moment from Schritt 11, reduced in Schritt 33 to the marks
+ * alone: the viewfinder marks around each poster lock onto it while the
+ * poster is fully in view, and open again as it leaves
+ * ([data-viewfinder="focus"], Viewfinder.astro). No closed frame there.
  * Section entrances:
  *   hero        scrub out: name and claim drift up and fade as they leave
  *   Über mich   rise:  the bio rises a little
@@ -121,24 +124,6 @@
     }
     to {
       transform: scale(var(--motion-lock-scale));
-    }
-  }
-
-  @keyframes motion-frame-close {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes motion-frame-open {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
     }
   }
 
@@ -386,30 +371,19 @@
       animation-range: var(--motion-range-out-start) var(--motion-range-out-end);
     }
 
-    /* The authored moment: lock in while entering, open again while
-       leaving. The second animation only fills forwards, so before its
-       range the first one decides. */
-    html:not([data-motion="io"]) [data-viewfinder="focus"] .viewfinder__corners,
-    html:not([data-motion="io"]) [data-viewfinder="focus"] .viewfinder__frame {
-      animation-fill-mode: both, forwards;
-      animation-timeline: view(), view();
-      animation-range:
-        var(--motion-range-in-start) var(--motion-range-in-end),
-        var(--motion-range-out-start) var(--motion-range-out-end);
-    }
-
+    /* The authored moment: the marks lock in while entering and open
+       again while leaving. The second animation only fills forwards, so
+       before its range the first one decides. */
     html:not([data-motion="io"])
       [data-viewfinder="focus"]
       .viewfinder__corners {
       animation-name: motion-lock, motion-unlock;
       animation-timing-function: var(--ease-in-out);
-    }
-
-    html:not([data-motion="io"]) [data-viewfinder="focus"] .viewfinder__frame {
-      animation-name: motion-frame-close, motion-frame-open;
-      /* Same curve as the marks: scroll-bound, the frame should close as the
-         marks arrive, not front-loaded while the poster is barely in. */
-      animation-timing-function: var(--ease-in-out);
+      animation-fill-mode: both, forwards;
+      animation-timeline: view(), view();
+      animation-range:
+        var(--motion-range-in-start) var(--motion-range-in-end),
+        var(--motion-range-out-start) var(--motion-range-out-end);
     }
 
     /* Section headings pull focus as they scroll in (blur only). */
@@ -460,13 +434,13 @@
   /* ---------- Monitor: view transition (film.ts) ---------- */
   /* Only while film.ts runs one (html[data-film-transition]); film.ts
      starts none with reduced motion. The photo (shared element) and the
-     crossfade of the rest share one curve and length: 300ms out of the
-     strip, 200ms back. */
+     crossfade of the rest share one curve and length: 400ms out of the
+     strip, 300ms back, on the drawer curve (tokens.css). */
   html[data-film-transition]::view-transition-group(*),
   html[data-film-transition]::view-transition-old(*),
   html[data-film-transition]::view-transition-new(*) {
     animation-duration: var(--duration-monitor-open);
-    animation-timing-function: var(--ease-out);
+    animation-timing-function: var(--ease-morph);
   }
 
   html[data-film-transition="close"]::view-transition-group(*),
@@ -494,6 +468,44 @@
   html[data-film-transition]::view-transition-old(*),
   html[data-film-transition]::view-transition-new(*) {
     mix-blend-mode: plus-lighter;
+  }
+
+  /* The monitor's controls as snapshots of their own, only during the
+     transition (they exist in one of the two states only): on opening
+     they come in once the photo is under way, a short rise from where the
+     poster's readout comes from; on closing they go at once and fast, so
+     only the photo is left flying back. */
+  html[data-film-transition] .monitor__head {
+    view-transition-name: monitor-head;
+  }
+
+  html[data-film-transition] .monitor__foot {
+    view-transition-name: monitor-foot;
+  }
+
+  @keyframes motion-monitor-chrome-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance-osd));
+    }
+  }
+
+  @keyframes motion-monitor-chrome-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  html[data-film-transition="open"]::view-transition-new(monitor-head),
+  html[data-film-transition="open"]::view-transition-new(monitor-foot) {
+    animation: motion-monitor-chrome-in var(--duration-state) var(--ease-out)
+      var(--motion-monitor-chrome-delay) both;
+  }
+
+  html[data-film-transition="close"]::view-transition-old(monitor-head),
+  html[data-film-transition="close"]::view-transition-old(monitor-foot) {
+    animation: motion-monitor-chrome-out var(--duration-fast) var(--ease-out)
+      both;
   }
 
   html[data-film-transition]::view-transition-old(*):only-child,
@@ -594,20 +606,10 @@
     transition: transform var(--duration-slow) var(--ease-in-out);
   }
 
-  html[data-motion="io"] [data-viewfinder="focus"] .viewfinder__frame {
-    transition: opacity var(--duration-slow) var(--ease-out);
-  }
-
   html[data-motion="io"]
     [data-viewfinder="focus"][data-focus="in"]
     .viewfinder__corners {
     transform: none;
-  }
-
-  html[data-motion="io"]
-    [data-viewfinder="focus"][data-focus="in"]
-    .viewfinder__frame {
-    opacity: 1;
   }
 }
 

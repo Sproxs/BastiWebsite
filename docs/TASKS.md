@@ -1530,3 +1530,32 @@ Stand `d872432`; Umsetzung mit `animate`. Keine neuen Effekte darüber hinaus.
 - Konsole leer, nur eigene Domain.
 
 **Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 33")
+
+## 34 — Monitor: sichtbare Knöpfe „Vorheriges/Nächstes Bild“
+
+**Zweck:** Nutzer-Feedback 2026-11-14: In der Großansicht fehlen sichtbare Knöpfe zum
+Durchklicken (die Bildhälften sind unsichtbar und für Tastatur/Screenreader verborgen).
+Platzierung nach Nutzerentscheidung: seitlich am Foto.
+
+**Umfang:**
+1. Zwei `<button>` links und rechts neben dem Foto, vertikal mittig, Pfeil-Icon
+   (gezeichnet wie das Schließen-Kreuz), `aria-label` „Vorheriges Bild“ / „Nächstes Bild“,
+   Bedienvokabular `.control-marks`, Touch-Ziel mindestens `--touch-target-min`.
+2. Unter 40 rem (kein Platz neben dem Foto): beide Knöpfe direkt unter dem Foto, an seinen
+   beiden Enden; Foto und Knöpfe als Gruppe vertikal mittig.
+3. Per Zeiger: Filmtransport in Knopfrichtung (wie die Bildhälften, Schritt 33); per
+   Tastatur (Enter/Leertaste) sofort. Wrap-around an beiden Enden.
+4. Tab-Reihenfolge im Dialog: Schließen → Vorheriges → Nächstes → Mini-Film; die
+   Tab-Schleife schließt die Knöpfe ein.
+5. Beim Öffnen per View Transition kommen die Knöpfe mit Kopf/Fuß nach dem Foto
+   (`monitor-prev`/`monitor-next`), beim Schließen gehen sie sofort.
+
+**Grenzen:** Bildhälften, Pfeiltasten, Wischen bleiben. Keine neuen Farben; nur Tokens;
+reduzierte Bewegung ohne jede Animation.
+
+**Gate:** Build ohne Warnungen, `astro check`, `npx prettier --check src`; Browser bei
+1440/1024/360 px, hell/dunkel: Knöpfe sichtbar, ≥ 44×44 px, kein horizontaler Scroll,
+Klick und Enter schalten richtig (inkl. Wrap), Tab-Reihenfolge wie oben, Konsole leer, nur
+eigene Domain.
+
+**Status:** fertig — Abnahme bestanden (2026-11-14, 1. Prüfrunde), Commit siehe Git-Log ("Step 34")

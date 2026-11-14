@@ -10,8 +10,10 @@
 // the rec dot and the count `nn / NN` (a measured value, mono, announced
 // politely when it changes), top right "Schließen". In the middle the photo
 // as large as fits at 3:2, inside the viewfinder's closed frame (the active
-// state). Its left and right half step back and forth on click (aria-hidden,
-// not focusable: the keyboard has the arrow keys and the mini film). At the
+// state). Beside it the buttons "Vorheriges Bild" / "Nächstes Bild" (arrow
+// icons, under the photo on a phone, Schritt 34); its left and right half
+// also step back and forth on click (aria-hidden, not focusable: the
+// keyboard has the buttons, the arrow keys and the mini film). At the
 // foot the place (plain text in Hanken: not a measured value, CLAUDE.md) and
 // below it the same film small: every photo as a button "Bild n", the one
 // shown aria-current, full and framed, the others dimmed. On a phone the mini
@@ -78,19 +80,51 @@ const THUMB_SIZES = "5rem";
     </button>
   </div>
   <div class="monitor__stage">
-    <div class="monitor__frame" data-monitor-stage>
-      <Viewfinder frame />
-      <span
-        class="monitor__zone monitor__zone--prev"
+    <button
+      type="button"
+      class="monitor__step monitor__step--prev control-marks"
+      aria-label="Vorheriges Bild"
+      data-monitor-button="-1"
+    >
+      <svg
+        class="monitor__icon"
+        viewBox="0 0 16 16"
         aria-hidden="true"
-        data-monitor-step="-1"
-      ></span>
-      <span
-        class="monitor__zone monitor__zone--next"
-        aria-hidden="true"
-        data-monitor-step="1"
-      ></span>
+        focusable="false"
+      >
+        <path d="M14 8 2 8 M7 3 2 8 7 13"></path>
+      </svg>
+    </button>
+    <div class="monitor__screen">
+      <div class="monitor__frame" data-monitor-stage>
+        <Viewfinder frame />
+        <span
+          class="monitor__zone monitor__zone--prev"
+          aria-hidden="true"
+          data-monitor-step="-1"
+        ></span>
+        <span
+          class="monitor__zone monitor__zone--next"
+          aria-hidden="true"
+          data-monitor-step="1"
+        ></span>
+      </div>
     </div>
+    <button
+      type="button"
+      class="monitor__step monitor__step--next control-marks"
+      aria-label="Nächstes Bild"
+      data-monitor-button="1"
+    >
+      <svg
+        class="monitor__icon"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M2 8 14 8 M9 3 14 8 9 13"></path>
+      </svg>
+    </button>
   </div>
   <div class="monitor__foot">
     {hasPlaces && <p class="monitor__place" data-monitor-place />}
@@ -212,11 +246,79 @@ const THUMB_SIZES = "5rem";
     vector-effect: non-scaling-stroke;
   }
 
-  /* The photo as large as fits at 3:2, centred; room for the viewfinder
-     marks around it (they sit --viewfinder-offset outside the photo). */
+  /* The photo between the two step buttons (Zurück / Weiter, Schritt 34),
+     each beside it, centred in height. On a phone there is no room beside
+     the photo: the buttons go right under it, at its two ends. */
   .monitor__stage {
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "prev screen next";
+    align-items: center;
+    column-gap: var(--monitor-gap);
+    min-height: 0;
+  }
+
+  .monitor__step {
+    display: inline-grid;
     place-items: center;
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+    padding: 0;
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-none);
+    cursor: pointer;
+  }
+
+  .monitor__step--prev {
+    grid-area: prev;
+  }
+
+  .monitor__step--next {
+    grid-area: next;
+  }
+
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions (the phone breakpoint of FilmStrip.astro). */
+  @media (max-width: 40rem) {
+    .monitor__stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "screen screen"
+        "prev next";
+      align-content: center;
+      row-gap: var(--space-2);
+    }
+
+    /* The photo and its buttons as one group, centred in height: the
+       screen is as high as the photo at full width (3:2) instead of
+       taking all the height, so the buttons sit right under the photo.
+       Inside the stage: wins over the general rule further down. */
+    .monitor__stage .monitor__screen {
+      align-self: auto;
+      aspect-ratio: var(--film-ratio-w) / var(--film-ratio-h);
+    }
+
+    .monitor__step--prev {
+      justify-self: start;
+    }
+
+    .monitor__step--next {
+      justify-self: end;
+    }
+  }
+
+  /* The photo as large as fits at 3:2, centred; room for the viewfinder
+     marks around it (they sit --viewfinder-offset outside the photo). */
+  .monitor__screen {
+    grid-area: screen;
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    min-width: 0;
     min-height: 0;
     container-type: size;
   }

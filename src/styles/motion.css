@@ -36,7 +36,7 @@
  *               last (view transition started by film.ts, shared element
  *               "film-photo", html[data-film-transition]); the controls
  *               follow once the photo is under way ("monitor-head",
- *               "monitor-foot"); without view transitions the dialog fades
+ *               "monitor-foot", "monitor-prev", "monitor-next"); without view transitions the dialog fades
  *               in and out instead
  *
  * The authored moment from Schritt 11, reduced in Schritt 33 to the marks
@@ -483,6 +483,14 @@
     view-transition-name: monitor-foot;
   }
 
+  html[data-film-transition] .monitor__step--prev {
+    view-transition-name: monitor-prev;
+  }
+
+  html[data-film-transition] .monitor__step--next {
+    view-transition-name: monitor-next;
+  }
+
   @keyframes motion-monitor-chrome-in {
     from {
       opacity: 0;
@@ -497,13 +505,17 @@
   }
 
   html[data-film-transition="open"]::view-transition-new(monitor-head),
-  html[data-film-transition="open"]::view-transition-new(monitor-foot) {
+  html[data-film-transition="open"]::view-transition-new(monitor-foot),
+  html[data-film-transition="open"]::view-transition-new(monitor-prev),
+  html[data-film-transition="open"]::view-transition-new(monitor-next) {
     animation: motion-monitor-chrome-in var(--duration-state) var(--ease-out)
       var(--motion-monitor-chrome-delay) both;
   }
 
   html[data-film-transition="close"]::view-transition-old(monitor-head),
-  html[data-film-transition="close"]::view-transition-old(monitor-foot) {
+  html[data-film-transition="close"]::view-transition-old(monitor-foot),
+  html[data-film-transition="close"]::view-transition-old(monitor-prev),
+  html[data-film-transition="close"]::view-transition-old(monitor-next) {
     animation: motion-monitor-chrome-out var(--duration-fast) var(--ease-out)
       both;
   }

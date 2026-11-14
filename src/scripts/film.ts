@@ -5,7 +5,8 @@
  * - A click on a frame of the strip (or Enter on a focused one) opens the
  *   monitor instead of the image file. Modified clicks (new tab, ...) are
  *   left to the browser. Without JS the link simply opens the file.
- * - Inside: the left / right half of the photo, the mini film, the arrow keys
+ * - Inside: the buttons beside the photo (Schritt 34), the left / right half
+ *   of the photo, the mini film, the arrow keys
  *   and a sideways swipe on a touch screen step back and forth, wrapping
  *   round at both ends. A swipe counts once it is long enough or fast enough
  *   (tokens.css, --monitor-swipe-*).
@@ -62,6 +63,9 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
   const stage = dialog.querySelector<HTMLElement>("[data-monitor-stage]");
   const closeButton = dialog.querySelector<HTMLButtonElement>(
     "[data-monitor-close]",
+  );
+  const stepButtons = Array.from(
+    dialog.querySelectorAll<HTMLButtonElement>("[data-monitor-button]"),
   );
   const thumbsScroller = thumbs[0]?.closest<HTMLElement>(".monitor__film");
   const number = film.querySelector<HTMLElement>("[data-film-number]");
@@ -552,6 +556,15 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
     );
   });
 
+  // The buttons beside the photo: by pointer film transport in their
+  // direction, by key (click without a pointer, detail 0) at once.
+  for (const button of stepButtons) {
+    const offset = Number(button.dataset.monitorButton);
+    button.addEventListener("click", (event) =>
+      step(current + offset, event.detail > 0, offset),
+    );
+  }
+
   // A swipe ends in a click on the half it started on: ignore that one.
   let swiped = false;
   for (const zone of dialog.querySelectorAll<HTMLElement>(
@@ -569,7 +582,7 @@ function setUp(film: HTMLElement, dialog: HTMLDialogElement): void {
 
   // Tab stays inside: a modal dialog alone would let it leave for the
   // browser's own controls after the last button.
-  const focusables = [closeButton, ...thumbs];
+  const focusables = [closeButton, ...stepButtons, ...thumbs];
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Tab") {
       const first = focusables[0];

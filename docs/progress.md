@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-14 (Schritt 33 fertig: Bewegung nachgeschärft — Filmtransport, Monitor-Flug, Leuchttisch, Scroll-Tempo, Poster nur Eckwinkel)
+Letzte Aktualisierung: 2026-11-14 (Schritte 33–34 fertig: Bewegung nachgeschärft; Monitor mit sichtbaren Knöpfen Vorheriges/Nächstes Bild)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -96,6 +96,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 | 31 — Reise-Galerie: Großansicht „Monitor“ | 2026-11-04 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 31" |
 | 32 — Reise-Galerie: Bewegung für Filmstreifen und Monitor | 2026-11-05 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 32" |
 | 33 — Bewegung nachschärfen | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 33" |
+| 34 — Monitor: sichtbare Knöpfe „Vorheriges/Nächstes Bild“ | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 34" |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -374,6 +375,7 @@ Hintergrund (2026-11-03): Nutzer fand den Slider (25–29) zu platzgreifend; im 
 
 ## Erkenntnisse für spätere Sitzungen
 
+- (Schritt 34) Monitor-Bühne: `.monitor__stage` ist jetzt ein Grid `prev | screen | next`, der Size-Container ist `.monitor__screen` (nicht mehr die Bühne) — braucht `grid-template-rows: minmax(0, 1fr)`, sonst kollabiert die Zeile (Size-Containment = Inhaltshöhe 0). Unter 40 rem bekommt der Screen `aspect-ratio` 3:2, damit die Knöpfe direkt unter dem Foto sitzen. `package.json`/`package-lock.json` hatten am 2026-11-14 eine fremde, nicht committete Änderung (astro ^7.4.12, sitemap ^3.7.5) — bewusst nicht mitcommittet.
 - (Schritt 33) Audit nach `improve-animations`, Umsetzung nach `animate`. Monitor-Schritte: `step(index, animate, dir, speed)` in `film.ts` — `dir` ±1 = Filmtransport, 0 = Blur-Überblendung (Mini-Film-Sprung > 1); Richtung kommt bei Hälften/Wisch vom Aufrufer (bei 2 Bildern wäre sie aus dem Index nicht ableitbar). Kopf/Fuß des Monitors heißen nur während `html[data-film-transition]` `monitor-head`/`monitor-foot` (CSS, nicht JS). Leuchttisch-Hold (`--film-dim-hold`) steht bewusst außerhalb des Motion-Gates: eine Verzögerung ohne Bewegung, die globale Reduced-Motion-Regel in `base.css` überschreibt nur Dauern, nicht Delays. Poster rendern keinen `.viewfinder__frame` mehr (`focus` ≠ `frame`). Playwright frisch in `C:/Users/theom/AppData/Local/Temp/claude/d4c27b578839d255/d6a727a3-cab0-43f1-9b90-747c811db219/scratchpad/pw` (die ältere Installation im Scratchpad von Schritt 25 ist unvollständig); bei CSS-View-Transition-Animationen steht die Kurve in `getKeyframes()[0].easing`, nicht in `getTiming().easing`.
 - (Schritt 32) View Transition `film-photo`: Chromiums Standard-Keyframes der Gruppe animieren `width`/`height` (und `backdrop-filter`, an old/new `mix-blend-mode`) — verstößt gegen „nur transform/opacity/filter“. Lösung in `film.ts` `onlyTransform()`: nach `ready` UA-Animationen abbrechen, Gruppe auf feste Größe (`--film-morph-width/-height`, `transform-origin: 0 0`) und eine reine transform-WAAPI-Animation; `mix-blend-mode: plus-lighter` statisch in CSS; Aufräumen in `finished` immer (sonst hängt `fill: both`). Tastatur (Enter/Esc) öffnet/schließt bewusst ohne VT. Film liegt pro Bild (`.film__cell::before`), damit der Teilstreifen samt Perforation als ein Stück einläuft; gehoverte/fokussierte Zelle braucht `z-index`. `@starting-style` muss nach gleich spezifischen Offen-Regeln stehen. `git checkout` schreibt hier wegen `autocrlf` CRLF — LF-Dateien danach mit `sed -i "s/
 $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.getAnimations()` auf `.film`/`.monitor`/VT-Pseudos filtern.
@@ -480,6 +482,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-14 — Schritt 34: **BESTANDEN** (1. Prüfrunde), keine Befunde. Geprüft per Playwright bei 1440/1024/360 px, hell/dunkel, beide Motion-Modi (Lage, 44×44, Wrap, Enter/Leertaste sofort, Tab-Schleife, Fokusring, VT-Namen `monitor-prev`/`-next`). Hinweis: mit reduzierter Bewegung läuft `header-glass-lit` (scroll-gebunden, Schritt 22/23, bestehend). Nutzerentscheidung: Knöpfe seitlich am Foto, unter 40 rem direkt darunter.
 
 2026-11-14 — Schritt 33: **BESTANDEN** (1. Prüfrunde), keine Befunde. Hinweis: erneuter Klick während eines laufenden Transports (≤ 250 ms) lässt das hinauslaufende Teilbild sofort verschwinden statt weiterzufahren — Zustand hängt nicht. Geprüft per Playwright (1440 px beide Motion-Modi, 360 px Touch über CDP). Ungetestet: echtes Touch-Gerät, Safari/Firefox (View Transitions), Gefühl der Kurven/Längen und des 20vh-Scroll-Tempos mit echten Inhalten.
 

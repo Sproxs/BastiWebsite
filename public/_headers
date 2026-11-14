@@ -1,4 +1,24 @@
-# Cloudflare Pages: hashed build assets never change, so cache them for a year.
-# HTML is left at the Pages default (revalidated on every request).
+# Cloudflare Pages response headers (docs/deploy.md, "Header").
+#
+# Every response: security headers. The CSP here only carries what a <meta>
+# CSP cannot (frame-ancestors) plus two directives that should also hold
+# before the first inline script; script-src/style-src with the build hashes
+# come from Astro as <meta http-equiv="content-security-policy"> per page.
+# Both policies apply at once (browsers enforce each).
+#
+# Permissions-Policy: device features the site never uses are off. The four
+# features of the video player (VideoEmbed.astro, iframe allow) stay open
+# for this page and the two allowed player hosts only: the top document's
+# policy limits what an iframe can be granted at all.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: accelerometer=(), bluetooth=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=(), autoplay=(self "https://www.youtube-nocookie.com" "https://player.vimeo.com"), encrypted-media=(self "https://www.youtube-nocookie.com" "https://player.vimeo.com"), fullscreen=(self "https://www.youtube-nocookie.com" "https://player.vimeo.com"), picture-in-picture=(self "https://www.youtube-nocookie.com" "https://player.vimeo.com")
+
+# Hashed build assets never change, so cache them for a year. HTML is left
+# at the Pages default (revalidated on every request).
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

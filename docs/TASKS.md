@@ -1741,6 +1741,10 @@ Punkt 1 in allen drei Engines bei 360 und 1440 px ohne Fehler, Konsole leer in a
 2. Content-Security-Policy nur, wenn sie mit der CSP-Unterstützung der installierten
    Astro-Version ohne `unsafe-inline` sauber umsetzbar ist; sonst bewusst weggelassen und
    begründet in `docs/deploy.md`.
+   Nachtrag (Nutzerentscheidung 2026-11-14, nach Prüfrunde 1): „ohne `unsafe-inline`“ gilt
+   für Skripte. `style-src-attr 'unsafe-inline'` ist zulässig, weil der Filmstreifen
+   Bildpositionen als `style`-Attribute aus dem Build schreibt; Stilattribute können keinen
+   Code ausführen.
 3. Eigene 404-Seite `src/pages/404.astro` im Design-System „Sucher“ (Nutzerentscheidung
    2026-11-14): Überschrift, kurzer Hinweis, Link zur Startseite; `noindex`, nicht in der
    Sitemap; Cloudflare Pages liefert sie mit Status 404 aus.
@@ -1749,7 +1753,7 @@ Punkt 1 in allen drei Engines bei 360 und 1440 px ohne Fehler, Konsole leer in a
 **Gate:** Header per `curl -I` auf der Vorschauadresse belegt; dort Konsole ohne
 CSP-Verletzungen, Video lädt nach Klick, Netzwerk vor Interaktion nur eigene Domain.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-14, 4. Prüfrunde), Commit siehe Git-Log ("Step 40")
 
 ## 41 — Versandfest IV: Rechtstexte (Entwurf)
 

@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-14 (Plan „versandfest“, Schritt 39 fertig)
+Letzte Aktualisierung: 2026-11-14 (Plan „versandfest“, Schritt 40 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -57,7 +57,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. Schritt 38 fertig (Monitor-Fokus nach Doppelklick, Verlauf bei Vorwärts/Neuladen, kein `style` mehr an `<html>`, E-Mail-Umbruch per `<wbr>` nach dem @). Schritt 39 fertig (WebKit-Token-Timing, Firefox-`allow`, Monitor quer, `text-size-adjust`; Geräte-Checkliste in `docs/audit.md`). **Als Nächstes Schritt 40 — Hosting-Härtung inkl. 404-Seite.** Danach 39 (Cross-Browser/Mobil), 40 (Hosting-Header), 41 (Rechtstexte-Entwurf, § 5 DDG statt TMG), 42 (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte). Offene Nutzerentscheidungen: Domain (kaufen ~5–12 €/Jahr oder `pages.dev`), eigene 404-Seite ja/nein, Impressum mit Wohnadresse oder c/o-Service.
+Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. Schritt 38 fertig (Monitor-Fokus nach Doppelklick, Verlauf bei Vorwärts/Neuladen, kein `style` mehr an `<html>`, E-Mail-Umbruch per `<wbr>` nach dem @). Schritt 39 fertig (WebKit-Token-Timing, Firefox-`allow`, Monitor quer, `text-size-adjust`; Geräte-Checkliste in `docs/audit.md`). Schritt 40 fertig (Sicherheits-Header in `public/_headers`, Astro-CSP mit Hashes, eigene 404-Seite; auf Pages-Vorschau geprüft). **Als Nächstes Schritt 41 — Rechtstexte-Entwurf (inkl. Beispielimpressum, Cloudflare-NEL-Header `a.nel.cloudflare.com` in der Datenschutzerklärung).** Danach 39 (Cross-Browser/Mobil), 40 (Hosting-Header), 41 (Rechtstexte-Entwurf, § 5 DDG statt TMG), 42 (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte). Offene Nutzerentscheidungen: Domain (kaufen ~5–12 €/Jahr oder `pages.dev`), eigene 404-Seite ja/nein, Impressum mit Wohnadresse oder c/o-Service.
 
 ## Abgeschlossene Schritte
 
@@ -102,10 +102,12 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 | 37 — Filmstreifen: Einlauf von links ab dem zweiten Streifen, Filmkante am Ende | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 37" |
 | 38 — Versandfest I: Restbefunde & Worst-Case | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 38“ |
 | 39 — Versandfest II: Cross-Browser & Mobil | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 39“ |
+| 40 — Versandfest III: Hosting-Härtung | 2026-11-14 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 40“ |
 
 ## Offene Entscheidungen des Nutzers
 
 - **Entschieden 2026-11-14:** keine Domain kaufen → `site.domain = https://bastiwebsite.pages.dev` (gesetzt; Seite dort bereits öffentlich, noch mit sichtbaren Platzhaltern; Cloudflare setzt bereits `nosniff`, `Referrer-Policy` und einen NEL-Header an `a.nel.cloudflare.com` — für Datenschutz-Entwurf Schritt 41 relevant; unbekannte Pfade liefern dort 200 → Schritt 40); eigene 404-Seite ja (Schritt 40, CLAUDE.md „Nicht tun“ angepasst); Beispielimpressum mit sichtbar markierten Platzhaltern (Schritt 41). Offen: Impressum mit Wohnadresse oder c/o-Service (Basti).
+- **Entschieden 2026-11-14 (Schritt 40, nach Prüfrunde 1):** CSP bleibt mit `style-src-attr 'unsafe-inline'` (Skripte nur per Hash, kein `unsafe-inline` für Skripte). Grund: Filmstreifen schreibt Bildpositionen/Streifenlage als `style`-Attribute aus dem Build; Umbau wäre riskant, Stilattribute führen keinen Code aus.
 
 - **Design-System „Sucher" — in Schritt 16 umgesetzt** (2026-10-31). Rückfragen aus Schritt 16/17 vom Nutzer beantwortet (2026-10-31):
   - Anker-ids **deutsch** (sichtbar in der Adresszeile) → umgesetzt in Schritt 18: `#ueber-mich`, `#werkschau`, `#lebenslauf`, `#kontakt`.
@@ -382,6 +384,10 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 40 (2026-11-14):** Astro 7 `security.csp` schreibt SHA-256-Hashes aller Inline-Skripte/-Styles als `<meta http-equiv>`; `frame-ancestors` geht nur als Header (`public/_headers`). Neuer Player-Host muss an drei Stellen stehen: Allowlist `VideoEmbed.astro`, `frame-src` in `astro.config.mjs`, Permissions-Policy in `_headers`. Permissions-Policy nur mit Namen aus `document.featurePolicy.features()` (sonst Chromium-Warnung).
+- Header wirken nur auf Cloudflare: Prüfung über Vorschau-Branch (`https://<branch>.bastiwebsite.pages.dev`); Vorschauen tragen `x-robots-tag: noindex` (nur Vorschau). Warte-Checks auf einen eigenen Header (`x-frame-options`) stützen, nicht auf 404 — Cloudflare liefert für noch nicht existierende Vorschauen selbst 404. Lokal: `serve.cjs` im Scratchpad wendet `_headers` an.
+- Abnahme-Lehre: Prüfer-Aufträge mit „deploy.md vollständig sachlich“ decken auch Altlasten aus früheren Schritten auf (3 Runden nur Doku). Vor der Abnahme die ganze berührte Doku gegen Build/Repo abgleichen.
+
 - **Schritt 39 (2026-11-14):** WebKit führt Modul-Skripte aus, bevor die Stylesheets geladen sind → `getComputedStyle` liefert leere Tokens. Jedes Skript, das beim Start Tokens liest, braucht `await styled()` (`src/scripts/styled.ts`) oder liest erst bei Bedarf. Chromium/Firefox verdecken das.
 - Firefox warnt bei unbekannten Namen im iframe-`allow` (autoplay, encrypted-media) → `playerPermissions()` in `VideoEmbed.astro`. Gestapelte Telefon-Layouts zusätzlich an `orientation: portrait` binden (quer bricht sonst).
 - Playwright: WebKit/Firefox in `C:/Users/theom/AppData/Local/ms-playwright`; Playwright 1.65.1 in einem `scratchpad/pw`-Ordner. Unter Windows bildet Alt+Tab Safaris Wahltaste+Tab nicht nach. Die 1-µs-Transitions des Reduce-Kollaps in `base.css` erscheinen in `getAnimations()` — kein Fehler.
@@ -440,7 +446,7 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - SEO: Domain/Validator/Ersatzwert nur in `src/data/site.ts` (`isHttpsUrl`, `resolveSite`, `FALLBACK_SITE = https://example.invalid`); `astro.config.mjs` importiert direkt aus `.ts`. Nur der Origin der Domain zählt (Hosting an der Wurzel). `@astrojs/sitemap` 3.7.4 in dependencies, nur Build-Zeit. `robots.txt` ist ein Endpoint (`src/pages/robots.txt.ts`). Beim Go-live ändern: `domain`, `name`, `description`, `meta.ogImageAlt` in site.ts und `public/og-image.png` ersetzen. Favicon fehlt noch (`/favicon.ico` => 404) — Schritt 13.
 - Windows-Python schreibt im Textmodus CRLF; nach Skript-Edits `prettier --write` auf geänderte Dateien. Scratch-Kopien mit node_modules-Junction nur per `rmdir` löschen.
 - Audit-Werkzeuge: Lighthouse läuft per `npx lighthouse` im Scratch-Ordner mit `CHROME_PATH` auf das Playwright-Chromium. Offen für später: Play-Button-Kreis dunkel nur 2.63:1 gegen das Platzhalter-Poster (Dreieck selbst 5.35:1) — bei echten Poster-Frames neu prüfen; Zwischenmeldung nach Play-Klick ohne `role`/Live-Region.
-- Stack: Astro `7.3.8`, Prettier `3.9.10` mit `prettier-plugin-astro` `1.1.1`.
+- Stack: Astro `7.4.12` (engines: Node `>=22.23.4`), Prettier `3.9.10` mit `prettier-plugin-astro` `1.1.1`.
 - Astro-Telemetrie ist deaktiviert (`astro telemetry disable`), passend zum
   DSGVO-Grundsatz des Projekts — bei einer Neuinstallation (neue Maschine, neuer
   `node_modules`) ggf. erneut ausführen.
@@ -503,6 +509,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-14 — Schritt 40: **BESTANDEN** (4. Prüfrunde). Runde 1: `style-src-attr 'unsafe-inline'` gegen Wortlaut „ohne unsafe-inline“ → Nutzerentscheidung „so lassen“; plus Doku-Lücken. Runden 2–3: veraltete Aussagen in `docs/deploy.md` (Domain, Platzhalterliste, Node/Astro-Version, `_astro`-Inhalt). Runde 4 ohne Befund: Vorschau in Chromium/WebKit/Firefox, 0 CSP-Verstöße, echtes YouTube-iframe nach Klick, 404 mit Status 404, HTML byte-gleich mit Build.
 
 2026-11-14 — Schritt 39: **BESTANDEN** (1. Prüfrunde), keine Befunde. Eigene Playwright-Skripte: 3 Engines × 360/1440 × hell/dunkel × beide Motion-Modi, mit/ohne View Transitions, Chromium 1024, Telefon quer (568×320, iPhone/Pixel), Tastaturpfad Chromium/Firefox. Konsole leer (Firefox-Layout-Warnung nur aus der YouTube-Ersatzseite des Prüfers), nur eigene Domain, Touch-Ziele ≥ 44 px.
 

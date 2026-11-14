@@ -10,7 +10,40 @@ const { Features } = createRequire(import.meta.resolve("vite"))("lightningcss");
 export default defineConfig({
   output: "static",
   site: resolveSite(site.domain),
-  integrations: [sitemap()],
+  // The 404 page has no address of its own (noindex). The integration skips
+  // it already; the filter keeps that true independent of its defaults.
+  integrations: [
+    sitemap({
+      filter: (page) => !/\/404\/?$/.test(new URL(page).pathname),
+    }),
+  ],
+  // The site has no Markdown; Shiki's inline styles would conflict with the
+  // CSP below (Astro warns about it on every build).
+  markdown: { syntaxHighlight: false },
+  // Content Security Policy as a <meta> element on every page (Astro's CSP
+  // support, docs/deploy.md). script-src and style-src-elem get 'self' plus
+  // build-time hashes of every inline script/style; no 'unsafe-inline' for
+  // scripts. style attributes in the markup (focus points, film cells) need
+  // style-src-attr 'unsafe-inline'; CSSOM writes from scripts are not
+  // affected by CSP. frame-src = the host allowlist of VideoEmbed.astro.
+  // frame-ancestors cannot be set in <meta>: it is a header (public/_headers).
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'none'",
+      ],
+      styleDirective: {
+        resources: [
+          { resource: "'self'", kind: "element" },
+          { resource: "'unsafe-inline'", kind: "attribute" },
+        ],
+      },
+    },
+  },
   vite: {
     build: {
       // Astro builds with target "esnext", so the CSS minifier runs without

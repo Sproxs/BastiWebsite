@@ -1,0 +1,64 @@
+---
+// 404: Cloudflare Pages delivers dist/404.html with status 404 for every
+// unknown path (docs/deploy.md). Texts from src/data/notFound.ts. noindex,
+// and filtered out of the sitemap in astro.config.mjs.
+import SiteShell from "../components/SiteShell.astro";
+import { notFound } from "../data/notFound";
+import { site } from "../data/site";
+---
+
+<SiteShell title={`${notFound.title} — ${site.name}`} showBackLink noindex>
+  <article class="not-found" aria-labelledby="not-found-title">
+    <h1 id="not-found-title" class="not-found__title">
+      {notFound.title}
+    </h1>
+    <p class="not-found__hint">{notFound.hint}</p>
+    <a class="not-found__home" href="/">
+      {notFound.homeLabel}
+    </a>
+  </article>
+</SiteShell>
+
+<style>
+  /* Same read column as the legal pages, shifted off the page axis by one
+     fixed step of the 4px module. */
+  .not-found {
+    max-width: var(--measure-text);
+    padding-block: var(--space-9) var(--space-section);
+    margin-inline-start: var(--space-8);
+    min-width: 0;
+  }
+
+  .not-found__title {
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+    margin-block-end: var(--space-6);
+  }
+
+  /* Subline at the other weight extreme: 200 next to the 800 title. */
+  .not-found__hint {
+    font-size: var(--font-size-lead);
+    font-weight: var(--weight-light);
+    line-height: var(--line-height-title);
+    margin-block-end: var(--space-7);
+  }
+
+  /* A plain underlined link in ink, like the footer links: the accent stays
+     reserved for "active". */
+  .not-found__home {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    color: var(--color-ink);
+  }
+
+  /* Breakpoint literal: CSS does not allow custom properties in @media
+     conditions. */
+  @media (max-width: 40rem) {
+    .not-found {
+      margin-inline-start: 0;
+      padding-block-start: var(--space-7);
+    }
+  }
+</style>

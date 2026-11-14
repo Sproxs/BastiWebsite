@@ -21,10 +21,11 @@ Hoster-Einstellungen: Build command `npm run build`, Publish directory `dist`.
 ## Inhalt von `dist/`
 
 - `index.html`, `impressum/index.html`, `datenschutz/index.html` (die drei Seiten)
+- `404.html` (Fehlerseite, siehe „404-Verhalten“; nicht in der Sitemap)
 - `sitemap-index.xml`, `sitemap-0.xml` (von `@astrojs/sitemap`)
 - `robots.txt` (Endpoint `src/pages/robots.txt.ts`, verweist auf die Sitemap)
 - `og-image.png`, `favicon.svg` (aus `public/`)
-- `_headers` (aus `public/`, Cache-Regeln für Cloudflare Pages)
+- `_headers` (aus `public/`, Sicherheits-Header und Cache-Regeln für Cloudflare Pages)
 - `_astro/` (Fonts als woff2, CSS, optimiertes Poster; Dateinamen mit Content-Hash)
 
 ## Annahmen an den Hoster
@@ -38,7 +39,89 @@ Hoster-Einstellungen: Build command `npm run build`, Publish directory `dist`.
   (bei Netlify, Vercel, GitHub/Cloudflare Pages Standard). `/impressum` ohne Slash sollte
   auf `/impressum/` weiterleiten (ebenfalls üblicherweise Standard); sonst nur die Slash-Form
   verlinken.
-- Eine eigene 404-Seite existiert nicht (nicht im Umfang).
+- **404.** Unbekannte Pfade liefert der Hoster als `404.html` mit Status 404 aus
+  (siehe „404-Verhalten“).
+
+## Header (`public/_headers`)
+
+Gilt für jede Antwort (`/*`):
+
+| Header | Wert | Zweck |
+|---|---|---|
+| `X-Content-Type-Options` | `nosniff` | kein MIME-Sniffing |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | nach außen nur der Origin. Nicht strenger (`no-referrer`): YouTube verweigert eingebettete Player ohne Referer. |
+| `X-Frame-Options` | `DENY` | keine Einbettung in fremde Seiten (ältere Browser) |
+| `Content-Security-Policy` | `frame-ancestors 'none'; object-src 'none'; base-uri 'self'` | Einbettungsschutz (aktueller Standard) und zwei Regeln, die schon vor dem ersten Inline-Skript gelten sollen; der Rest der CSP steht im `<meta>` (siehe unten) |
+| `Strict-Transport-Security` | `max-age=31536000` | nur HTTPS, ein Jahr. Bewusst ohne `includeSubDomains`/`preload`: unter `pages.dev` ist Preload nicht möglich, und bei einer späteren eigenen Domain soll HSTS keine Subdomains ungefragt mit erfassen. |
+| `Permissions-Policy` | siehe unten | Gerätefunktionen aus |
+
+**Permissions-Policy:** aus (`=()`) sind `accelerometer`, `bluetooth`, `camera`,
+`display-capture`, `geolocation`, `gyroscope`, `hid`, `idle-detection`, `magnetometer`,
+`microphone`, `midi`, `payment`, `screen-wake-lock`, `serial`, `usb`,
+`xr-spatial-tracking` — nichts davon nutzt die Seite. Die vier Funktionen des
+Video-Players (`autoplay`, `encrypted-media`, `fullscreen`, `picture-in-picture`) sind für
+die Seite selbst und genau die zwei erlaubten Player-Hosts
+(`https://www.youtube-nocookie.com`, `https://player.vimeo.com`) offen: Die Policy des
+Top-Dokuments begrenzt, was ein `<iframe allow="…">` überhaupt bekommen kann; `(self)`
+allein würde dem Player Vollbild und den Start per Klick nehmen. Nur Namen, die Chromium
+kennt — ein unbekannter Name erzeugt eine Konsolenwarnung bei jedem Seitenaufruf
+(`browsing-topics` wurde deshalb gestrichen). Firefox wertet den Header nicht aus.
+
+Cloudflare setzt `X-Content-Type-Options` und `Referrer-Policy` schon selbst; sie stehen
+trotzdem in `_headers`, damit sie nicht von einer Hoster-Voreinstellung abhängen. Auf
+der Vorschauadresse prüfen, ob sie doppelt ausgeliefert werden (harmlos, aber unschön).
+
+Wird ein Player-Host ergänzt, muss er an drei Stellen stehen: Allowlist in
+`VideoEmbed.astro`, `frame-src` in `astro.config.mjs`, Permissions-Policy in
+`public/_headers`.
+
+## Content-Security-Policy
+
+**Entscheidung (Schritt 40): CSP ja, ohne `'unsafe-inline'` für Skripte.** Astro 7
+(`security.csp`, stabil seit Astro 6) berechnet beim Build für jede Seite SHA-256-Hashes
+aller Inline-Skripte und -Styles und schreibt sie in ein
+`<meta http-equiv="content-security-policy">`. Konfiguration in `astro.config.mjs`:
+
+```
+default-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com;
+object-src 'none'; base-uri 'self'; form-action 'none';
+script-src 'self' 'sha256-…' …; style-src 'self';
+style-src-elem 'self' 'sha256-…' …; style-src-attr 'unsafe-inline'
+```
+
+- **Skripte:** nur eigene Dateien und gehashte Inline-Skripte. Das Theme-Init-Skript
+  (Anti-FOUC) steht vor dem `<meta>` im `<head>` und läuft deshalb unabhängig von der
+  Policy vor dem ersten Paint; JSON-LD ist ein Datenblock und fällt nicht unter
+  `script-src`.
+- **Styles:** `<link>` und `<style>` nur eigen bzw. gehasht. `style-src-attr
+  'unsafe-inline'` ist nötig, weil Markup `style`-Attribute trägt (Fokuspunkte der Fotos,
+  Spalten des Filmstreifens, Monitor). Schreibzugriffe aus Skripten über das CSSOM
+  (`element.style`, `adoptedStyleSheets` in `film.ts`) fallen nicht unter die CSP.
+- **Einschränkungen von Astros CSP**, die hier nicht greifen: kein `<ClientRouter />`
+  (die Seite nutzt die native View-Transition-API), kein Shiki (keine Markdown-Inhalte;
+  `markdown.syntaxHighlight: false`, sonst warnt der Build).
+- `frame-ancestors` wirkt nicht im `<meta>` und steht deshalb im Header. Header- und
+  Meta-Policy gelten gleichzeitig.
+- Hashes ändern sich mit jedem geänderten Inline-Skript; da sie beim Build entstehen,
+  ist nichts nachzupflegen. Verändert der Hoster das HTML (Rocket Loader, Auto-Minify,
+  injizierte Skripte), passen sie nicht mehr — siehe „Muss aus bleiben“.
+
+Geprüft lokal (Node-Server, der `dist/_headers` anwendet) in Chromium, WebKit und Firefox
+bei 360/1440 px, hell/dunkel: keine `securitypolicyviolation`, Theme-Umschalter, Monitor
+(View Transition), Video nach Klick. Playwright-Screenshots in WebKit erzeugen eine
+CSP-Meldung („Refused to apply a stylesheet“), weil Playwright dafür ein Stylesheet
+einschleust — ein Testartefakt, kein Fehler der Seite.
+
+## 404-Verhalten
+
+`src/pages/404.astro` wird zu `dist/404.html`. Cloudflare Pages liefert diese Datei für
+jeden unbekannten Pfad mit Status 404 aus (ohne `404.html` behandelt Pages die Seite als
+Single-Page-App und antwortet mit 200 und der Startseite). Die Seite trägt
+`<meta name="robots" content="noindex">`, kein `canonical` und kein `og:url` (sie hat
+keine eigene Adresse) und ist per `filter` in `astro.config.mjs` aus der Sitemap
+ausgeschlossen. Texte in `src/data/notFound.ts`. Chromium und WebKit melden bei einer
+404-Antwort „Failed to load resource … 404“ in der Konsole — das ist der Status selbst,
+kein Fehler.
 
 ## Go-live-Checkliste
 

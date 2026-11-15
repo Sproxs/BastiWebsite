@@ -1777,7 +1777,7 @@ technischen Fakten; Freigabe durch Basti. Keine Rechtsberatung.
 **Gate:** Build ohne Warnungen; jede genannte Verarbeitung findet statt, keine
 stattfindende fehlt (gegen Netzwerk-Panel und `grep` nach Storage/externen Hosts geprüft).
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-15, 4. Prüfrunde), Commit siehe Git-Log ("Step 41")
 
 ## 42 — Versandfest V: Release-Wächter
 

@@ -1,12 +1,11 @@
 ---
-// Impressum: Angaben kommen ausschließlich aus src/data/legal.ts. Fehlende
-// Angaben stehen dort als TODO(content) und erscheinen sichtbar so auf der
-// Seite — es wird nichts ergänzt oder geraten.
+// Impressum: Angaben kommen ausschließlich aus src/data/legal.ts (Struktur
+// nach § 5 DDG und § 18 Abs. 2 MStV). Fehlende Angaben stehen dort als
+// TODO(content) und erscheinen sichtbar so auf der Seite — es wird nichts
+// ergänzt oder geraten.
 import SiteShell from "../components/SiteShell.astro";
 import { legal } from "../data/legal";
 import { site } from "../data/site";
-
-const { name, address, contact } = legal.impressum;
 ---
 
 <SiteShell title={`Impressum — ${site.name}`} showBackLink>
@@ -15,19 +14,28 @@ const { name, address, contact } = legal.impressum;
       Impressum
     </h1>
 
-    <section class="legal__block" aria-labelledby="legal-tmg">
-      <h2 id="legal-tmg" class="legal__subtitle">
-        Angaben gemäß § 5 TMG
-      </h2>
-      <dl class="legal__list">
-        <dt>Name</dt>
-        <dd>{name}</dd>
-        <dt>Anschrift</dt>
-        <dd>{address}</dd>
-        <dt>Kontakt</dt>
-        <dd>{contact}</dd>
-      </dl>
-    </section>
+    {legal.impressum.map((section, i) => (
+      <section class="legal__block" aria-labelledby={`legal-section-${i}`}>
+        <h2 id={`legal-section-${i}`} class="legal__subtitle">
+          {section.heading}
+        </h2>
+        <dl class="legal__list">
+          {section.entries.map((entry) => (
+            <>
+              <dt>{entry.label}</dt>
+              <dd>
+                {entry.lines.map((line, j) => (
+                  <>
+                    {j > 0 && <br />}
+                    {line}
+                  </>
+                ))}
+              </dd>
+            </>
+          ))}
+        </dl>
+      </section>
+    ))}
   </article>
 </SiteShell>
 
@@ -49,6 +57,10 @@ const { name, address, contact } = legal.impressum;
     margin-block-end: var(--space-8);
   }
 
+  .legal__block + .legal__block {
+    margin-block-start: var(--space-8);
+  }
+
   /* Subline at the other weight extreme: 200 next to the 800 title. */
   .legal__subtitle {
     font-weight: var(--weight-light);
@@ -62,6 +74,10 @@ const { name, address, contact } = legal.impressum;
     margin-block-start: var(--space-5);
     font-size: var(--font-size-small);
     font-weight: var(--weight-heavy);
+  }
+
+  .legal__list dt:first-child {
+    margin-block-start: 0;
   }
 
   .legal__list dd {

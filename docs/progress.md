@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-14 (Plan „versandfest“, Schritt 40 fertig)
+Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 41 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -57,7 +57,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. Schritt 38 fertig (Monitor-Fokus nach Doppelklick, Verlauf bei Vorwärts/Neuladen, kein `style` mehr an `<html>`, E-Mail-Umbruch per `<wbr>` nach dem @). Schritt 39 fertig (WebKit-Token-Timing, Firefox-`allow`, Monitor quer, `text-size-adjust`; Geräte-Checkliste in `docs/audit.md`). Schritt 40 fertig (Sicherheits-Header in `public/_headers`, Astro-CSP mit Hashes, eigene 404-Seite; auf Pages-Vorschau geprüft). **Als Nächstes Schritt 41 — Rechtstexte-Entwurf (inkl. Beispielimpressum, Cloudflare-NEL-Header `a.nel.cloudflare.com` in der Datenschutzerklärung).** Danach 39 (Cross-Browser/Mobil), 40 (Hosting-Header), 41 (Rechtstexte-Entwurf, § 5 DDG statt TMG), 42 (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte). Offene Nutzerentscheidungen: Domain (kaufen ~5–12 €/Jahr oder `pages.dev`), eigene 404-Seite ja/nein, Impressum mit Wohnadresse oder c/o-Service.
+Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. 38–40 fertig und live auf https://bastiwebsite.pages.dev. Schritt 41 fertig (Beispielimpressum § 5 DDG/§ 18 MStV, Datenschutz-Entwurf mit 12 Abschnitten, präziser Video-Hinweis `src/data/videoNotice.ts`; Entwurf, von Basti freizugeben). **Als Nächstes Schritt 42 — Release-Wächter-Skript.** Danach (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte von Basti). Nutzerentscheidungen dazu siehe „Offene Entscheidungen des Nutzers“ (Domain, 404-Seite, CSP, NEL, Video-Hinweis entschieden; offen nur Wohn- vs. c/o-Anschrift für Basti).
 
 ## Abgeschlossene Schritte
 
@@ -103,10 +103,12 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 | 38 — Versandfest I: Restbefunde & Worst-Case | 2026-11-14 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 38“ |
 | 39 — Versandfest II: Cross-Browser & Mobil | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 39“ |
 | 40 — Versandfest III: Hosting-Härtung | 2026-11-14 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 40“ |
+| 41 — Versandfest IV: Rechtstexte (Entwurf) | 2026-11-15 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 41“ |
 
 ## Offene Entscheidungen des Nutzers
 
 - **Entschieden 2026-11-14:** keine Domain kaufen → `site.domain = https://bastiwebsite.pages.dev` (gesetzt; Seite dort bereits öffentlich, noch mit sichtbaren Platzhaltern; Cloudflare setzt bereits `nosniff`, `Referrer-Policy` und einen NEL-Header an `a.nel.cloudflare.com` — für Datenschutz-Entwurf Schritt 41 relevant; unbekannte Pfade liefern dort 200 → Schritt 40); eigene 404-Seite ja (Schritt 40, CLAUDE.md „Nicht tun“ angepasst); Beispielimpressum mit sichtbar markierten Platzhaltern (Schritt 41). Offen: Impressum mit Wohnadresse oder c/o-Service (Basti).
+- **Entschieden 2026-11-14 (Schritt 41, nach Prüfrunde 1):** Cloudflare-NEL-Header (`Nel`/`Report-To`) bleiben; die Datenschutzerklärung begründet die Speicherung der NEL-Anweisung im Browser nach § 25 Abs. 2 Nr. 2 TDDDG und nennt die Berichtsfelder vollständig bzw. mit „unter anderem“. Der Hinweis am Video-Poster wird präzisiert (YouTube/Google, mögliche Speicherung auf dem Gerät, Übermittlung in die USA, Link zur Datenschutzerklärung). Stand-Datum der Datenschutzerklärung ist ein echtes Datum, kein Platzhalter — vor dem Go-live (Schritt 44) aktualisieren.
 - **Entschieden 2026-11-14 (Schritt 40, nach Prüfrunde 1):** CSP bleibt mit `style-src-attr 'unsafe-inline'` (Skripte nur per Hash, kein `unsafe-inline` für Skripte). Grund: Filmstreifen schreibt Bildpositionen/Streifenlage als `style`-Attribute aus dem Build; Umbau wäre riskant, Stilattribute führen keinen Code aus.
 
 - **Design-System „Sucher" — in Schritt 16 umgesetzt** (2026-10-31). Rückfragen aus Schritt 16/17 vom Nutzer beantwortet (2026-10-31):
@@ -151,8 +153,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
   machen“). Cloudflare empfiehlt für neue Projekte inzwischen Workers mit Static Assets.
   Pages wird aber weiter voll unterstützt, ist für einen rein statischen Build einfacher
   (Git-Anbindung ohne `wrangler`-Konfiguration) und lässt sich später migrieren. Noch
-  offen: Es gibt noch keine Domain, und damit ist auch der Registrar offen. Vor dem Go-live die offiziellen Cloudflare-Limits und -Bedingungen prüfen
-  und die Datenschutzerklärung um Cloudflare als Hoster ergänzen (US-Anbieter).
+  entschieden: keine gekaufte Domain, `https://bastiwebsite.pages.dev` (2026-11-14). Cloudflare als Hoster steht im Datenschutz-Entwurf (Schritt 41). Vor dem Go-live die offiziellen Cloudflare-Limits und -Bedingungen prüfen.
 - Alle übrigen Platzhalter aus dem Platzhalter-Register in `CLAUDE.md` (Name, Claim,
   Domain, Projekte, Timeline, Kontakt, Impressum, OG-Bild, Favicon) sind offen, blockieren
   aber keinen der nächsten Schritte — sie werden dort als `TODO(content):` eingesetzt.
@@ -384,6 +385,15 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 41 — Rechtstexte-Entwurf (2026-11-14), Quellen** (Kopfkommentar `src/data/legal.ts` verweist hierher; keine Rechtsberatung, Freigabe durch Basti):
+  - § 5 DDG: https://www.gesetze-im-internet.de/ddg/__5.html — DDG seit 14.05.2024, TMG aufgehoben: https://www.gesetze-im-internet.de/ddg/BJNR0950B0024.html, https://ihk-bonn.de/recht-und-steuern/recht/aktuelles/das-digitale-dienste-gesetz-ersetzt-das-telemediengesetz
+  - § 25 TDDDG: https://www.gesetze-im-internet.de/ttdsg/__25.html — § 18 Abs. 2 MStV: https://www.gesetze-bayern.de/Content/Document/MStV-18
+  - Cloudflare: https://www.cloudflare.com/privacypolicy/, https://www.cloudflare.com/trust-hub/gdpr/, https://www.cloudflare.com/dpa — NEL: https://developers.cloudflare.com/network-error-logging/ — Pages-Header: https://developers.cloudflare.com/pages/configuration/headers/
+  - DPF-Beschluss bestätigt (EuG T-553/23, 03.09.2025): https://www.wsgr.com/en/insights/eu-court-upholds-the-validity-of-the-eu-us-data-privacy-framework.html — DPF-Liste (Cloudflare, Google) noch selbst prüfen: https://www.dataprivacyframework.gov/list
+  - YouTube erweiterter Datenschutzmodus: https://support.google.com/youtube/answer/171780 (setzt trotzdem Speicher, daher „kann … speichern“).
+- Offen für Basti aus Schritt 41: Entwurf freigeben; Wohn- oder c/o-Anschrift; § 18 MStV evtl. entbehrlich (Bewerbungsmappe nicht journalistisch-redaktionell); DPF-Liste prüfen; DPA fürs Cloudflare-Konto; NEL-Entscheidung des Nutzers (behalten, § 25 Abs. 2 Nr. 2 TDDDG) mittragen — Alternative wäre `! Nel`/`! Report-To` in `_headers` (ungetestet); Stand-Datum vor Go-live. (Video-Poster-Hinweis ist erledigt: `src/data/videoNotice.ts`, nennt YouTube/Google, USA, Speicherung, Link `/datenschutz/#videos-youtube`.)
+- Branch-Wechsel mit `core.autocrlf=true` checkt Dateien mit CRLF aus → `prettier --check` rot. Vor dem Gate `sed -i 's/\r$//'` auf betroffene Dateien (Inhalt in Git unverändert).
+
 - **Schritt 40 (2026-11-14):** Astro 7 `security.csp` schreibt SHA-256-Hashes aller Inline-Skripte/-Styles als `<meta http-equiv>`; `frame-ancestors` geht nur als Header (`public/_headers`). Neuer Player-Host muss an drei Stellen stehen: Allowlist `VideoEmbed.astro`, `frame-src` in `astro.config.mjs`, Permissions-Policy in `_headers`. Permissions-Policy nur mit Namen aus `document.featurePolicy.features()` (sonst Chromium-Warnung).
 - Header wirken nur auf Cloudflare: Prüfung über Vorschau-Branch (`https://<branch>.bastiwebsite.pages.dev`); Vorschauen tragen `x-robots-tag: noindex` (nur Vorschau). Warte-Checks auf einen eigenen Header (`x-frame-options`) stützen, nicht auf 404 — Cloudflare liefert für noch nicht existierende Vorschauen selbst 404. Lokal: `serve.cjs` im Scratchpad wendet `_headers` an.
 - Abnahme-Lehre: Prüfer-Aufträge mit „deploy.md vollständig sachlich“ decken auch Altlasten aus früheren Schritten auf (3 Runden nur Doku). Vor der Abnahme die ganze berührte Doku gegen Build/Repo abgleichen.
@@ -509,6 +519,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-15 — Schritt 41: **BESTANDEN** (4. Prüfrunde, nach Abbruch am Nutzungslimit fortgesetzt). Runde 4 ohne Befund: Satz-für-Satz-Abgleich mit Live-Headern (HSTS, Cache-Control, NEL), W3C NEL/Reporting, Code; Playwright 3 Engines × 360/1440 × hell/dunkel; Speicherprüfung (nur `theme` nach Klick, Verlaufseintrag nach Foto-Öffnen, keine Cookies). Verlauf: Runde 1 nicht bestanden: NEL-Speicherung ohne § 25-Grundlage, Berichtsfelder unvollständig → Nutzerentscheidung (NEL behalten und begründen, Video-Hinweis präzisieren). Runde 2: User-Agent fehlte in NEL-Feldern, „nur zwei Empfänger“ widersprach E-Mail-Anbieter, veraltete Notiz. Runde 3: „ohne Klick nur zweierlei abgelegt“ ließ HSTS (eigener Header, 1 Jahr) und Browser-Cache aus; NEL-Auslöser zu eng („Netzwerk- oder Serverfehler“ statt auch 4xx/5xx-Antworten, `failure_fraction` Standard 1.0); `progress.md` veraltet. Technisch in allen Runden ohne Befund (3 Engines, 0 externe Requests vor Klick).
 
 2026-11-14 — Schritt 40: **BESTANDEN** (4. Prüfrunde). Runde 1: `style-src-attr 'unsafe-inline'` gegen Wortlaut „ohne unsafe-inline“ → Nutzerentscheidung „so lassen“; plus Doku-Lücken. Runden 2–3: veraltete Aussagen in `docs/deploy.md` (Domain, Platzhalterliste, Node/Astro-Version, `_astro`-Inhalt). Runde 4 ohne Befund: Vorschau in Chromium/WebKit/Firefox, 0 CSP-Verstöße, echtes YouTube-iframe nach Klick, 404 mit Status 404, HTML byte-gleich mit Build.
 

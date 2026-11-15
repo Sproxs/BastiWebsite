@@ -27,6 +27,7 @@
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Viewfinder from "./Viewfinder.astro";
+import { videoNotice } from "../data/videoNotice";
 
 interface Props {
   // astro:assets optimiert nur statisch importierte Dateien — ein roher
@@ -42,6 +43,10 @@ interface Props {
 
 const { poster, title, videoUrl, readouts = [] } = Astro.props;
 const osdLine = ["REC", ...readouts].join(" · ");
+// Hint text and privacy link depend on the provider of the embed URL
+// (src/data/videoNotice.ts). The link sits outside the trigger button, so
+// following it never starts the player.
+const notice = videoNotice(videoUrl);
 ---
 
 <div class="video-embed" data-video-url={videoUrl} data-title={title}>
@@ -68,10 +73,12 @@ const osdLine = ["REC", ...readouts].join(" · ");
   </div>
   <!-- Caption (title, readout) directly under the poster, before the hint. -->
   <slot />
-  <p class="video-embed__hint">
-    Ein Klick lädt den Player des externen Anbieters (Vimeo/YouTube) nach und
-    stellt dabei eine Verbindung zu dessen Server her.
-  </p>
+  <div class="video-embed__hint">
+    <p>{notice.text}</p>
+    <a class="video-embed__privacy" href={notice.href}>
+      {notice.linkLabel}
+    </a>
+  </div>
 </div>
 
 <style>
@@ -211,6 +218,15 @@ const osdLine = ["REC", ...readouts].join(" · ");
     max-width: var(--measure-text);
     font-size: var(--font-size-small);
     color: var(--color-muted);
+  }
+
+  /* Same pattern as the footer links (SiteShell.astro): ink, underlined,
+     a touch target of at least 44px. */
+  .video-embed__privacy {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    color: var(--color-ink);
   }
 
   /* iframe und Zwischenmeldung entstehen erst zur Laufzeit per

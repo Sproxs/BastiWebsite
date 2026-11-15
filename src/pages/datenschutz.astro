@@ -1,16 +1,11 @@
 ---
-// Datenschutzerklärung: der Text kommt ausschließlich aus src/data/legal.ts.
-// Solange dort ein TODO(content) steht, erscheint genau dieser Platzhalter
-// sichtbar — es wird kein Rechtstext erfunden.
+// Datenschutzerklärung: der Text kommt ausschließlich aus src/data/legal.ts,
+// ein Abschnitt je h2. Personen- und Ortsangaben stehen dort als
+// TODO(content) und erscheinen sichtbar so auf der Seite — es wird kein
+// Rechtstext erfunden.
 import SiteShell from "../components/SiteShell.astro";
 import { legal } from "../data/legal";
 import { site } from "../data/site";
-
-// Absätze im Datenfeld werden durch Leerzeilen getrennt.
-const paragraphs = legal.datenschutzText
-  .split(/\n\s*\n/)
-  .map((p) => p.trim())
-  .filter((p) => p.length > 0);
 ---
 
 <SiteShell title={`Datenschutz — ${site.name}`} showBackLink>
@@ -18,9 +13,30 @@ const paragraphs = legal.datenschutzText
     <h1 id="legal-title" class="legal__title">
       Datenschutz
     </h1>
-    {paragraphs.map((p) => (
-      <p class="legal__text">{p}</p>
+
+    {legal.datenschutz.map((section, i) => (
+      <section
+        class="legal__block"
+        id={section.id}
+        aria-labelledby={`legal-section-${i}`}
+      >
+        <h2 id={`legal-section-${i}`} class="legal__subtitle">
+          {section.heading}
+        </h2>
+        {section.paragraphs.map((p) => (
+          <p class="legal__text">{p}</p>
+        ))}
+        {section.list && (
+          <ul class="legal__items">
+            {section.list.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )}
+      </section>
     ))}
+
+    <p class="legal__stand">{legal.datenschutzStand}</p>
   </article>
 </SiteShell>
 
@@ -42,8 +58,31 @@ const paragraphs = legal.datenschutzText
     margin-block-end: var(--space-8);
   }
 
+  .legal__block + .legal__block {
+    margin-block-start: var(--space-8);
+  }
+
+  /* Subline at the other weight extreme: 200 next to the 800 title. */
+  .legal__subtitle {
+    font-weight: var(--weight-light);
+  }
+
   .legal__text + .legal__text {
     margin-block-start: var(--space-4);
+  }
+
+  .legal__items {
+    margin: var(--space-4) 0 0;
+    padding-inline-start: var(--space-5);
+  }
+
+  .legal__items li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  .legal__stand {
+    margin-block-start: var(--space-8);
+    font-size: var(--font-size-small);
   }
 
   /* Breakpoint literal: CSS does not allow custom properties in @media

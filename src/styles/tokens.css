@@ -383,7 +383,7 @@
   --motion-lock-scale: 1.04;
   --motion-range-in-start: entry 0%;
   /* A fixed stretch of scrolling after the first pixel enters (as for
-     --motion-range-sharpen-end), so a short CV row and a long bio arrive at
+     --motion-range-sharpen-end), so a short and a tall element arrive at
      the same pace; entry 100% would tie it to the element's height. */
   --motion-range-in-end: entry calc(0% + 20vh);
   --motion-range-out-start: exit 0%;

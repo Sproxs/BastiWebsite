@@ -96,7 +96,7 @@ asymmetrischen Grundprinzip.
 
 **Gate:** Darstellung bricht nicht bei 360 px Breite, kein horizontaler Scroll.
 
-**Status:** fertig — Abnahme bestanden (2026-10-11, 1. Prüfrunde), Commit 553876f
+**Status:** fertig — Abnahme bestanden (2026-10-11, 1. Prüfrunde), Commit 553876f; entfallen durch Schritt 45 (Nutzerentscheidung 2026-11-15)
 
 ---
 
@@ -141,7 +141,7 @@ Video-Anbieter zu sehen; nach dem Klick lädt der Player.
 **Gate:** Vollständig per Tastatur durchlaufbar (falls Einträge interaktiv sind,
 z. B. ausklappbar), semantisch korrektes Listenmarkup.
 
-**Status:** fertig — Abnahme bestanden (2026-10-12, 3. Prüfrunde), Commit 72df505
+**Status:** fertig — Abnahme bestanden (2026-10-12, 3. Prüfrunde), Commit 72df505; entfallen durch Schritt 45 (Nutzerentscheidung 2026-11-15)
 
 ---
 
@@ -1819,3 +1819,45 @@ Gesamtabnahme durch frischen Prüf-Agenten; Tag `v1.0-bewerbung`; Release-Freeze
 **Gate:** wie Umfang, auf der Live-Domain.
 
 **Status:** offen (blockiert durch Inhalte von Basti)
+
+## 45 — Reine Projektschau: Lebenslauf und „Über mich“ entfernen
+
+**Reihenfolge:** nach 41, vor 42–44 umgesetzt (Nummer 45 nur, um 42–44 nicht umzunummerieren).
+
+**Zweck:** Nutzerentscheidung 2026-11-15: Die Seite ist eine reine Projektschau. Die
+Sektionen „Lebenslauf“ (Schritt 08) und „Über mich“ (Schritt 05) entfallen vollständig
+(nicht in den Hero gefaltet); die Sprungnavigation bleibt, gekürzt auf die verbleibenden
+Ziele. Neue Seitenfolge: Hero (Name, Claim, Mail) → Werkschau (Videos + Filmstreifen) →
+Kontakt. Navigation: Werkschau · Kontakt.
+
+**Umfang:**
+1. `src/pages/index.astro`: `UeberMich` und `Lebenslauf` nicht mehr importiert/eingebunden.
+2. Gelöscht: `src/sections/Lebenslauf.astro`, `src/sections/UeberMich.astro`,
+   `src/data/timeline.ts`, `src/data/about.ts`.
+3. `src/data/sections.ts`: Einträge `about` und `cv` entfernt; `sectionNav` = Werkschau, Kontakt.
+4. Tote Motion-Pfade entfernt: in `src/styles/motion.css` alles zu `[data-reveal="rule"]`/
+   `.cv__rule` und `[data-reveal="rise"]`/`@keyframes motion-rise` (nativ, IO-Fallback,
+   reduced-motion/instant) samt Kopfkommentar; `src/scripts/motion.ts` entsprechend.
+   Dadurch verwaiste Tokens in `src/styles/tokens.css` entfernt (beide Themes), betroffene
+   Kommentare angepasst. Nur Entfernen — keine noch genutzte Bewegung verändern.
+5. `src/components/Header.astro`: Kommentare zu „vier Labels“ angepasst; Verdichtung
+   `@media (max-width: 22rem)` und Timecode-Media-Queries für zwei Labels nachgemessen
+   (320/360/768/1024/1440 px) und nur geändert, wo die Messung es verlangt. Mobile
+   Glasleiste mit zwei Labels sauber.
+6. `src/sections/Werkschau.astro`: Kommentare, die Lebenslauf/vier Navigationsziele nennen,
+   korrigiert; Abstand Hero → Werkschau gemessen.
+7. Dokumente: `CLAUDE.md` (Projektstruktur-Beispiel, Design-System „Raster“ ohne
+   Lebenslauf, Platzhalter-Register ohne Biografie/Profilbild/Timeline — als entfallen
+   vermerkt), `PRODUCT.md` (reine Projektschau, Evidence on Hand),
+   `.impeccable/surfaces/src-pages-index-astro.md` (Sektionsfolge). Historische Dokumente
+   (`docs/audit.md`, `docs/superpowers/specs/*`) bleiben unverändert.
+
+**Gate:** `npm run build` ohne Fehler/Warnungen, `npx astro check` ohne Befund; in `src/`
+keine Treffer mehr für `cv__`, `UeberMich`, `Lebenslauf`, `timeline` (außer
+`animation-timeline`), `data/about`, `data-reveal="rule"`/`"rise"`; `dist/index.html` ohne
+`id="ueber-mich"`/`id="lebenslauf"`, genau ein `h1`, `h2` nur Werkschau und Kontakt,
+Navigation mit genau zwei Links; bei 320/360/768/1440 px in hell und dunkel kein
+horizontaler Scroll, keine Konsolenfehler, Header bekommt keine zusätzliche Zeile, vor
+Interaktion nur Requests an die eigene Domain.
+
+**Status:** fertig — Abnahme bestanden (2026-11-15, 1. Prüfrunde), Commit siehe Git-Log „Step 45“

@@ -19,7 +19,9 @@ Secondary: Kontakte aus Bastis Umfeld, die seine Arbeiten sehen wollen.
 ## Product Purpose
 
 Persönliche Single-Page-Website von Basti als Portfolio zur Bewerbung um eine
-Ausbildungsstelle. Erfolg heißt: Die Lesenden nehmen ihn als verlässlichen, ernsthaften
+Ausbildungsstelle, als reine Projektschau: Hero (Name, Claim, Mail) → Werkschau (Videos
+und Filmstreifen) → Kontakt. Lebenslauf und „Über mich“ gibt es nicht
+(Nutzerentscheidung 2026-11-15). Erfolg heißt: Die Lesenden nehmen ihn als verlässlichen, ernsthaften
 Bewerber wahr, sehen seine bisherigen Videoarbeiten und nehmen Kontakt auf.
 
 ## Positioning
@@ -50,9 +52,10 @@ Bestätigte Arbeiten: drei YouTube-Videos in der Werkschau (Titel, Poster und Em
 gesetzt am 2026-11-14, Jahr fehlt noch). Ein Reisevlog wird nicht gezeigt
 (Nutzerentscheidung 2026-11-14). Stattdessen belegen Reisefotos (6–10 Stück, noch ohne
 Dateien, Orte und Alt-Texte) als Filmstreifen in der Werkschau unter den Videos, dass er dort war.
-Alle weiteren Inhalte (Name, Bio, Timeline, Kontakt) fehlen
-noch und sind im Platzhalter-Register von `CLAUDE.md` geführt. Nichts davon darf
-erfunden werden.
+Alle weiteren Inhalte (Name, Claim, Kontakt) fehlen noch und sind im
+Platzhalter-Register von `CLAUDE.md` geführt. Nichts davon darf erfunden werden.
+Biografie und Lebenslauf-Stationen werden nicht mehr gebraucht: Die Seite ist eine reine
+Projektschau (Nutzerentscheidung 2026-11-15).
 
 ## Product Principles
 

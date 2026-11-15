@@ -7,17 +7,13 @@ import "../styles/motion.css";
 import { site } from "../data/site";
 import SiteShell from "../components/SiteShell.astro";
 import Hero from "../sections/Hero.astro";
-import UeberMich from "../sections/UeberMich.astro";
 import Werkschau from "../sections/Werkschau.astro";
-import Lebenslauf from "../sections/Lebenslauf.astro";
 import Kontakt from "../sections/Kontakt.astro";
 ---
 
 <SiteShell title={site.name} showSectionNav showProgress>
   <Hero />
-  <UeberMich />
   <Werkschau />
-  <Lebenslauf />
   <Kontakt />
 </SiteShell>
 

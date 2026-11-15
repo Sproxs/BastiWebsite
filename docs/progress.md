@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 41 fertig)
+Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 41 fertig; Schritt 45 „reine Projektschau“ fertig auf Branch `step-45-project-showcase`)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -11,6 +11,7 @@ Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01�
 4. **Nach einem abgebrochenen Agenten immer `git status`/`git diff` prüfen** (Agenten hinterlassen Testwerte).
 5. **Projekte eingepflegt (2026-11-14, Inhalt, kein TASKS-Schritt):** drei YouTube-Videos von Basti in `src/data/projects.ts` (Titel wörtlich von YouTube, youtube-nocookie-Embed-URLs). Poster = YouTube-Vorschaubilder, einmalig nach `src/assets/poster-*.jpg` geladen (Live-Laden von i.ytimg.com hätte die DSGVO-Regel verletzt; Bike-packing hat kein maxres-Bild, daher sddefault 640×480 auf 640×360 beschnitten, Letterbox entfernt). Feld `role` entfernt (Nutzerentscheidung: Basti hat alles selbst gemacht). Jahr bleibt `TODO(content)` (Upload-Datum 2026-11-12 ist nicht das Projektjahr). Bike-packing ist laut Nutzer NICHT der Reisevlog des Filmstreifens. Unabhängige Abnahme 2026-11-14: bestanden (ein veralteter Kommentar in VideoEmbed.astro danach korrigiert).
 6. **Video-Klick startet sofort (2026-11-14, Nutzerentscheidung):** Der YouTube-Player zeigte nach dem Poster-Klick nur erneut Vorschaubild + eigenen Play-Knopf („es passiert nichts“). Jetzt hängt `VideoEmbed.astro` beim Klick `autoplay=1` an und setzt `allow="autoplay; …"`; das Video startet direkt mit Ton. CLAUDE.md „Video-Konzept“ Punkt 4 entsprechend geändert (kein Autoplay beim Laden, Klick startet mit Ton). Ältere Einträge hier („allow ohne autoplay“, „paused=true“) sind damit überholt. Unabhängige Abnahme: bestanden.
+7. **Reine Projektschau (2026-11-15, Nutzerentscheidung, Schritt 45):** Sektionen „Lebenslauf“ und „Über mich“ ganz entfernt (nicht in den Hero gefaltet). Seite: Hero → Werkschau → Kontakt; Navigation: Werkschau · Kontakt. Gelöscht: `src/sections/Lebenslauf.astro`, `src/sections/UeberMich.astro`, `src/data/timeline.ts`, `src/data/about.ts`; Anker `#ueber-mich`/`#lebenslauf` gibt es nicht mehr. Basti muss Biografie, Profilbild und Stationen nicht mehr liefern. Umgesetzt in einem eigenen Worktree (`D:\Projects\BastiWebsite-step45`, Branch `step-45-project-showcase`), weil parallel eine andere Sitzung Schritt 42 im Hauptordner baute — **nach dem Commit von Schritt 42 in `master` mergen** (Konfliktkandidaten: `docs/progress.md`, `docs/TASKS.md`, ggf. `CLAUDE.md`).
 
 ## Aktueller Stand
 
@@ -104,6 +105,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 | 39 — Versandfest II: Cross-Browser & Mobil | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 39“ |
 | 40 — Versandfest III: Hosting-Härtung | 2026-11-14 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 40“ |
 | 41 — Versandfest IV: Rechtstexte (Entwurf) | 2026-11-15 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 41“ |
+| 45 — Reine Projektschau (Lebenslauf/Über mich entfernt) | 2026-11-15 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 45“ (Branch `step-45-project-showcase`) |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -385,6 +387,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 45 (2026-11-15):** Mit nur zwei Nav-Labels passt die mobile Glasleiste bei 320 px mit vollem Seitenabstand (Werkschau 86×44, Kontakt 65×44); die frühere `@media (max-width: 22rem)`-Verdichtung in `Header.astro` ist deshalb entfernt — bei mehr Labels neu messen. Keyframes `motion-rise`, `motion-fade`, `motion-draw` entfernt (nur von Über mich/Lebenslauf genutzt); einziges verbliebenes `data-reveal` ist `slide` in `Kontakt.astro`, die Stagger-Logik in `motion.ts` bleibt als generische Infrastruktur. Keine Tokens verwaist.
 - **Schritt 41 — Rechtstexte-Entwurf (2026-11-14), Quellen** (Kopfkommentar `src/data/legal.ts` verweist hierher; keine Rechtsberatung, Freigabe durch Basti):
   - § 5 DDG: https://www.gesetze-im-internet.de/ddg/__5.html — DDG seit 14.05.2024, TMG aufgehoben: https://www.gesetze-im-internet.de/ddg/BJNR0950B0024.html, https://ihk-bonn.de/recht-und-steuern/recht/aktuelles/das-digitale-dienste-gesetz-ersetzt-das-telemediengesetz
   - § 25 TDDDG: https://www.gesetze-im-internet.de/ttdsg/__25.html — § 18 Abs. 2 MStV: https://www.gesetze-bayern.de/Content/Document/MStV-18
@@ -519,6 +522,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-15 — Schritt 45: **BESTANDEN** (1. Prüfrunde, ohne Befund). Build/astro check sauber, Grep-Gate 0 Treffer, `dist/index.html` mit 1 h1, h2 nur Werkschau/Kontakt, 2 Nav-Links; Playwright 320/360/768/1024/1440 × hell/dunkel: kein horizontaler Scroll, keine Konsolenmeldungen, Header 61 px einzeilig, nur Requests an localhost.
 
 2026-11-15 — Schritt 41: **BESTANDEN** (4. Prüfrunde, nach Abbruch am Nutzungslimit fortgesetzt). Runde 4 ohne Befund: Satz-für-Satz-Abgleich mit Live-Headern (HSTS, Cache-Control, NEL), W3C NEL/Reporting, Code; Playwright 3 Engines × 360/1440 × hell/dunkel; Speicherprüfung (nur `theme` nach Klick, Verlaufseintrag nach Foto-Öffnen, keine Cookies). Verlauf: Runde 1 nicht bestanden: NEL-Speicherung ohne § 25-Grundlage, Berichtsfelder unvollständig → Nutzerentscheidung (NEL behalten und begründen, Video-Hinweis präzisieren). Runde 2: User-Agent fehlte in NEL-Feldern, „nur zwei Empfänger“ widersprach E-Mail-Anbieter, veraltete Notiz. Runde 3: „ohne Klick nur zweierlei abgelegt“ ließ HSTS (eigener Header, 1 Jahr) und Browser-Cache aus; NEL-Auslöser zu eng („Netzwerk- oder Serverfehler“ statt auch 4xx/5xx-Antworten, `failure_fraction` Standard 1.0); `progress.md` veraltet. Technisch in allen Runden ohne Befund (3 Engines, 0 externe Requests vor Klick).
 

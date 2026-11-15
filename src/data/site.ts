@@ -1,6 +1,7 @@
 // TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Identität".
-// Nichts hier wurde erfunden — jeder Wert ist ein markierter Platzhalter, bis
-// der echte Inhalt feststeht.
+// Nichts hier wurde erfunden: gesetzt sind nur gelieferte bzw. entschiedene
+// Werte (Name, Domain); alles Übrige ist ein markierter Platzhalter, bis der
+// echte Inhalt feststeht.
 
 export interface SiteMeta {
   /**
@@ -27,7 +28,7 @@ export interface SiteIdentity {
 }
 
 export const site: SiteIdentity = {
-  name: "TODO(content): Vollständiger Name / Künstlername",
+  name: "Sebastian Roth",
   claim: "TODO(content): Claim/Einzeiler für den Hero",
   description: "TODO(content): Meta-Description (ca. 150 Zeichen)",
   domain: "https://bastiwebsite.pages.dev",
@@ -54,7 +55,7 @@ export function isHttpsUrl(value: string): boolean {
  * Reservierte Ersatz-Domain (RFC 6761: .invalid löst nie auf), solange
  * site.domain noch ein Platzhalter ist. Canonical/og:url/Sitemap zeigen dann
  * absichtlich ins Leere statt auf eine erfundene echte Domain.
- * TODO(content): entfällt, sobald site.domain gesetzt ist.
+ * Greift seit 2026-11-14 nicht mehr (site.domain ist gesetzt); bleibt als Schutz.
  */
 export const FALLBACK_SITE = "https://example.invalid";
 

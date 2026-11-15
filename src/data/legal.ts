@@ -6,9 +6,9 @@
 // Rechtsgrundlagen stehen in docs/progress.md.
 //
 // TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich
-// "Rechtliches". Personen- und Ortsangaben stehen als sichtbare
-// Platzhalter in eckigen Klammern — nichts hier wird geraten, auch keine
-// "realistisch klingenden" Platzhalter (siehe CLAUDE.md "Nicht tun").
+// "Rechtliches". Noch fehlende Angaben stehen als sichtbare Platzhalter in
+// eckigen Klammern — nichts hier wird geraten, auch keine "realistisch
+// klingenden" Platzhalter (siehe CLAUDE.md "Nicht tun").
 import { contact } from "./contact";
 
 /** Ein Abschnitt der Datenschutzerklärung: eine h2, Absätze, optional eine
@@ -44,9 +44,10 @@ export interface Legal {
 // Personenangaben einmal, damit Impressum und Datenschutzerklärung nicht
 // auseinanderlaufen. Bei einer c/o-Anschrift (Impressum-Service) steht diese
 // hier statt der Wohnanschrift.
-const name = "TODO(content): [Vor- und Nachname]";
-const street = "TODO(content): [Straße und Hausnummer]";
-const city = "TODO(content): [Postleitzahl und Ort]";
+// Geliefert von Basti am 2026-11-15 (Wohnanschrift, Nutzerentscheidung).
+const name = "Sebastian Roth";
+const street = "Am Manfredhof 5½";
+const city = "83646 Bad Tölz";
 const email = contact.email;
 
 /** Anker des YouTube-Abschnitts; der Hinweis am Video-Poster
@@ -65,11 +66,17 @@ export const legal: Legal = {
     {
       heading: "Kontakt",
       entries: [
+        // Keine Telefonnummer (Nutzerentscheidung 2026-11-15). § 5 Abs. 1
+        // Nr. 2 DDG verlangt die E-Mail-Adresse; nach EuGH C-298/07 braucht
+        // es daneben einen zweiten schnellen, unmittelbaren Kontaktweg, der
+        // kein Telefon sein muss. Dieser zweite Weg ist noch offen und steht
+        // deshalb als sichtbarer Platzhalter da (Platzhalter-Register
+        // "Rechtliches").
         { label: "E-Mail", lines: [email] },
         {
-          label: "Telefon",
+          label: "Weiterer Kontaktweg",
           lines: [
-            "TODO(content): [Telefonnummer — freiwillig; Zeile streichen, wenn keine]",
+            "TODO(content): [zweiter schneller Kontaktweg neben der E-Mail]",
           ],
         },
       ],
@@ -166,7 +173,7 @@ export const legal: Legal = {
       paragraphs: [
         "Wenn Sie auf die E-Mail-Adresse klicken, öffnet Ihr Browser das bei Ihnen eingestellte E-Mail-Programm; die Website selbst überträgt dabei nichts. Schreiben Sie eine E-Mail, werden Ihre E-Mail-Adresse, Ihr Name, falls angegeben, und der Inhalt der Nachricht verarbeitet, um Ihre Anfrage zu beantworten.",
         "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn die Anfrage ein Ausbildungs- oder Vertragsverhältnis betrifft, sonst Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung). Die Nachricht wird gelöscht, sobald sie für die Bearbeitung nicht mehr erforderlich ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.",
-        "E-Mails werden über diesen Anbieter empfangen: TODO(content): [Name und Sitz des E-Mail-Anbieters].",
+        "E-Mails werden über Gmail empfangen, einen Dienst der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.",
       ],
     },
     {
@@ -200,9 +207,9 @@ export const legal: Legal = {
       heading: "Beschwerderecht",
       paragraphs: [
         "Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des mutmaßlichen Verstoßes.",
-        "Für den Verantwortlichen zuständig ist: TODO(content): [Name und Anschrift der Datenschutz-Aufsichtsbehörde des Bundeslands, in dem der Verantwortliche wohnt].",
+        "Für den Verantwortlichen zuständig ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.",
       ],
     },
   ],
-  datenschutzStand: "Stand: 14. November 2026",
+  datenschutzStand: "Stand: 15. November 2026",
 };

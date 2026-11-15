@@ -13,7 +13,8 @@ export interface Contact {
 }
 
 export const contact: Contact = {
-  email: "TODO(content): E-Mail-Adresse",
+  // Geliefert von Basti am 2026-11-15, Schreibweise wie geliefert.
+  email: "Rothbas16@gmail.com",
   links: [
     {
       label: "TODO(content): Plattform, z. B. Vimeo",

@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“: 38–43, 45 und 48 fertig; alle Inhalte gesetzt oder entfallen, Wächter Exit 0; als Nächstes 46 → 47 → 44)
+Letzte Aktualisierung: 2026-11-15, Sitzungsende (Plan „versandfest“: 38–43, 45, 48 fertig und live; **Schritt 46 umgesetzt, aber uncommittet und noch nicht abgenommen** — Abnahme wurde zum Sitzungsende abgebrochen; als Nächstes: 46 abnehmen → 47 → 44)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -74,6 +74,8 @@ ersten echten Einsatz (vermutlich Schritt 05 „Über mich" oder Schritt 13 Audi
 Wert in `tokens.css` nachschärfen. (Historisch: erledigt in Schritt 13, hell auf 5.07:1.)
 
 ## Nächster Schritt
+
+**Wiedereinstieg (2026-11-15, Sitzungsende):** Im Arbeitsbaum liegt die uncommittete Umsetzung von Schritt 46 (`src/sections/Hero.astro`, `src/styles/tokens.css`, +50 Zeilen: Höhen-Media-Query `(max-height: 30rem) and (orientation: landscape)`, Tokens `--font-size-display-compact`, `--font-size-claim-compact`, Variante von `--size-viewfinder`). Selbstprüfung des Umsetzers bestanden (Build, check, Prettier, Wächter Exit 0; Chromium/WebKit: Mail-Kontakt bei 844×390/740×360/568×320 im ersten Bildschirm, Hochformat/Desktop pixelgleich). Erster Handgriff: frischen Prüf-Agenten für Schritt 46 beauftragen (Vergleich gegen HEAD `cb228d7`), bei „bestanden“ committen und pushen. Danach Schritt 47: Secret `CF_PAGES_DEPLOY_HOOK` ist schon gesetzt, Workflow fehlt noch. Parallele Sitzung „reduce-page-to-project-showcase“ hat zugesagt, nur nach Absprache zu committen; vor jedem Commit `git diff --cached` prüfen.
 
 Reihenfolge (Nutzerentscheidung 2026-11-15): erst Schritt 48 (Platzhalter entfernen), dann 46, dann 47, dann 44. Gates jeweils laut `docs/TASKS.md` (46 und 47 stehen dort).
 

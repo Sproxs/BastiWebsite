@@ -1818,7 +1818,7 @@ Gesamtabnahme durch frischen Prüf-Agenten; Tag `v1.0-bewerbung`; Release-Freeze
 
 **Gate:** wie Umfang, auf der Live-Domain.
 
-**Status:** offen (blockiert durch Inhalte von Basti)
+**Status:** offen (nach 46 und 47; Inhalte seit Schritt 48 vollständig, offen sind Bastis Freigaben und Prüfpunkte laut `docs/deploy.md` „Nicht vom Wächter erfasst“)
 
 ## 45 — Reine Projektschau: Lebenslauf und „Über mich“ entfernen
 
@@ -1926,3 +1926,46 @@ Lauf (`gh workflow run`) löst einen Cloudflare-Build aus (neue Deployment-ID); 
 danach unverändert erreichbar und `npm run build` liefert dasselbe `dist/` wie vorher.
 
 **Status:** offen
+
+## 48 — Restliche Platzhalter entfernen, Favicon und Vorschaubild endgültig
+
+**Zweck:** Nutzerentscheidung 2026-11-15: Für alle noch offenen Platzhalter kommt kein
+Inhalt mehr. Was rechtlich nicht nötig ist, wird entfernt statt als `TODO(content)` zu
+stehen. Favicon und Open-Graph-Bild werden endgültig aus dem Design-System „Sucher“
+gestaltet (Nutzerentscheidung: roter Aufnahmepunkt; typografisches Vorschaubild).
+
+**Umfang:**
+1. Meta-Description: Felder und Tags (`description`, `og:description`,
+   `twitter:description`) entfallen sauber; kein leeres Attribut, kein Platzhaltertext.
+2. Jahr je Video: Feld und Messwert-Zeile entfallen, ohne Lücke oder Leerzeile im Layout.
+3. Profil-Links im Kontakt: Liste entfällt samt Überschrift/Abstand; JSON-LD `sameAs`
+   entfällt, wenn leer.
+4. Ortsnamen der Reisefotos 05–10: kein Ort; Messwert-Zeile und zugängliche Namen ohne
+   Platzhalter (vorhandenes Muster in `FilmStrip.astro`/`PhotoMonitor.astro` nutzen).
+   Orte 01–04 bleiben (eingetragene Werte, 03/04 vermutet — Bestätigung bleibt offener
+   Prüfpunkt, kein Platzhalter).
+5. Favicon: `public/favicon.svg` als roter Aufnahmepunkt (Akzentfarbe aus `tokens.css`,
+   in SVG als Literal zulässig, Wert mit Token-Kommentar), funktioniert auf hellem und
+   dunklem Browser-Tab; kein `/favicon.ico`-404 in der Konsole.
+6. Open-Graph-Bild: `public/og-image.png` 1200×630, typografisch: `site.name` in Hanken
+   Grotesk 800 plus roter Aufnahmepunkt auf Kreideweiß oder Monitor-Schwarz, im Build
+   bzw. per einmaligem Skript aus den selbst gehosteten Schriften erzeugt (keine externe
+   Quelle, kein fremder Bildgenerator); `og:image:alt` beschreibt das Bild sachlich.
+7. Platzhalter-Register in `CLAUDE.md`: alle betroffenen Zeilen als entfallen bzw.
+   gesetzt markiert; `docs/content-request.md` und `docs/progress.md` nachziehen.
+8. Der Release-Wächter erkennt die neuen Dateien nicht mehr als Platzhalter (Hash-Liste
+   in `scripts/verify-release.mjs` entsprechend; neue Dateien nicht als Platzhalter
+   eintragen).
+
+**Grenzen:** Keine erfundenen Inhalte; Rechtstexte unverändert; nur Tokens im CSS;
+Bewegung unverändert; keine neue Laufzeit-Abhängigkeit (für die einmalige Bilderzeugung
+nur, was bereits installiert ist, oder ein reines Node-Skript ohne neue Abhängigkeit —
+sonst fragen).
+
+**Gate:** Build ohne Warnungen, `astro check`, `prettier --check src scripts`;
+`npm run verify:release` = 0 Befunde (Exit 0); im Browser (Chromium, WebKit, Firefox) bei
+360/1440, hell/dunkel: keine Lücke an den entfernten Stellen, kein horizontaler Scroll,
+Konsole leer (auch kein Favicon-404), vor Interaktion nur eigene Domain; OG-Bild 1200×630
+geprüft und angesehen; Favicon auf hellem und dunklem Tab sichtbar.
+
+**Status:** fertig — Abnahme bestanden (2026-11-15; Code 1. Prüfrunde ohne Befund, Doku-Befunde danach behoben), Commit siehe Git-Log ("Step 48")

@@ -3,9 +3,9 @@
 Hallo Basti,
 
 deine Website ist technisch fertig. Sie läuft schon unter
-**https://bastiwebsite.pages.dev**, zeigt an vielen Stellen aber noch Lückentexte.
-Diese Lücken kannst nur du füllen. Erst wenn alles ausgefüllt und von dir freigegeben ist,
-kommt der Link in deine Bewerbung.
+**https://bastiwebsite.pages.dev**. Offen sind noch ein paar Fragen, die nur du
+beantworten kannst, und deine Freigabe. Erst wenn alles beantwortet und von dir freigegeben
+ist, kommt der Link in deine Bewerbung.
 
 **So füllst du den Bogen aus**
 
@@ -15,11 +15,10 @@ kommt der Link in deine Bewerbung.
   Seite steht nur, was du bestätigt hast.
 - Die Längenangaben kommen aus dem Seitenlayout. Wenn du sie einhältst, bleibt der Text
   ordentlich, auch auf dem Handy.
-- Bilder und Dateien (Foto, Logo) schickst du einfach mit, am besten als Datei und nicht
-  über WhatsApp, weil WhatsApp Bilder verkleinert.
 
-Insgesamt sind es 26 Fragen. Sieben davon (1, 2, 13, 15, 16, 17, 18) sind schon erledigt
-und nur zur Info drin, du beantwortest also noch 19. Zu manchen reicht ein Kreuz.
+Insgesamt sind es 26 Fragen. Neun davon (1, 2, 13, 15, 16, 17, 18, 24, 25) sind schon
+erledigt und vier (3, 6, 10, 14) entfallen; sie sind nur zur Info drin. Du beantwortest also
+noch 13. Zu manchen reicht ein Kreuz.
 
 ---
 
@@ -40,18 +39,10 @@ Zur Info, du musst hier nichts ausfüllen: Der Satz unter deinem Namen ist einge
 nennt dein Alter, woher du kommst und welche Ausbildung du suchst. Dein Alter rechnet die
 Seite selbst aus, dein Geburtsdatum steht nirgends auf der Seite.
 
-### 3. Kurzbeschreibung für Google und Link-Vorschauen
+### 3. Kurzbeschreibung für Google und Link-Vorschauen — entfällt, keine Frage mehr
 
-Ein bis zwei Sätze über dich und die Seite. Man sieht sie nicht auf der Seite selbst,
-aber unter dem Link in den Google-Ergebnissen und in der Vorschau, wenn jemand den Link
-z. B. per WhatsApp oder Mail verschickt. Fachbegriff dafür: „Meta-Description“.
-
-- **Länge:** 120 bis 155 Zeichen (mit Leerzeichen). Längere Texte schneidet Google ab.
-- **Inhalt:** wer du bist, was man auf der Seite findet (Videos, Reisefotos) und
-  wofür (Bewerbung um eine Ausbildung im Video-/Medienbereich).
-- **Hinweis:** Derselbe Text gilt für alle Seiten (Startseite, Impressum, Datenschutz).
-
-**Antwort:**
+Zur Info, du musst hier nichts ausfüllen: Eine eigene Kurzbeschreibung (Fachbegriff
+„Meta-Description“) bekommt die Seite nicht (entschieden am 2026-11-15).
 
 ### 4. Adresse der Seite
 
@@ -81,20 +72,11 @@ bewusst nicht. Der Lebenslauf liegt ja deiner Bewerbung bei.
 ## B. Deine Videos
 
 Auf der Seite stehen deine drei YouTube-Videos. Titel und Vorschaubild sind schon da.
-Unter jedem Video steht klein das Jahr. Das fehlt noch.
 
-### 6. Jahr je Video
+### 6. Jahr je Video — entfällt, keine Frage mehr
 
-In welchem Jahr ist jedes Video entstanden (gedreht bzw. fertiggestellt)? Gemeint ist
-nicht das Datum des Hochladens auf YouTube.
-
-- **Format:** vierstellige Jahreszahl, `JJJJ`.
-
-| Video (Titel wie auf YouTube) | Jahr (JJJJ) |
-|---|---|
-| TCE Saison Abschluss 2026 | |
-| Bike-packing // Bad Tölz - Gradasee // 320 Km - 3067 Hm | |
-| Bier Werbung (arbeitsprobe) | |
+Zur Info, du musst hier nichts ausfüllen: Bei den Videos steht kein Jahr (entschieden am
+2026-11-15).
 
 ### 7. Titel der Videos
 
@@ -132,8 +114,8 @@ einem Video „Ja“ angegeben, schreib uns bitte, bei welchem.
 ## C. Deine Reisefotos
 
 Unter den Videos zeigt die Seite zehn deiner Reisefotos als Filmstreifen. Fährt man mit
-der Maus über ein Foto, steht darunter der Ort. Tippt oder klickt man ein Foto an, öffnet es
-sich groß, und der Ort steht darunter. Bisher kennen wir nur einige Orte.
+der Maus über eines der Fotos 01–04, steht darunter der Ort. Tippt oder klickt man ein Foto
+an, öffnet es sich groß, bei 01–04 steht der Ort darunter. Die Fotos 05–10 bleiben ohne Ort.
 
 ### 9. Orte bestätigen (Foto 01–04)
 
@@ -147,28 +129,14 @@ wir nur vermutet. Bitte prüfen.
 | 03 | Allee aus hohen Königspalmen, von unten in den blauen Himmel fotografiert | Rio de Janeiro (nur vermutet, wir dachten an den Botanischen Garten) | [ ] | |
 | 04 | Palmen und helle Gebäude hinter einer mit Graffiti bemalten Ufermauer an einem Fluss | Viña del Mar (nur vermutet, gemeint ist die Stadt in Chile) | [ ] | |
 
-### 10. Orte für Foto 05–10
+### 10. Orte für Foto 05–10 — entfällt, keine Frage mehr
 
-Wo sind diese Fotos entstanden?
-
-- **Format:** Name des Orts oder der Stadt, so wie bei den Fotos oben (ohne Land, außer es
-  ist nötig, um den Ort zu verstehen).
-- **Länge:** höchstens 30 Zeichen. Längere Namen werden auf dem Handy mit „…“ abgeschnitten.
-- Weißt du einen Ort nicht mehr sicher, schreib „unbekannt“. Dann bleibt das Feld leer,
-  das ist völlig in Ordnung.
-
-| Nr. | Was zu sehen ist | Ort (max. 30 Zeichen) |
-|---|---|---|
-| 05 | Zwei junge Männer unter einem Glasdach: einer gießt aus einer Thermoskanne Wasser nach, der andere trinkt Mate mit einem Metallstrohhalm | |
-| 06 | Drei junge Männer von hinten, im Schatten eines Baumes am Sandstrand mit Blick aufs Meer | |
-| 07 | Breiter Sandstrand vor bewaldeten Bergen unter großen Wolken | |
-| 08 | Ruhige Bucht in der Dämmerung mit bewaldeten Inseln und Bergen im Dunst | |
-| 09 | Menschen als Silhouetten am Strand vor einer Insel im orangen Abendhimmel | |
-| 10 | Viele Menschen und Strandstühle am Meer im Gegenlicht der untergehenden Sonne | |
+Zur Info, du musst hier nichts ausfüllen: Die Fotos 05–10 bleiben ohne Ortsangabe
+(entschieden am 2026-11-15).
 
 ### 11. Bildbeschreibungen prüfen
 
-Die Sätze in der Spalte „Was zu sehen ist“ oben sind wörtlich die Bildbeschreibungen, die
+Die Sätze in der Spalte „Was zu sehen ist“ bei Frage 9 sind wörtlich die Bildbeschreibungen, die
 blinde Menschen von ihrem Vorleseprogramm hören (Fachbegriff: „Alt-Text“). Sie beschreiben
 nur, was auf dem Bild zu sehen ist. Stimmt etwas nicht (z. B. falsches Getränk, falsche
 Anzahl Personen), schreib die Nummer und die Korrektur auf.
@@ -201,20 +169,10 @@ Zur Info, du musst hier nichts ausfüllen: Deine E-Mail-Adresse ist eingetragen.
 oben auf der Startseite neben dem roten Punkt, im Abschnitt „Kontakt“, im Impressum und in
 der Datenschutzerklärung.
 
-### 14. Profil-Links
+### 14. Profil-Links — entfällt, keine Frage mehr
 
-Welche Profile sollen im Abschnitt „Kontakt“ verlinkt sein (z. B. YouTube, Instagram,
-Vimeo, LinkedIn)? Es können beliebig viele sein, aber nur solche, die du für Betriebe
-sehen lassen willst. Gar keine geht auch.
-
-- **Format je Link:** Name der Plattform (so wie er auf der Seite stehen soll) und der
-  vollständige Link zu deinem Profil, beginnend mit `https://`.
-
-| Plattform | Link (https://…) |
-|---|---|
-| | |
-| | |
-| | |
+Zur Info, du musst hier nichts ausfüllen: Im Abschnitt „Kontakt“ steht nur deine
+E-Mail-Adresse, Profil-Links gibt es nicht (entschieden am 2026-11-15).
 
 ---
 
@@ -335,36 +293,17 @@ ausdrückliche Freigabe.
 
 ## F. Vorschaubild und Seitensymbol
 
-### 24. Vorschaubild beim Teilen des Links
+### 24. Vorschaubild beim Teilen des Links — erledigt, keine Frage mehr
 
-Schickt jemand den Link per WhatsApp, Mail oder LinkedIn, erscheint ein Vorschaubild.
-Fachbegriff: „Open-Graph-Bild“. Im Moment ist es ein neutrales Platzhalterbild.
+Zur Info, du musst hier nichts ausfüllen: Schickt jemand den Link per WhatsApp, Mail oder
+LinkedIn, erscheint ein Vorschaubild (Fachbegriff: „Open-Graph-Bild“). Es ist fertig und im
+Stil der Seite gestaltet: dein Name in großer, fetter Schrift und der rote Aufnahmepunkt
+auf Schwarz.
 
-- **Format:** genau 1200 × 630 Pixel (Querformat), als PNG.
-- **Inhalt:** sollte auch klein noch lesbar sein, also wenig Text, kein Kleingedrucktes.
+### 25. Seitensymbol im Browser-Tab — erledigt, keine Frage mehr
 
-Wähle eine Möglichkeit:
-
-- [ ] Ich schicke ein eigenes Bild (1200 × 630 px, PNG).
-- [ ] Erstellt mir ein schlichtes Bild im Stil der Seite: mein Name in großer Schrift und
-  der rote Aufnahmepunkt.
-
-Außerdem braucht das Bild eine kurze Beschreibung für Vorleseprogramme (ein Satz, was
-darauf zu sehen ist). Bei der zweiten Möglichkeit übernehmen wir das.
-
-**Antwort (bei eigenem Bild: Beschreibung des Bildes):**
-
-### 25. Seitensymbol im Browser-Tab
-
-Das kleine Symbol im Browser-Tab und in den Lesezeichen (Fachbegriff: „Favicon“). Im
-Moment ist es ein neutrales Platzhaltersymbol.
-
-- [ ] Ich schicke ein eigenes Symbol: am besten als SVG-Datei, sonst als quadratisches PNG
-  mit mindestens 512 × 512 Pixeln. Es muss auch winzig (16 × 16 Pixel) noch erkennbar sein.
-- [ ] Erstellt mir ein schlichtes Symbol im Stil der Seite (z. B. aus meinen Initialen
-  oder dem roten Aufnahmepunkt).
-
-**Antwort:**
+Zur Info, du musst hier nichts ausfüllen: Das kleine Symbol im Browser-Tab und in den
+Lesezeichen (Fachbegriff: „Favicon“) ist fertig: der rote Aufnahmepunkt.
 
 ---
 
@@ -402,8 +341,8 @@ möglichst ein Bildschirmfoto.
 
 Sobald deine Antworten da sind, tragen wir alles ein, prüfen die Seite noch einmal komplett
 und schicken dir den fertigen Stand. **Erst wenn du den freigegeben hast, kommt der Link
-in deine Bewerbung.** Bis dahin solltest du den Link nicht weitergeben, weil die Seite
-noch Lückentexte zeigt.
+in deine Bewerbung.** Bis dahin solltest du den Link nicht weitergeben, weil deine
+Freigabe noch fehlt.
 
 Danke dir!
 
@@ -413,8 +352,9 @@ Danke dir!
 
 > Dieser Abschnitt ist nicht für Basti, sondern für die Umsetzung. Vor dem Versand
 > entfernen. Quelle: `CLAUDE.md`, Abschnitt „Platzhalter-Register“ (Stand nach
-> `07b4ff6`, 2026-11-15: Schritt 45 und Inhaltspflege von Name, Anschrift, E-Mail, zweitem
-> Kontaktweg und Claim). Was im Code tatsächlich noch fehlt, meldet
+> Schritt 48, 2026-11-15: Schritt 45, Inhaltspflege von Name, Anschrift, E-Mail, zweitem
+> Kontaktweg und Claim, dann Schritt 48: restliche Platzhalter entfallen, Vorschaubild und
+> Favicon gesetzt). Was im Code tatsächlich noch fehlt, meldet
 > `npm run verify:release`.
 
 | Bereich | Register-Eintrag | Frage(n) | Ziel im Code |
@@ -425,16 +365,16 @@ Danke dir!
 | Design | ~~Akzentfarbe~~ (entschieden, „Sucher“) | keine (Gestaltungsentscheidung, nicht Inhalt) | — |
 | Über mich | ~~Biografietext~~ (entfallen, Schritt 45) | 5 (Bestätigung Aufbau) | — |
 | Über mich | ~~Profilbild~~ (entfallen, Schritt 45) | 5 (Bestätigung Aufbau) | — |
-| Projekte | Jahr je Projekt | 6 (dazu 7 Titel, 8 YouTube-Einstellungen) | `projects[].year` |
+| Projekte | ~~Jahr je Projekt~~ (entfallen, Schritt 48) | 6 (entfällt); offen dazu 7 Titel, 8 YouTube-Einstellungen | — |
 | Timeline | ~~Stationen~~ (entfallen, Schritt 45) | 5 (Bestätigung Aufbau) | — |
-| Reisefotos (Werkschau) | Ortsname Foto 05–10, Bestätigung 03/04 | 9, 10 (dazu 11 Alt-Texte, 12 Personen) | `gallery.photos[].place` / `.alt` |
+| Reisefotos (Werkschau) | ~~Ortsname Foto 05–10~~ (entfallen, Schritt 48); Bestätigung 03/04 bleibt offener Prüfpunkt | 10 (entfällt); offen 9 (dazu 11 Alt-Texte, 12 Personen) | `gallery.photos[].place` / `.alt` |
 | Kontakt | ~~E-Mail-Adresse~~ (gesetzt 2026-11-15) | 13 (erledigt) | `contact.email` |
-| Kontakt | Profil-Links | 14 | `contact.links` |
+| Kontakt | ~~Profil-Links~~ (entfallen, Schritt 48) | 14 (entfällt) | — |
 | Rechtliches | ~~Impressumsangaben nach § 5 DDG und § 18 Abs. 2 MStV~~ (gesetzt 2026-11-15: Name und Wohnanschrift; keine Telefonnummer veröffentlicht, zweiter Kontaktweg als Satz „Telefonnummer auf Anfrage per E-Mail“) | 15 (erledigt), 16 (entschieden); offen dazu 19 (§ 18-Abschnitt, keine Register-Lücke) | `legal.ts` `name`/`street`/`city`, § 18-Abschnitt |
 | Rechtliches | Datenschutzerklärung: offen nur die Freigabe; E-Mail-Anbieter und Aufsichtsbehörde abgeleitet (2026-11-15) | 23 (dazu 20, 21, 22); 17 und 18 erledigt | `legal.ts` (Übermittlung USA); NEL ggf. `public/_headers` |
-| Meta | Meta-Description | 3 | `site.description` |
-| Meta | Open-Graph-Bild | 24 (inkl. Alt-Text) | `public/og-image.png`, `site.meta.ogImageAlt` |
-| Meta | Favicon | 25 | `public/favicon.svg`, `site.meta.favicon` |
+| Meta | ~~Meta-Description~~ (entfallen, Schritt 48) | 3 (entfällt) | — |
+| Meta | ~~Open-Graph-Bild~~ (gesetzt, Schritt 48) | 24 (erledigt) | `public/og-image.png`, `site.meta.ogImageAlt` |
+| Meta | ~~Favicon~~ (gesetzt, Schritt 48) | 25 (erledigt) | `public/favicon.svg` |
 
 Nicht im Register, aber vor dem Go-live nötig: Gerätetest (26, Checkliste
 `docs/audit.md` „Checkliste echtes Gerät“), Stand-Datum der Datenschutzerklärung

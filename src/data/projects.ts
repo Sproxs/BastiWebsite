@@ -4,6 +4,8 @@
 // src/assets/ abgelegt, damit vor einem Klick keine Anfrage an YouTube geht
 // (CLAUDE.md "Harte Regeln"). Eine Rolle wird nicht genannt: Basti hat bei
 // allen drei Projekten alles selbst gemacht (Nutzerentscheidung 2026-11-14).
+// Ein Jahr wird ebenfalls nicht genannt (Nutzerentscheidung 2026-11-15,
+// Schritt 48; das Upload-Datum wäre nicht das Projektjahr).
 import type { ImageMetadata } from "astro";
 import posterTce from "../assets/poster-tce-saison-abschluss-2026.jpg";
 import posterBikepacking from "../assets/poster-bikepacking-bad-toelz-gardasee.jpg";
@@ -13,8 +15,6 @@ export interface Project {
   /** Optionaler Anker (HTML-id) auf dem <article> der Werkschau. */
   id?: string;
   title: string;
-  /** Als String, nicht Zahl — der Wert ist bis auf Weiteres ein Platzhalter. */
-  year: string;
   /** Statisch importiertes Poster (astro:assets). */
   poster: ImageMetadata;
   /**
@@ -31,20 +31,16 @@ export interface Project {
 export const projects: Project[] = [
   {
     title: "TCE Saison Abschluss 2026",
-    // Upload-Datum (2026-11-12) ist nicht das Projektjahr.
-    year: "TODO(content): Jahr",
     poster: posterTce,
     videoUrl: "https://www.youtube-nocookie.com/embed/GL3zLi-ONDY",
   },
   {
     title: "Bike-packing // Bad Tölz - Gradasee // 320 Km - 3067 Hm",
-    year: "TODO(content): Jahr",
     poster: posterBikepacking,
     videoUrl: "https://www.youtube-nocookie.com/embed/M9wTy4oT4EM",
   },
   {
     title: "Bier Werbung (arbeitsprobe)",
-    year: "TODO(content): Jahr",
     poster: posterBier,
     videoUrl: "https://www.youtube-nocookie.com/embed/NtF1cPAX4WY",
   },

@@ -204,8 +204,8 @@ Projekte sind Video-/Filmarbeiten. Eingebunden wird ausschließlich als **Zwei-K
 ## SEO & Metadaten
 
 - `<html lang="de">`.
-- Pro Seite: `<title>`, Meta-Description, Open-Graph-Bild (eigen gehostet, kein
-  externer Bildgenerator).
+- Pro Seite: `<title>` und Open-Graph-Bild (eigen gehostet, kein externer Bildgenerator).
+  Keine Meta-Description (Nutzerentscheidung 2026-11-15, Schritt 48).
 - Strukturierte Daten vom Typ `Person`.
 - Sitemap wird vom Astro-Build erzeugt.
 - Eine sinnvolle, lineare Überschriftenhierarchie (`h1` einmal, dann `h2` pro Sektion).

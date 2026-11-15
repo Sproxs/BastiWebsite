@@ -29,9 +29,11 @@ const DIST = join(ROOT, "dist");
 const PROJECTS_FILE = join(ROOT, "src", "data", "projects.ts");
 const VIDEO_HOSTS_FILE = join(ROOT, "src", "data", "videoHosts.json");
 
-// Generische Platzhalterdateien aus public/ (Stand 2026-10-31), erkannt am
-// SHA-256 des Inhalts. Sie bauen fehlerfrei, dürfen aber nicht live gehen
-// (CLAUDE.md "Platzhalter-Register": Open-Graph-Bild, Favicon). Textdateien
+// Die früheren generischen Platzhalterdateien aus public/ (Stand 2026-10-31),
+// erkannt am SHA-256 des Inhalts. Seit Schritt 48 liegen dort die endgültigen
+// Dateien; die alten Hashes bleiben hier, damit ein versehentliches
+// Zurücksetzen auf die Platzhalter auffällt (die neuen Dateien stehen bewusst
+// nicht in dieser Liste). Textdateien
 // werden mit LF-Zeilenenden gehasht: ein Windows-Checkout (core.autocrlf)
 // schreibt das SVG sonst mit CRLF und es würde nicht mehr erkannt.
 const PLACEHOLDER_FILES = new Map([
@@ -704,8 +706,8 @@ function stringLiterals(source) {
 /**
  * Platzhalter in den Quelldaten (src/data/*.ts, *.json): jedes String-Literal,
  * dessen Wert mit TODO(content) beginnt. Fängt auch Werte, die im Build nicht
- * erscheinen (z. B. Ortsnamen der Reisefotos, die FilmStrip als Platzhalter
- * gar nicht rendert). Kommentare sind Verweise aufs Register, kein Befund.
+ * erscheinen (z. B. ein Feld, das eine Komponente als Platzhalter gar nicht
+ * rendert). Kommentare sind Verweise aufs Register, kein Befund.
  * Gerenderte Platzhalter erscheinen zusätzlich unter "Platzhalter
  * TODO(content)" (dist/); beide Kategorien zählen also teils dasselbe.
  */

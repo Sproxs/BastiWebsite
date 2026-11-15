@@ -153,7 +153,6 @@
      entry and always less than the section rhythm. */
   --space-entry: clamp(var(--space-8), 1rem + 7.8vw, var(--space-10));
   --space-heading-after: var(--space-6);
-  --space-stack: var(--space-3); /* inside a block: title -> meta -> text */
 
   /* ---------- Shape & lines ---------- */
   --radius-none: 0;

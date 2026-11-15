@@ -22,8 +22,8 @@
  *   two neighbours are fetched right after. Until it has loaded the monitor
  *   shows the strip's own (already loaded) image of it, so it is never
  *   empty.
- * - The readout line under the strip shows the number (and the place, once
- *   real) of the frame under the mouse or with focus, else the count.
+ * - The readout line under the strip shows the number (and the place, where
+ *   known) of the frame under the mouse or with focus, else the count.
  *
  * Motion (Schritt 32), all of it off with prefers-reduced-motion: reduce
  * (checked at every use, so a change applies at once):

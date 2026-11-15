@@ -14,8 +14,8 @@
 // Hover auf dem Poster (Schritt 19/20, nur feiner Zeiger): die vier
 // Eckwinkel rücken einzeln um einen festen Abstand nach innen (translate,
 // keine Skalierung: Linien bleiben scharf, unabhängig von der Postergröße,
-// und bleiben außerhalb des Bildes), eine Messwert-Zeile („REC" plus die
-// vorhandenen Messwerte) erscheint, der Play-Knopf rückt leicht vor. Die
+// und bleiben außerhalb des Bildes), eine Messwert-Zeile („REC") erscheint,
+// der Play-Knopf rückt leicht vor. Die
 // Bewegung sitzt auf den einzelnen Ecken (.viewfinder__corner), der
 // Fokus-Moment (motion.css) auf ihrem gemeinsamen Träger und dem Rahmen, so
 // überschreibt keiner den anderen; der geschlossene Rahmen bleibt in Lage
@@ -37,13 +37,9 @@ interface Props {
   poster: ImageMetadata;
   title: string;
   videoUrl: string;
-  /** Vorhandene Messwerte (Jahr) für die Hover-Zeile; Platzhalter
-      sind bereits herausgefiltert (Werkschau.astro). */
-  readouts?: string[];
 }
 
-const { poster, title, videoUrl, readouts = [] } = Astro.props;
-const osdLine = ["REC", ...readouts].join(" · ");
+const { poster, title, videoUrl } = Astro.props;
 // Hint text and privacy link depend on the provider of the embed URL
 // (src/data/videoNotice.ts). The link sits outside the trigger button, so
 // following it never starts the player.
@@ -83,12 +79,12 @@ const fallback = isEmbeddable(videoUrl)
       <span class="video-embed__play glass-medium" aria-hidden="true"></span>
       <span class="video-embed__osd readout glass-medium" aria-hidden="true">
         <span class="rec-dot"></span>
-        {osdLine}
+        REC
       </span>
     </button>
     <Viewfinder focus />
   </div>
-  <!-- Caption (title, readout) directly under the poster, before the hint. -->
+  <!-- Caption (title) directly under the poster, before the hint. -->
   <slot />
   <div class="video-embed__hint">
     <p>{notice.text}</p>

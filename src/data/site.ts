@@ -1,18 +1,16 @@
-// TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Identität".
-// Nichts hier wurde erfunden: gesetzt sind nur gelieferte bzw. entschiedene
-// Werte (Name, Claim, Domain); alles Übrige ist ein markierter Platzhalter, bis der
-// echte Inhalt feststeht.
+// Identität und Metadaten der Seite (CLAUDE.md "Platzhalter-Register",
+// Bereich "Identität" und "Meta"). Nichts hier wurde erfunden: gesetzt sind
+// nur gelieferte bzw. entschiedene Werte (Name, Claim, Domain). Eine
+// Meta-Description gibt es nicht (Nutzerentscheidung 2026-11-15, Schritt 48).
 
 export interface SiteMeta {
   /**
    * Pfad zum Open-Graph-Bild in public/ (absolute URL entsteht aus Astro.site).
-   * Aktuell liegt dort eine generische Platzhaltergrafik.
+   * Typografisch aus dem Namen erzeugt (docs/deploy.md "Vorschaubild").
    */
   ogImage: string;
   /** Alternativtext des Open-Graph-Bildes (og:image:alt). */
   ogImageAlt: string;
-  /** Pfad zum Favicon. Echtes Favicon ersetzt das generische Platzhalter-`public/favicon.svg` (in SiteShell verlinkt). */
-  favicon: string;
 }
 
 export interface SiteIdentity {
@@ -20,8 +18,6 @@ export interface SiteIdentity {
   name: string;
   /** Kurzer Einzeiler für den Hero (Claim). */
   claim: string;
-  /** Meta-Description für <meta>, og:description und twitter:description. */
-  description: string;
   /** Domain inkl. Protokoll, für Meta-Tags, Open-Graph-URLs, Sitemap-Basis. */
   domain: string;
   meta: SiteMeta;
@@ -54,18 +50,17 @@ function ageAtBuild(): number {
   return year - birthDate.year - (hadBirthday ? 0 : 1);
 }
 
+const name = "Sebastian Roth";
+
 export const site: SiteIdentity = {
-  name: "Sebastian Roth",
+  name,
   // Nutzerentscheidung 2026-11-15: kurz über Basti, Alter statt Geburtsdatum.
   claim: `${ageAtBuild()}, aus Bad Tölz. Auf der Suche nach einer Ausbildung im Video- und Medienbereich.`,
-  description: "TODO(content): Meta-Description (ca. 150 Zeichen)",
   domain: "https://bastiwebsite.pages.dev",
   meta: {
-    // TODO(content): echtes Open-Graph-Bild (1200×630); bis dahin generische Platzhaltergrafik.
     ogImage: "/og-image.png",
-    ogImageAlt: "TODO(content): Alternativtext des Open-Graph-Bildes",
-    favicon:
-      "TODO(content): echtes Favicon; bis dahin generisches Platzhalter-Favicon public/favicon.svg",
+    // Beschreibt public/og-image.png (Schritt 48): nur Name und Aufnahmepunkt.
+    ogImageAlt: `Schriftzug „${name}“ in Weiß auf Schwarz mit rotem Aufnahmepunkt und feinen Eckwinkeln`,
   },
 };
 

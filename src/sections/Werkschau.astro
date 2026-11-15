@@ -1,7 +1,7 @@
 ---
-// Werkschau: one work per row, poster inside the viewfinder marks, title and
-// a mono readout (year) below it. Not a card grid: works alternate
-// between a left and an offset right position on the shared 12-column grid,
+// Werkschau: one work per row, poster inside the viewfinder marks, the title
+// below it (no year or other readout, Schritt 48). Not a card grid: works
+// alternate between a left and an offset right position on the shared 12-column grid,
 // with generous space between them (this is the airy section). Alternation
 // is cyclic (odd/even), so it keeps working for the 3-6 projects the data
 // model allows (counted per <article>, so the film strip after the works
@@ -17,10 +17,6 @@ import { projects } from "../data/projects";
 import VideoEmbed from "../components/VideoEmbed.astro";
 import FilmStrip from "../components/FilmStrip.astro";
 import { sections } from "../data/sections";
-
-// Measured values for the poster hover line (VideoEmbed): only real values,
-// a TODO(content) placeholder is left out rather than shown or invented.
-const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 ---
 
 <section
@@ -38,12 +34,8 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
           poster={project.poster}
           title={project.title}
           videoUrl={project.videoUrl}
-          readouts={[project.year].filter((value) => !isPlaceholder(value))}
         >
-          <div class="work__caption">
-            <h3 class="work__title">{project.title}</h3>
-            <p class="work__meta readout">{project.year}</p>
-          </div>
+          <h3 class="work__title">{project.title}</h3>
         </VideoEmbed>
       </article>
     ))}
@@ -83,12 +75,6 @@ const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
   /* The offset: every second work moves to the right edge. */
   .work:nth-of-type(even) {
     grid-column: 5 / -1;
-  }
-
-  .work__caption {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-stack);
   }
 
   /* Breakpoint literal: CSS does not allow custom properties in @media

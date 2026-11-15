@@ -1,17 +1,15 @@
 ---
 // Kontakt: links only, no form and no form service (docs/TASKS.md Schritt
-// 09). The heading sits on the left edge, the mail line and the profile links
-// are offset to the right half of the grid (the last deliberate shift of the
-// page). The mail address is the primary action: rec dot plus accent, like
-// the contact in the hero.
+// 09). The heading sits on the left edge, the mail line is offset to the
+// right half of the grid (the last deliberate shift of the page). The mail
+// address is the only contact route (no profile links, Schritt 48) and the
+// primary action: rec dot plus accent, like the contact in the hero.
 //
-// Placeholders are NOT rendered as links: `href="TODO(content): …"` would be
-// a relative URL and lead to a 404 on the own domain; `mailto:TODO(content):
-// …` would be a broken mailto. The placeholder text appears as plain text
+// A placeholder address is NOT rendered as a link: `mailto:TODO(content): …`
+// would be a broken mailto. The placeholder text appears as plain text
 // instead, the same line as the video embed in Schritt 07 (see
 // docs/progress.md "Autonome Entscheidungen").
 import { contact } from "../data/contact";
-import { isHttpsUrl } from "../data/site";
 import { sections } from "../data/sections";
 
 const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
@@ -23,9 +21,6 @@ const emailIsUsable =
 const at = contact.email.lastIndexOf("@");
 const mailUser = contact.email.slice(0, at + 1);
 const mailHost = contact.email.slice(at + 1);
-
-// Same validation as sameAs in the Person JSON-LD (see site.ts).
-const linkIsUsable = isHttpsUrl;
 ---
 
 <section
@@ -58,31 +53,6 @@ const linkIsUsable = isHttpsUrl;
         </span>
       )}
     </p>
-
-    <ul class="contact__links" role="list">
-      {contact.links.map((link) => (
-        <li class="contact__link-item">
-          {linkIsUsable(link.url) ? (
-            <a
-              class="contact__link"
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {link.label}
-              <span class="contact__external" aria-hidden="true">
-                ↗
-              </span>
-              <span class="contact__sr-only">(öffnet neuen Tab)</span>
-            </a>
-          ) : (
-            <span class="contact__link contact__link--placeholder">
-              {link.label} — {link.url}
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
   </div>
 </section>
 
@@ -102,7 +72,6 @@ const linkIsUsable = isHttpsUrl;
     grid-column: 5 / -1;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
     min-width: 0;
   }
 
@@ -126,51 +95,6 @@ const linkIsUsable = isHttpsUrl;
 
   .contact__email--placeholder {
     color: var(--color-ink);
-  }
-
-  /* One group: the touch targets stack directly (each already 44px high),
-     the gap to the mail line above (--space-6) stays larger. */
-  .contact__links {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin: 0;
-    padding: 0;
-  }
-
-  .contact__link-item {
-    min-width: 0;
-  }
-
-  .contact__link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--touch-target-min);
-    min-width: var(--touch-target-min);
-    max-width: 100%;
-    color: var(--color-ink);
-  }
-
-  /* External links show only "↗" (decorative, muted); the new-tab hint stays
-     in the accessible name as visually hidden text (docs/TASKS.md Schritt 18). */
-  .contact__external {
-    color: var(--color-muted);
-  }
-
-  .contact__sr-only {
-    position: absolute;
-    inline-size: var(--line-hair);
-    block-size: var(--line-hair);
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .contact__link--placeholder {
-    /* Placeholders are not links and must not look like one. */
-    text-decoration: none;
   }
 
   /* Breakpoint literal: CSS does not allow custom properties in @media

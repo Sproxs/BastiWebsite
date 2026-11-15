@@ -190,8 +190,9 @@ kein Fehler.
    fällt `resolveSite` auf `https://example.invalid` zurück. Welche Felder in `site.ts`
    und den übrigen `src/data`-Dateien noch Platzhalter sind, meldet der Release-Wächter
    (Punkt 3); hier steht bewusst keine Ist-Liste, weil sie mit jedem Inhalt veraltet.
-2. `public/og-image.png` und `public/favicon.svg` durch echte Dateien ersetzen
-   (aktuell generische Platzhalter).
+2. `public/og-image.png` und `public/favicon.svg` sind seit Schritt 48 endgültig (siehe
+   „Vorschaubild und Favicon“ unten). Nur nach einer Namensänderung das Vorschaubild neu
+   erzeugen.
 3. Release-Wächter laufen lassen (baut selbst neu und prüft dann `dist/`):
 
    ```
@@ -207,8 +208,8 @@ kein Fehler.
    - tote interne Verweise (`href`, `src`, `srcset`, `poster`, `og:image`/`og:url`,
      `url()` in CSS) einschließlich fehlender Anker, und `mailto:` ohne gültige Adresse;
    - fehlendes `og:image` oder `<link rel="icon">` je Seite, ein OG-Bild, das nicht
-     1200×630 groß ist, und die generischen Platzhalterdateien `og-image.png` und
-     `favicon.svg` aus `public/` (am Inhalt erkannt);
+     1200×630 groß ist, und die früheren generischen Platzhalterdateien `og-image.png`
+     und `favicon.svg` (am Inhalt erkannt, falls sie versehentlich zurückkehren);
    - Ressourcen, die vor jeder Interaktion von einem fremden Host laden (`<script src>`,
      ladende `<link>`-Arten, `<img>`, `<iframe>`, Medien, CSS-`url()`). Nicht gemeldet
      werden gewöhnliche Links `<a href>`, `data-*`-Attribute (die Embed-URL lädt erst
@@ -219,8 +220,8 @@ kein Fehler.
      oder die Fehlerseite enthalten.
    - unter „Platzhalter in Quelldaten (src/data, gerendert oder nicht)“ jedes String-Literal in
      `src/data/*.ts` und `src/data/*.json`, dessen Wert mit `TODO(content)` beginnt, mit
-     Datei, Zeile und Wert, auch wenn es im Build nicht erscheint (z. B. die Ortsnamen der
-     Reisefotos, die der Filmstreifen als Platzhalter gar nicht rendert). Kommentare
+     Datei, Zeile und Wert, auch wenn es im Build nicht erscheint (z. B. ein Feld, das
+     eine Komponente als Platzhalter gar nicht rendert). Kommentare
      (`// TODO(content): …`, auch JSDoc mit Beispielwerten) sind Verweise aufs Register
      und kein Befund; ebenso der Marker als Argument einer Prüfung wie
      `value.startsWith("TODO(content)")`. Ein Wert, der als Konstante mehrfach benutzt
@@ -237,8 +238,8 @@ kein Fehler.
    noch Platzhalter offen sind, erscheinen sie typischerweise in den Kategorien
    „Platzhalter in Quelldaten“, „Platzhalter TODO(content)“ und „OG-Bild/Favicon“
    (generische Platzhalterdateien); andere Kategorien deuten auf einen Fehler im Code.
-   Momentaufnahme nur zur Orientierung, Stand nach `07b4ff6` (2026-11-15): Exit 1, nur
-   diese drei Kategorien.
+   Momentaufnahme nur zur Orientierung, Stand nach Schritt 48 (2026-11-15): Exit 0, keine
+   Befunde (die restlichen Platzhalter sind entfallen bzw. gesetzt).
 
    **Nicht vom Wächter erfasst** — bleibt auch bei 0 Befunden offen und ist vor dem
    Go-live einzeln abzuhaken:
@@ -266,6 +267,39 @@ kein Fehler.
    Fehlermeldung statt des Videos. Die Angabe „Speziell für Kinder“ muss zum Inhalt
    passen (bei diesen drei Videos: nein); für Kinder-Videos schränkt YouTube den
    eingebetteten Player ein. Danach auf der Live-Seite jedes Poster einmal anklicken.
+
+## Vorschaubild und Favicon
+
+Beide sind seit Schritt 48 endgültig und aus dem Design-System „Sucher“ gestaltet.
+
+- `public/favicon.svg`: der rote Aufnahmepunkt auf transparentem Grund, von Hand
+  geschrieben. Die Farbe wechselt per `prefers-color-scheme` zwischen den beiden
+  Akzentwerten aus `src/styles/tokens.css` (`--light-accent` / `--dark-accent`), damit er
+  auf hellem und dunklem Browser-Tab gleich gut steht. Ändert sich der Akzent in
+  `tokens.css`, hier beide Werte nachziehen.
+- `public/og-image.png` (1200×630): der Name aus `site.name` in Hanken Grotesk 800 oben
+  links, darunter frei, unten rechts der rote Aufnahmepunkt, an den vier Ecken
+  Haarlinien-Eckwinkel; Farben des dunklen Themes (Monitor-Schwarz, Tinte, Linie, Akzent).
+  Der Alternativtext steht in `site.meta.ogImageAlt` und nennt den Namen aus `site.name`.
+
+**Vorschaubild neu erzeugen** (nur nötig, wenn sich der Name ändert): Das Bild wurde
+einmalig per Skript erzeugt, das bewusst nicht im Repo liegt (keine zusätzliche
+Abhängigkeit). Vorgehen, ohne neue Abhängigkeit im Projekt:
+
+1. Außerhalb des Repos eine HTML-Datei von 1200×630 px anlegen, die
+   `src/fonts/hanken-grotesk-variable.woff2` per `@font-face` (als `file://`-URL) einbindet.
+   Inhalt: Hintergrund `--dark-bg`; Name in Gewicht 800, etwa 172 px, Zeilenhöhe 0,92,
+   Laufweite −0,035 em, Farbe `--dark-ink`, oben links (Abstand 92 px oben, 96 px links,
+   Breite 880 px, bricht bei Bedarf um); Aufnahmepunkt 44 px, `--dark-accent`, 104 px von
+   rechts und unten; vier Eckwinkel mit 56 px Schenkellänge und 2 px Linie in `--dark-line`,
+   40 px vom Rand. Werte aus `src/styles/tokens.css` übernehmen.
+2. Die Datei als `file://`-Seite (nicht per `setContent`, sonst lädt die Schrift nicht) in
+   einem Headless-Browser öffnen, z. B. Playwright in einem eigenen Ordner außerhalb des
+   Repos; auf `document.fonts.ready` warten und prüfen, dass die Schrift geladen ist.
+3. Screenshot mit Viewport 1200×630 und `deviceScaleFactor` 1 als PNG nach
+   `public/og-image.png` schreiben, das Bild ansehen.
+4. `npm run verify:release` prüft danach Größe (1200×630) und dass es nicht die frühere
+   Platzhalterdatei ist.
 
 ## Allgemeine Empfehlungen zum Hoster
 

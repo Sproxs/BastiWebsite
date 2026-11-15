@@ -8,8 +8,9 @@
 // erkennbaren Personen ist auf Nutzerentscheidung 2026-11-14 drin; Polaroid-
 // Rand bei Foto 09 abgeschnitten). Format im Streifen 3:2: andere Formate
 // werden per `object-fit: cover` beschnitten, `focus` wählt den Ausschnitt.
-// Orte, wo sie erkennbar oder (auf Nutzerwunsch) vermutet sind; sonst
-// TODO(content): Ort. Alt-Texte beschreiben, was auf dem Bild zu sehen ist.
+// Orte, wo sie erkennbar oder (auf Nutzerwunsch) vermutet sind; Foto 05–10
+// haben keinen Ort (Nutzerentscheidung 2026-11-15, Schritt 48: es kommt keiner
+// mehr), das Feld fehlt dort. Alt-Texte beschreiben, was auf dem Bild zu sehen ist.
 import type { ImageMetadata } from "astro";
 import zuckerhut from "../assets/gallery/01-zuckerhut.jpg";
 import corcovadoBlick from "../assets/gallery/02-corcovado-blick.jpg";
@@ -25,9 +26,9 @@ import sonnenuntergangStrand from "../assets/gallery/10-sonnenuntergang-strand.j
 export interface GalleryPhoto {
   /** Statischer Import aus src/assets/gallery/. */
   image: ImageMetadata;
-  /** Ortsname, sonst "TODO(content): Ort". */
-  place: string;
-  /** Alt-Text, sonst "TODO(content): Alt-Text". */
+  /** Ortsname; fehlt, wenn der Ort nicht bekannt ist. */
+  place?: string;
+  /** Alt-Text: was auf dem Bild zu sehen ist. */
   alt: string;
   /** Optional, wird zu object-position (z. B. "50% 30%"). */
   focus?: string;
@@ -36,8 +37,6 @@ export interface GalleryPhoto {
 export interface Gallery {
   photos: GalleryPhoto[];
 }
-
-const unknownPlace = "TODO(content): Ort";
 
 export const gallery: Gallery = {
   photos: [
@@ -68,35 +67,29 @@ export const gallery: Gallery = {
     },
     {
       image: mate,
-      place: unknownPlace,
       alt: "Zwei junge Männer unter einem Glasdach: einer gießt aus einer Thermoskanne Wasser nach, der andere trinkt Mate mit einem Metallstrohhalm",
       focus: "50% 45%",
     },
     {
       image: strandBaum,
-      place: unknownPlace,
       alt: "Drei junge Männer von hinten, im Schatten eines Baumes am Sandstrand mit Blick aufs Meer",
       focus: "50% 58%",
     },
     {
       image: kuesteWolken,
-      place: unknownPlace,
       alt: "Breiter Sandstrand vor bewaldeten Bergen unter großen Wolken",
       focus: "50% 70%",
     },
     {
       image: buchtDaemmerung,
-      place: unknownPlace,
       alt: "Ruhige Bucht in der Dämmerung mit bewaldeten Inseln und Bergen im Dunst",
     },
     {
       image: sonnenuntergangInsel,
-      place: unknownPlace,
       alt: "Menschen als Silhouetten am Strand vor einer Insel im orangen Abendhimmel",
     },
     {
       image: sonnenuntergangStrand,
-      place: unknownPlace,
       alt: "Viele Menschen und Strandstühle am Meer im Gegenlicht der untergehenden Sonne",
       focus: "50% 60%",
     },

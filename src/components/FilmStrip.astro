@@ -23,7 +23,7 @@
 //
 // Every frame links to its large version (own domain, astro:assets), so a
 // click opens the image file without JS. Accessible name "Bild n von N
-// vergrößern", plus ": Ort" once the place is real (never a TODO(content)).
+// vergrößern", plus ": Ort" for a photo with a known place (gallery.ts).
 // Frame numbers and the readout line are aria-hidden: the names carry it.
 // Keyboard focus: the focus ring plus the viewfinder's corner marks; the
 // numbers keep --film-mark-clear from every frame, so neither touches them.
@@ -33,7 +33,7 @@
 // With JS (src/scripts/film.ts, Schritt 31) a click opens the large view
 // instead (PhotoMonitor.astro, rendered once here), and while a frame is
 // hovered or focused the readout line shows its number (mono) and its place
-// (plain text, only once it is real: data-place on the link), else the count.
+// (plain text, only where it is known: data-place on the link), else the count.
 // Number and hint share one line: while a place is shown the hint makes room
 // for it, so the line never wraps and nothing below it moves.
 //
@@ -69,7 +69,6 @@ const perStrip = (max: number): number =>
 const colsWide = perStrip(MAX_WIDE);
 const colsMid = perStrip(MAX_MID);
 
-const isPlaceholder = (value: string) => value.startsWith("TODO(content)");
 const pad = (value: number) => String(value).padStart(2, "0");
 
 // Place of frame `index` in a cut of `cols` frames per strip: its column,
@@ -104,7 +103,7 @@ const frames = await Promise.all(
   photos.map(async (photo, index) => {
     const large = await getImage({ src: photo.image, width: LARGE_WIDTH });
     const name = `Bild ${index + 1} von ${total} vergrößern`;
-    const place = isPlaceholder(photo.place) ? undefined : photo.place;
+    const { place } = photo;
     return {
       photo,
       href: large.src,

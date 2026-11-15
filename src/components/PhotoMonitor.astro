@@ -32,7 +32,8 @@
 // without JS (lazy loading is off then, a hidden <img> would load at once).
 // The mini film uses the strip's own image set: the same widths as
 // FilmStrip.astro, so the build emits the same files and no second set. Its
-// images are lazy inside a closed dialog, so they load only once it opens. The place line is rendered only when at least one photo has a real
+// images are lazy inside a closed dialog, so they load only once it opens.
+// The place line is rendered only when at least one photo has a known
 // place, and then keeps its height for every photo, so the photo does not
 // jump while stepping through.
 import type { ImageMetadata } from "astro";
@@ -43,7 +44,7 @@ interface Props {
   photos: { image: ImageMetadata; alt: string; focus?: string }[];
   /** The widths of the strip's own srcset (FilmStrip.astro). */
   widths: number[];
-  /** Whether any photo has a real place (not a TODO(content)). */
+  /** Whether any photo has a known place (gallery.ts). */
   hasPlaces: boolean;
 }
 

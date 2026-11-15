@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 41 fertig)
+Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 42 fertig)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -57,7 +57,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. 38–40 fertig und live auf https://bastiwebsite.pages.dev. Schritt 41 fertig (Beispielimpressum § 5 DDG/§ 18 MStV, Datenschutz-Entwurf mit 12 Abschnitten, präziser Video-Hinweis `src/data/videoNotice.ts`; Entwurf, von Basti freizugeben). **Als Nächstes Schritt 42 — Release-Wächter-Skript.** Danach (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte von Basti). Nutzerentscheidungen dazu siehe „Offene Entscheidungen des Nutzers“ (Domain, 404-Seite, CSP, NEL, Video-Hinweis entschieden; offen nur Wohn- vs. c/o-Anschrift für Basti).
+Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. 38–40 fertig und live auf https://bastiwebsite.pages.dev. Schritt 41 fertig (Beispielimpressum § 5 DDG/§ 18 MStV, Datenschutz-Entwurf mit 12 Abschnitten, präziser Video-Hinweis `src/data/videoNotice.ts`; Entwurf, von Basti freizugeben). Schritt 42 fertig (`npm run verify:release`: Exit 1, solange Platzhalter/Platzhalterdateien/tote Links/fremde Hosts/ungültige Video-URLs im Build stecken; im jetzigen Stand 72 Befunde = Inhalte von Basti + Favicon/OG-Bild). **Als Nächstes Schritt 43 — Fragebogen an Basti.** Danach (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte von Basti). Nutzerentscheidungen dazu siehe „Offene Entscheidungen des Nutzers“ (Domain, 404-Seite, CSP, NEL, Video-Hinweis entschieden; offen nur Wohn- vs. c/o-Anschrift für Basti).
 
 ## Abgeschlossene Schritte
 
@@ -104,6 +104,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 | 39 — Versandfest II: Cross-Browser & Mobil | 2026-11-14 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 39“ |
 | 40 — Versandfest III: Hosting-Härtung | 2026-11-14 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 40“ |
 | 41 — Versandfest IV: Rechtstexte (Entwurf) | 2026-11-15 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 41“ |
+| 42 — Versandfest V: Release-Wächter | 2026-11-15 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 42“ |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -385,6 +386,10 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 42 (2026-11-15):** `scripts/verify-release.mjs` (nur `node:`-Module; `--no-build` prüft vorhandenes `dist/`). Video-Allowlist an EINER Stelle: `src/data/videoHosts.json` (VideoEmbed, CSP `frame-src`, Skript); neuer Player-Host zusätzlich in die Permissions-Policy in `public/_headers`. Client-Skripte dürfen kein `"TODO(content)"`-Literal enthalten (sonst schlägt der Wächter dauerhaft an) — Platzhalter-Erkennung gehört in die Frontmatter. Der Wächter erkennt die generischen `public/og-image.png`/`favicon.svg` am SHA-256 (Textdateien mit LF gehasht, wegen autocrlf); neuer Platzhalter → Hash im Skript anpassen. `npm audit`: 0 Befunde (2026-11-15).
+- Exit-Code nie über eine Pipe (`… | tail`) lesen — das ist der von `tail`.
+- Doku-Update, Gates und Commit nie mit `;` verketten: Schlägt das Doku-Skript fehl, laufen Commit und Push trotzdem (Schritt 42: `progress.md` musste nachgereicht werden). Commit/Push nur mit `&&` hinter erfolgreichen Gates.
+
 - **Schritt 41 — Rechtstexte-Entwurf (2026-11-14), Quellen** (Kopfkommentar `src/data/legal.ts` verweist hierher; keine Rechtsberatung, Freigabe durch Basti):
   - § 5 DDG: https://www.gesetze-im-internet.de/ddg/__5.html — DDG seit 14.05.2024, TMG aufgehoben: https://www.gesetze-im-internet.de/ddg/BJNR0950B0024.html, https://ihk-bonn.de/recht-und-steuern/recht/aktuelles/das-digitale-dienste-gesetz-ersetzt-das-telemediengesetz
   - § 25 TDDDG: https://www.gesetze-im-internet.de/ttdsg/__25.html — § 18 Abs. 2 MStV: https://www.gesetze-bayern.de/Content/Document/MStV-18
@@ -519,6 +524,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-15 — Schritt 42: **BESTANDEN** (1. Prüfrunde). Prüfer: Ist-Lauf Exit 1 (72 Befunde), eigene fiktive Testwerte Exit 0, Negativtests (tote Links/Anker, fremde Script/Stylesheet/Bild/url(), mailto-Platzhalter, OG-Größe, fehlendes og:image/icon, Watch-Link) alle gemeldet; frischer Klon `npm ci`/Build/Wächter ok; CSP gegenüber HEAD bis auf einen erwarteten Script-Hash identisch; Zwei-Klick-Embed und Fallback-Meldungen unverändert. Hinweis: veralteter Kommentar in `videoNotice.ts` danach korrigiert.
 
 2026-11-15 — Schritt 41: **BESTANDEN** (4. Prüfrunde, nach Abbruch am Nutzungslimit fortgesetzt). Runde 4 ohne Befund: Satz-für-Satz-Abgleich mit Live-Headern (HSTS, Cache-Control, NEL), W3C NEL/Reporting, Code; Playwright 3 Engines × 360/1440 × hell/dunkel; Speicherprüfung (nur `theme` nach Klick, Verlaufseintrag nach Foto-Öffnen, keine Cookies). Verlauf: Runde 1 nicht bestanden: NEL-Speicherung ohne § 25-Grundlage, Berichtsfelder unvollständig → Nutzerentscheidung (NEL behalten und begründen, Video-Hinweis präzisieren). Runde 2: User-Agent fehlte in NEL-Feldern, „nur zwei Empfänger“ widersprach E-Mail-Anbieter, veraltete Notiz. Runde 3: „ohne Klick nur zweierlei abgelegt“ ließ HSTS (eigener Header, 1 Jahr) und Browser-Cache aus; NEL-Auslöser zu eng („Netzwerk- oder Serverfehler“ statt auch 4xx/5xx-Antworten, `failure_fraction` Standard 1.0); `progress.md` veraltet. Technisch in allen Runden ohne Befund (3 Engines, 0 externe Requests vor Klick).
 

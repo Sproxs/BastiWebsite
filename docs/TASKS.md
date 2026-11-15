@@ -1805,7 +1805,7 @@ Freigabe Datenschutz-Entwurf, Impressum mit Wohnadresse oder c/o-Service).
 
 **Gate:** Jeder Registereintrag hat eine Frage.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-15, 2. Prüfrunde), Commit siehe Git-Log ("Step 43")
 
 ## 44 — Go-live
 

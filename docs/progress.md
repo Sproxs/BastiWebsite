@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 42 fertig; Schritt 45 „reine Projektschau“ fertig und in master gemergt)
+Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 43 fertig; pausiert für parallele Inhaltspflege)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -58,7 +58,7 @@ Wert in `tokens.css` nachschärfen.
 
 ## Nächster Schritt
 
-Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. 38–40 fertig und live auf https://bastiwebsite.pages.dev. Schritt 41 fertig (Beispielimpressum § 5 DDG/§ 18 MStV, Datenschutz-Entwurf mit 12 Abschnitten, präziser Video-Hinweis `src/data/videoNotice.ts`; Entwurf, von Basti freizugeben). Schritt 42 fertig (`npm run verify:release`: Exit 1, solange Platzhalter/Platzhalterdateien/tote Links/fremde Hosts/ungültige Video-URLs im Build stecken; im jetzigen Stand 72 Befunde = Inhalte von Basti + Favicon/OG-Bild). **Als Nächstes Schritt 43 — Fragebogen an Basti.** Danach (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte von Basti). Nutzerentscheidungen dazu siehe „Offene Entscheidungen des Nutzers“ (Domain, 404-Seite, CSP, NEL, Video-Hinweis entschieden; offen nur Wohn- vs. c/o-Anschrift für Basti).
+Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in `docs/TASKS.md`. 38–40 fertig und live auf https://bastiwebsite.pages.dev. Schritt 41 fertig (Beispielimpressum § 5 DDG/§ 18 MStV, Datenschutz-Entwurf mit 12 Abschnitten, präziser Video-Hinweis `src/data/videoNotice.ts`; Entwurf, von Basti freizugeben). Schritt 42 fertig (`npm run verify:release`: Exit 1, solange Platzhalter/Platzhalterdateien/tote Links/fremde Hosts/ungültige Video-URLs im Build stecken; im jetzigen Stand 72 Befunde = Inhalte von Basti + Favicon/OG-Bild). Schritt 43 fertig (`docs/content-request.md`, 26 Fragen; Abgleichstabelle am Ende vor Versand an Basti entfernen). Seit 2026-11-15 pflegt eine parallele Sitzung („reduce-page-to-project-showcase“) Bastis echte Angaben in `src/data/site.ts`, `legal.ts`, `contact.ts` und die Register-Zeilen in `CLAUDE.md` ein (Name, Wohnanschrift, E-Mail; kein Telefon, kein Geburtsdatum) und committet sie selbst — diese Sitzung pausiert bis dahin (Nutzerentscheidung). Teilweise sind Fragen des Fragebogens damit schon beantwortet; vor dem Versand an Basti abgleichen. Das teilbare Claude-Dokument zum Fragebogen (Nutzerwunsch „beides“) ist noch nicht angelegt. **Als Nächstes Schritt 44 — Go-live**, nach Abschluss der parallelen Sitzung: deren Änderungen unabhängig prüfen. Danach (Release-Wächter-Skript), 43 (Fragebogen an Basti), 44 (Go-live, blockiert durch Inhalte von Basti). Nutzerentscheidungen dazu siehe „Offene Entscheidungen des Nutzers“ (Domain, 404-Seite, CSP, NEL, Video-Hinweis entschieden; offen nur Wohn- vs. c/o-Anschrift für Basti).
 
 ## Abgeschlossene Schritte
 
@@ -107,6 +107,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 | 41 — Versandfest IV: Rechtstexte (Entwurf) | 2026-11-15 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 41“ |
 | 42 — Versandfest V: Release-Wächter | 2026-11-15 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 42“ |
 | 45 — Reine Projektschau (Lebenslauf/Über mich entfernt) | 2026-11-15 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 45“ |
+| 43 — Versandfest VI: Inhaltsabfrage an Basti | 2026-11-15 | Bestanden (2. Prüfrunde) | siehe Git-Log „Step 43“ |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -399,6 +400,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
   - Cloudflare: https://www.cloudflare.com/privacypolicy/, https://www.cloudflare.com/trust-hub/gdpr/, https://www.cloudflare.com/dpa — NEL: https://developers.cloudflare.com/network-error-logging/ — Pages-Header: https://developers.cloudflare.com/pages/configuration/headers/
   - DPF-Beschluss bestätigt (EuG T-553/23, 03.09.2025): https://www.wsgr.com/en/insights/eu-court-upholds-the-validity-of-the-eu-us-data-privacy-framework.html — DPF-Liste (Cloudflare, Google) noch selbst prüfen: https://www.dataprivacyframework.gov/list
   - YouTube erweiterter Datenschutzmodus: https://support.google.com/youtube/answer/171780 (setzt trotzdem Speicher, daher „kann … speichern“).
+- **Telefon im Impressum (2026-11-15):** Nutzerentscheidung „bewusst so lassen“: keine Telefonnummer. Hinweis aus Abnahme Schritt 43: Nach EuGH C-298/07 reicht die E-Mail allein grundsätzlich nicht, nötig ist ein zweiter schneller Kontaktweg (muss kein Telefon sein); die Seite hat kein Formular. Der Kommentar in `src/data/legal.ts` („Telefon ist nicht Pflicht (EuGH C-298/07)“) gibt das Urteil verkürzt wieder — bei nächster Bearbeitung der Datei sachlich korrigieren (stammt aus der parallelen Sitzung, daher hier nicht angefasst).
 - Offen für Basti aus Schritt 41: Entwurf freigeben; Wohn- oder c/o-Anschrift; § 18 MStV evtl. entbehrlich (Bewerbungsmappe nicht journalistisch-redaktionell); DPF-Liste prüfen; DPA fürs Cloudflare-Konto; NEL-Entscheidung des Nutzers (behalten, § 25 Abs. 2 Nr. 2 TDDDG) mittragen — Alternative wäre `! Nel`/`! Report-To` in `_headers` (ungetestet); Stand-Datum vor Go-live. (Video-Poster-Hinweis ist erledigt: `src/data/videoNotice.ts`, nennt YouTube/Google, USA, Speicherung, Link `/datenschutz/#videos-youtube`.)
 - Branch-Wechsel mit `core.autocrlf=true` checkt Dateien mit CRLF aus → `prettier --check` rot. Vor dem Gate `sed -i 's/\r$//'` auf betroffene Dateien (Inhalt in Git unverändert).
 
@@ -527,6 +529,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-15 — Schritt 43: **BESTANDEN** (2. Prüfrunde). Runde 1: Alt-Texte nicht wörtlich, „Speziell für Kinder“ als Pflicht mit unbelegter Fehlermeldungs-Begründung, Telefon fälschlich „nicht vorgeschrieben“ (EuGH C-298/07), Impressumspflicht zu pauschal, DPF als „Abkommen“. Runde 2 ohne Befund: 10/10 Alt-Texte zeichengenau, alle offenen Register-Einträge mit Frage, Rechtsaussagen vorsichtig, URLs erreichbar. Geprüft gegen HEAD (parallele Inhaltsänderungen ausgeklammert).
 
 2026-11-15 — Schritt 45: **BESTANDEN** (1. Prüfrunde, ohne Befund). Build/astro check sauber, Grep-Gate 0 Treffer, `dist/index.html` mit 1 h1, h2 nur Werkschau/Kontakt, 2 Nav-Links; Playwright 320/360/768/1024/1440 × hell/dunkel: kein horizontaler Scroll, keine Konsolenmeldungen, Header 61 px einzeilig, nur Requests an localhost.
 

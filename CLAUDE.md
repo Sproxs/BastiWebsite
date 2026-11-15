@@ -53,9 +53,9 @@ src/
     index.astro          # einzige Seite; Impressum/Datenschutz als eigene Routen
     impressum.astro
     datenschutz.astro
-  sections/               # je eine Datei pro Seitenabschnitt (Hero, UeberMich, ...)
+  sections/               # je eine Datei pro Seitenabschnitt (Hero, Werkschau, Kontakt)
   components/             # wiederverwendbare Bausteine (Card, ThemeToggle, VideoEmbed, ...)
-  data/                   # alle Inhalte: Projekte, Timeline, Kontakt-Links, Texte
+  data/                   # alle Inhalte: Projekte, Reisefotos, Kontakt-Links, Texte
   assets/                 # Bilddateien für astro:assets (Image/getImage) — nie public/
   styles/
     tokens.css            # alle Design-Variablen (Farbe, Abstand, Typografie, Motion)
@@ -141,8 +141,9 @@ Konkretisierung für dieses Projekt:
 - **Raster:** jeder Abstand ein Vielfaches von 4 px (`--space-*`). Gemeinsames
   12-Spalten-Raster, ruhig gebrochen: wenige bewusste Versatzbewegungen (Hero-Claim,
   Werkschau, Kontakt) statt in jeder Sektion. Gemeinsamer Grundtakt `--space-section`,
-  Dichte variiert bewusst (luftige Werkschau, dichter Lebenslauf). Kein Abschnitt sieht
-  aus wie der vorherige nur mit anderem Text.
+  Dichte variiert bewusst (luftige Werkschau; der dichte Lebenslauf als Gegenpol entfiel
+  mit Schritt 45, die Seite ist eine reine Projektschau: Hero → Werkschau → Kontakt).
+  Kein Abschnitt sieht aus wie der vorherige nur mit anderem Text.
 - **Hierarchie:** `h2` (`--font-size-heading`) ist größer als jeder Text ihrer Sektion.
   Keine Abschnittsnummern, keine Kicker über Überschriften.
 
@@ -470,10 +471,10 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Identität | Claim/Einzeiler für den Hero | Hero |
 | Identität | ~~Domain~~ — gesetzt: `https://bastiwebsite.pages.dev` (keine gekaufte Domain, Nutzerentscheidung 2026-11-14) | Meta-Tags, Open-Graph-URLs, Sitemap-Basis |
 | Design | ~~Konkrete Akzentfarbe~~ — entschieden: Design-System „Sucher" (Aufnahme-Rot auf Kreideweiß/Monitor-Schwarz, 2026-10-31; ersetzt „Arbeitsindigo"), siehe `PRODUCT.md` und `src/styles/tokens.css` | `tokens.css` |
-| Über mich | Biografietext | Sektion „Über mich" |
-| Über mich | Profilbild (optional) | Sektion „Über mich" |
+| Über mich | ~~Biografietext~~ — entfallen: Sektion „Über mich" gestrichen (reine Projektschau, Nutzerentscheidung 2026-11-15, Schritt 45) | — |
+| Über mich | ~~Profilbild (optional)~~ — entfallen mit der Sektion „Über mich" (Schritt 45) | — |
 | Projekte | Jahr je Projekt (Titel, Poster, Embed-URL der drei YouTube-Videos gesetzt am 2026-11-14; Rolle entfällt) | Werkschau |
-| Timeline | Stationen (Jahr, Titel, Beschreibung) | Lebenslauf/Timeline |
+| Timeline | ~~Stationen (Jahr, Titel, Beschreibung)~~ — entfallen: Sektion „Lebenslauf" gestrichen (reine Projektschau, Nutzerentscheidung 2026-11-15, Schritt 45) | — |
 | Reisefotos (Werkschau) | Ortsname für Foto 05–10 (Fotos geliefert 2026-11-14; 01–02 Rio sicher erkannt, 03 Rio und 04 Viña del Mar nur vermutet — von Basti bestätigen lassen) | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |
 | Kontakt | E-Mail-Adresse | Kontakt-Sektion, Impressum, Datenschutz (übernehmen `contact.email`) |
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |

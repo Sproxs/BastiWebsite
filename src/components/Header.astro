@@ -118,7 +118,7 @@ const {
      the glass surface itself is always there (the contrast never drops).
      The resting state is off, so wherever the light is not explicitly
      switched on the header stays flat: also on a page too short to scroll,
-     where the native scroll timeline is inactive. Native: tied to the
+     where the native scroll-driven animation is inactive. Native: tied to the
      scroll position over --glass-lit-range. Without scroll-driven
      animations the script below sets data-lit; without JS there as well,
      the header simply stays flat. */
@@ -345,24 +345,13 @@ const {
     }
 
     /* Labels flush with the page text at both ends, the free room between
-       them. */
+       them. The two labels of src/data/sections.ts fit into one row with
+       the full side padding down to 320px (measured; re-measure when they
+       change). */
     .site-nav__list {
       justify-content: space-between;
       column-gap: 0;
       margin-inline: calc(-1 * var(--space-2));
-    }
-  }
-
-  /* Smallest phones: the four labels only fit into one row with half the
-     side padding (measured at 320px for the labels in src/data/sections.ts;
-     re-measure when they change). The links stay 44px high and wide. */
-  @media (max-width: 22rem) {
-    .site-nav__link {
-      padding-inline: var(--space-1);
-    }
-
-    .site-nav__list {
-      margin-inline: calc(-1 * var(--space-1));
     }
   }
 </style>

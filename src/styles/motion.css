@@ -45,8 +45,6 @@
  * ([data-viewfinder="focus"], Viewfinder.astro). No closed frame there.
  * Section entrances:
  *   hero        scrub out: name and claim drift up and fade as they leave
- *   Über mich   rise:  the bio rises a little
- *   Lebenslauf  rule:  each row's hairline draws in, the row fades in
  *   Kontakt     slide: the mail line and links slide in from the left
  *
  * Curves and durations (tokens.css) come from the emilkowalski skills:
@@ -62,17 +60,6 @@
  */
 
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes motion-rise {
-    from {
-      opacity: var(--motion-opacity-from);
-      transform: translateY(var(--motion-distance));
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
   @keyframes motion-slide {
     from {
       opacity: var(--motion-opacity-from);
@@ -80,24 +67,6 @@
     }
     to {
       opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes motion-fade {
-    from {
-      opacity: var(--motion-opacity-from);
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes motion-draw {
-    from {
-      transform: scaleX(0);
-    }
-    to {
       transform: none;
     }
   }
@@ -339,28 +308,15 @@
 
   /* ---------- Native path: scroll-driven animations ---------- */
   @supports (animation-timeline: view()) {
-    html:not([data-motion="io"]) [data-reveal],
-    html:not([data-motion="io"]) [data-reveal="rule"] .cv__rule {
+    html:not([data-motion="io"]) [data-reveal] {
       animation-timing-function: var(--ease-out);
       animation-fill-mode: both;
       animation-timeline: view();
       animation-range: var(--motion-range-in-start) var(--motion-range-in-end);
     }
 
-    html:not([data-motion="io"]) [data-reveal="rise"] {
-      animation-name: motion-rise;
-    }
-
     html:not([data-motion="io"]) [data-reveal="slide"] {
       animation-name: motion-slide;
-    }
-
-    html:not([data-motion="io"]) [data-reveal="rule"] {
-      animation-name: motion-fade;
-    }
-
-    html:not([data-motion="io"]) [data-reveal="rule"] .cv__rule {
-      animation-name: motion-draw;
     }
 
     html:not([data-motion="io"]) [data-scrub] {
@@ -566,8 +522,7 @@
   }
 
   /* ---------- Fallback path: IntersectionObserver + scroll handler ---------- */
-  html[data-motion="io"] [data-reveal],
-  html[data-motion="io"] [data-reveal="rule"] .cv__rule {
+  html[data-motion="io"] [data-reveal] {
     transition-property: opacity, transform;
     transition-duration: var(--duration-slow);
     transition-timing-function: var(--ease-out);
@@ -586,25 +541,14 @@
     opacity: var(--motion-opacity-from);
   }
 
-  html[data-motion="io"] [data-reveal="rise"][data-reveal-state="pending"] {
-    transform: translateY(var(--motion-distance));
-  }
-
   html[data-motion="io"] [data-reveal="slide"][data-reveal-state="pending"] {
     transform: translateX(calc(-1 * var(--motion-distance)));
-  }
-
-  html[data-motion="io"]
-    [data-reveal="rule"][data-reveal-state="pending"]
-    .cv__rule {
-    transform: scaleX(0);
   }
 
   /* Jump (anchor, hash at load, back/forward; motion.ts sets data-instant
      until the next user input): skipped and target elements are in their
      final state at once. After the rules above, same specificity or more. */
   html[data-motion="io"][data-instant] [data-reveal],
-  html[data-motion="io"][data-instant] [data-reveal="rule"] .cv__rule,
   html[data-motion="io"][data-instant] [data-sharpen] {
     transition-duration: var(--duration-none);
     transition-delay: var(--duration-none);

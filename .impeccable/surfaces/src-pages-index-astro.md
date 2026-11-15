@@ -18,7 +18,7 @@ THESIS: Die Seite ist ein Kamera-Monitor, kein Showreel-Template: Präzision zei
 
 OWN-WORLD: Kreideweiß bzw. Monitor-Schwarz als Fläche, Tinte nahezu rein, ein einziges Aufnahme-Rot nur für „aktiv/aufnahmebereit“. Haarlinien-Eckwinkel statt Kästen, Radius 0. Messwerte (Jahr, Rolle, Dauer) in Mono, eine Label-Größe überall. Aktiver Zustand = durchgezogene Linie, inaktiv = Eckwinkel.
 
-STORY: Name und Rolle in Sekunden erfasst, dann drei echte Arbeiten mit Zwei-Klick-Player, darunter die Reisefotos als Filmstreifen (Beleg „war wirklich da“, ohne eigene Überschrift, ein Klick öffnet den Monitor, nie lauter als die Videos), Stationen, Kontakt. Die Lesenden glauben: sorgfältig und verlässlich. Sie schreiben eine Mail.
+STORY: Name und Rolle in Sekunden erfasst, dann drei echte Arbeiten mit Zwei-Klick-Player, darunter die Reisefotos als Filmstreifen (Beleg „war wirklich da“, ohne eigene Überschrift, ein Klick öffnet den Monitor, nie lauter als die Videos), dann Kontakt. Reine Projektschau: keine Sektionen „Über mich“ oder Lebenslauf (Nutzerentscheidung 2026-11-15). Die Lesenden glauben: sorgfältig und verlässlich. Sie schreiben eine Mail.
 
 FIRST VIEWPORT: Eckwinkel-Rahmen um den ganzen Viewport; Name in 800 links oben über die halbe Breite, Rolle in 200 darunter versetzt, Bildmitte frei; der Mail-Kontakt als einziges rotes Element unten rechts im Rahmen.
 

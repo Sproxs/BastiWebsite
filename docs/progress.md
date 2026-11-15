@@ -1,6 +1,6 @@
 # progress.md — Stand des Projekts
 
-Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 42 fertig)
+Letzte Aktualisierung: 2026-11-15 (Plan „versandfest“, Schritt 42 fertig; Schritt 45 „reine Projektschau“ fertig und in master gemergt)
 Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01–14 fertig; Schritt 15 interaktiv am 2026-10-20)
 
 ## SOFORT LESEN — Einstieg für die nächste Sitzung
@@ -11,6 +11,7 @@ Modus: Interaktiv (Autonomer Nachtlauf beendet am 2026-10-14, alle Schritte 01�
 4. **Nach einem abgebrochenen Agenten immer `git status`/`git diff` prüfen** (Agenten hinterlassen Testwerte).
 5. **Projekte eingepflegt (2026-11-14, Inhalt, kein TASKS-Schritt):** drei YouTube-Videos von Basti in `src/data/projects.ts` (Titel wörtlich von YouTube, youtube-nocookie-Embed-URLs). Poster = YouTube-Vorschaubilder, einmalig nach `src/assets/poster-*.jpg` geladen (Live-Laden von i.ytimg.com hätte die DSGVO-Regel verletzt; Bike-packing hat kein maxres-Bild, daher sddefault 640×480 auf 640×360 beschnitten, Letterbox entfernt). Feld `role` entfernt (Nutzerentscheidung: Basti hat alles selbst gemacht). Jahr bleibt `TODO(content)` (Upload-Datum 2026-11-12 ist nicht das Projektjahr). Bike-packing ist laut Nutzer NICHT der Reisevlog des Filmstreifens. Unabhängige Abnahme 2026-11-14: bestanden (ein veralteter Kommentar in VideoEmbed.astro danach korrigiert).
 6. **Video-Klick startet sofort (2026-11-14, Nutzerentscheidung):** Der YouTube-Player zeigte nach dem Poster-Klick nur erneut Vorschaubild + eigenen Play-Knopf („es passiert nichts“). Jetzt hängt `VideoEmbed.astro` beim Klick `autoplay=1` an und setzt `allow="autoplay; …"`; das Video startet direkt mit Ton. CLAUDE.md „Video-Konzept“ Punkt 4 entsprechend geändert (kein Autoplay beim Laden, Klick startet mit Ton). Ältere Einträge hier („allow ohne autoplay“, „paused=true“) sind damit überholt. Unabhängige Abnahme: bestanden.
+7. **Reine Projektschau (2026-11-15, Nutzerentscheidung, Schritt 45):** Sektionen „Lebenslauf“ und „Über mich“ ganz entfernt (nicht in den Hero gefaltet). Seite: Hero → Werkschau → Kontakt; Navigation: Werkschau · Kontakt. Gelöscht: `src/sections/Lebenslauf.astro`, `src/sections/UeberMich.astro`, `src/data/timeline.ts`, `src/data/about.ts`; Anker `#ueber-mich`/`#lebenslauf` gibt es nicht mehr. Basti muss Biografie, Profilbild und Stationen nicht mehr liefern. Umgesetzt in einem eigenen Worktree (Branch `step-45-project-showcase`), weil parallel eine andere Sitzung Schritt 42 baute; nach dessen Commit in `master` gemergt (Konflikt nur in `docs/progress.md`).
 
 ## Aktueller Stand
 
@@ -105,6 +106,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 | 40 — Versandfest III: Hosting-Härtung | 2026-11-14 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 40“ |
 | 41 — Versandfest IV: Rechtstexte (Entwurf) | 2026-11-15 | Bestanden (4. Prüfrunde) | siehe Git-Log „Step 41“ |
 | 42 — Versandfest V: Release-Wächter | 2026-11-15 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 42“ |
+| 45 — Reine Projektschau (Lebenslauf/Über mich entfernt) | 2026-11-15 | Bestanden (1. Prüfrunde) | siehe Git-Log „Step 45“ |
 
 ## Offene Entscheidungen des Nutzers
 
@@ -386,6 +388,7 @@ Plan „versandfest“ (2026-11-14, vom Nutzer freigegeben): Schritte 38–44 in
 
 ## Erkenntnisse für spätere Sitzungen
 
+- **Schritt 45 (2026-11-15):** Mit nur zwei Nav-Labels passt die mobile Glasleiste bei 320 px mit vollem Seitenabstand (Werkschau 86×44, Kontakt 65×44); die frühere `@media (max-width: 22rem)`-Verdichtung in `Header.astro` ist deshalb entfernt — bei mehr Labels neu messen. Keyframes `motion-rise`, `motion-fade`, `motion-draw` entfernt (nur von Über mich/Lebenslauf genutzt); einziges verbliebenes `data-reveal` ist `slide` in `Kontakt.astro`, die Stagger-Logik in `motion.ts` bleibt als generische Infrastruktur. Keine Tokens verwaist.
 - **Schritt 42 (2026-11-15):** `scripts/verify-release.mjs` (nur `node:`-Module; `--no-build` prüft vorhandenes `dist/`). Video-Allowlist an EINER Stelle: `src/data/videoHosts.json` (VideoEmbed, CSP `frame-src`, Skript); neuer Player-Host zusätzlich in die Permissions-Policy in `public/_headers`. Client-Skripte dürfen kein `"TODO(content)"`-Literal enthalten (sonst schlägt der Wächter dauerhaft an) — Platzhalter-Erkennung gehört in die Frontmatter. Der Wächter erkennt die generischen `public/og-image.png`/`favicon.svg` am SHA-256 (Textdateien mit LF gehasht, wegen autocrlf); neuer Platzhalter → Hash im Skript anpassen. `npm audit`: 0 Befunde (2026-11-15).
 - Exit-Code nie über eine Pipe (`… | tail`) lesen — das ist der von `tail`.
 - Doku-Update, Gates und Commit nie mit `;` verketten: Schlägt das Doku-Skript fehl, laufen Commit und Push trotzdem (Schritt 42: `progress.md` musste nachgereicht werden). Commit/Push nur mit `&&` hinter erfolgreichen Gates.
@@ -524,6 +527,8 @@ $//"` zurücksetzen, sonst schlägt `prettier --check` fehl. Tests: `document.ge
 - **`CLAUDE.md` hat gemischte Zeilenenden** — per Skript zeilenweise mit `splitlines(keepends=True)` ersetzen.
 
 ## Letzte Abnahmeprüfung
+
+2026-11-15 — Schritt 45: **BESTANDEN** (1. Prüfrunde, ohne Befund). Build/astro check sauber, Grep-Gate 0 Treffer, `dist/index.html` mit 1 h1, h2 nur Werkschau/Kontakt, 2 Nav-Links; Playwright 320/360/768/1024/1440 × hell/dunkel: kein horizontaler Scroll, keine Konsolenmeldungen, Header 61 px einzeilig, nur Requests an localhost.
 
 2026-11-15 — Schritt 42: **BESTANDEN** (1. Prüfrunde). Prüfer: Ist-Lauf Exit 1 (72 Befunde), eigene fiktive Testwerte Exit 0, Negativtests (tote Links/Anker, fremde Script/Stylesheet/Bild/url(), mailto-Platzhalter, OG-Größe, fehlendes og:image/icon, Watch-Link) alle gemeldet; frischer Klon `npm ci`/Build/Wächter ok; CSP gegenüber HEAD bis auf einen erwarteten Script-Hash identisch; Zwei-Klick-Embed und Fallback-Meldungen unverändert. Hinweis: veralteter Kommentar in `videoNotice.ts` danach korrigiert.
 

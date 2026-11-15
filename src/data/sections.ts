@@ -13,16 +13,9 @@ export interface PageSection {
 }
 
 export const sections = {
-  about: { id: "ueber-mich", label: "Über mich" },
   works: { id: "werkschau", label: "Werkschau" },
-  cv: { id: "lebenslauf", label: "Lebenslauf" },
   contact: { id: "kontakt", label: "Kontakt" },
 } satisfies Record<string, PageSection>;
 
 /** Order of the jump navigation = order on the page. */
-export const sectionNav: PageSection[] = [
-  sections.about,
-  sections.works,
-  sections.cv,
-  sections.contact,
-];
+export const sectionNav: PageSection[] = [sections.works, sections.contact];

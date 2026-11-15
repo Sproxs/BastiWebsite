@@ -2,14 +2,14 @@
 // Werkschau: one work per row, poster inside the viewfinder marks, title and
 // a mono readout (year) below it. Not a card grid: works alternate
 // between a left and an offset right position on the shared 12-column grid,
-// with generous space between them (this is the airy section; Lebenslauf is
-// the dense one). Alternation is cyclic (odd/even), so it keeps working for
-// the 3-6 projects the data model allows (counted per <article>, so the film
-// strip after the works never shifts it). The travel photos follow the last
+// with generous space between them (this is the airy section). Alternation
+// is cyclic (odd/even), so it keeps working for the 3-6 projects the data
+// model allows (counted per <article>, so the film strip after the works
+// never shifts it). The travel photos follow the last
 // work as a film strip (FilmStrip.astro): a fixed place at the end, tied to
 // no project, as an element of its own across all 12 columns, without a
 // heading (its readout line under the film is its only caption). No own
-// navigation entry, the navigation keeps four targets.
+// navigation entry: the navigation keeps its two targets (Werkschau, Kontakt).
 //
 // Poster images run through astro:assets: project.poster is a static import
 // from src/assets/ (see src/data/projects.ts).

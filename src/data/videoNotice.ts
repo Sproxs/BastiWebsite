@@ -1,8 +1,8 @@
 // Hinweis unter jedem Video-Poster (VideoEmbed.astro, CLAUDE.md
 // "Video-Konzept" Punkt 2): sagt vor dem Klick, was der Klick auslöst, und
 // verlinkt auf den passenden Abschnitt der Datenschutzerklärung. Der
-// Anbieter ergibt sich aus dem Host der Embed-URL (dieselbe Allowlist wie im
-// Skript von VideoEmbed.astro), nicht aus einer festen Nennung.
+// Anbieter ergibt sich aus dem Host der Embed-URL (Allowlist in
+// src/data/videoHosts.json), nicht aus einer festen Nennung.
 //
 // Nur Anbieter mit eigenem Abschnitt in der Datenschutzerklärung haben einen
 // eigenen Hinweis. Ein Host ohne Eintrag (z. B. player.vimeo.com, solange

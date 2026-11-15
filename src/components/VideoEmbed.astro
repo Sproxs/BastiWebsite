@@ -28,6 +28,7 @@ import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Viewfinder from "./Viewfinder.astro";
 import { videoNotice } from "../data/videoNotice";
+import { isEmbeddable } from "../data/videoHosts";
 
 interface Props {
   // astro:assets optimiert nur statisch importierte Dateien — ein roher
@@ -47,9 +48,25 @@ const osdLine = ["REC", ...readouts].join(" · ");
 // (src/data/videoNotice.ts). The link sits outside the trigger button, so
 // following it never starts the player.
 const notice = videoNotice(videoUrl);
+// Message shown instead of a player when the URL is not embeddable. It is
+// decided here at build time, so the placeholder text only reaches the page
+// while the URL really is a placeholder (scripts/verify-release.mjs scans
+// dist/ for it). Two causes, two messages: a URL not yet entered is open
+// content; an entered URL outside the allowlist is an error in that value
+// (e.g. a watch link instead of an embed URL).
+const fallback = isEmbeddable(videoUrl)
+  ? undefined
+  : videoUrl.startsWith("TODO(content)")
+    ? "TODO(content): Video folgt, sobald der Link vorliegt."
+    : "Dieser Video-Link ist keine zulässige Embed-URL (erwartet: player.vimeo.com/video/… oder www.youtube-nocookie.com/embed/…).";
 ---
 
-<div class="video-embed" data-video-url={videoUrl} data-title={title}>
+<div
+  class="video-embed"
+  data-video-url={videoUrl}
+  data-title={title}
+  data-fallback={fallback}
+>
   <div class="video-embed__stage">
     <button
       type="button"
@@ -258,12 +275,10 @@ const notice = videoNotice(videoUrl);
 </style>
 
 <script>
-  // Nur diese beiden Hosts gelten als datenschutzfreundliche Embed-Ziele
-  // (nocookie-Domain bei YouTube) — siehe harte DSGVO-Regel in CLAUDE.md.
-  const ALLOWED_HOSTS = new Set([
-    "player.vimeo.com",
-    "www.youtube-nocookie.com",
-  ]);
+  // Host-Allowlist aus src/data/videoHosts.json (gemeinsame Quelle mit der
+  // CSP und scripts/verify-release.mjs) — siehe harte DSGVO-Regel in
+  // CLAUDE.md.
+  import { isEmbeddable } from "../data/videoHosts";
 
   // Permissions handed to the player. A browser that does not know a name
   // logs a console warning for it (Firefox: autoplay and encrypted-media).
@@ -295,15 +310,6 @@ const notice = videoNotice(videoUrl);
     return PLAYER_PERMISSIONS.join("; ");
   }
 
-  function isEmbeddable(url: string): boolean {
-    try {
-      const parsed = new URL(url);
-      return parsed.protocol === "https:" && ALLOWED_HOSTS.has(parsed.hostname);
-    } catch {
-      return false;
-    }
-  }
-
   document.querySelectorAll<HTMLElement>(".video-embed").forEach((root) => {
     const trigger = root.querySelector<HTMLButtonElement>(
       ".video-embed__trigger",
@@ -311,6 +317,7 @@ const notice = videoNotice(videoUrl);
     const hint = root.querySelector<HTMLElement>(".video-embed__hint");
     const videoUrl = root.dataset.videoUrl ?? "";
     const title = root.dataset.title ?? "";
+    const fallbackText = root.dataset.fallback ?? "";
     if (!trigger) return;
 
     trigger.addEventListener("click", () => {
@@ -334,13 +341,8 @@ const notice = videoNotice(videoUrl);
         fallback.className = "video-embed__fallback";
         // Programmatisch fokussierbar, aber nicht in der Tab-Reihenfolge.
         fallback.tabIndex = -1;
-        // Zwei verschiedene Ursachen, zwei verschiedene Meldungen: eine
-        // noch nicht eingetragene URL ist ein offener Inhalt, eine
-        // eingetragene, aber nicht allowlist-konforme URL ist ein Fehler
-        // im eingetragenen Wert (z. B. ein Watch-Link statt Embed-URL).
-        fallback.textContent = videoUrl.startsWith("TODO(content)")
-          ? "TODO(content): Video folgt, sobald der Link vorliegt."
-          : "Dieser Video-Link ist keine zulässige Embed-URL (erwartet: player.vimeo.com/video/… oder www.youtube-nocookie.com/embed/…).";
+        // Meldung aus dem Build (data-fallback, siehe Frontmatter).
+        fallback.textContent = fallbackText;
         replacement = fallback;
       }
       // Nur der Button wird ersetzt; die Sucher-Marken bleiben stehen.

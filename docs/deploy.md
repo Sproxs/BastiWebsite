@@ -73,8 +73,9 @@ trotzdem in `_headers`, damit sie nicht von einer Hoster-Voreinstellung abhänge
 werden trotzdem nur einmal ausgeliefert, Cloudflare führt beide zusammen (geprüft
 2026-11-14, siehe „Prüfung auf der Vorschau“).
 
-Wird ein Player-Host ergänzt, muss er an drei Stellen stehen: Allowlist in
-`VideoEmbed.astro`, `frame-src` in `astro.config.mjs`, Permissions-Policy in
+Wird ein Player-Host ergänzt, muss er an zwei Stellen stehen: in der Allowlist
+`src/data/videoHosts.json` (daraus lesen `VideoEmbed.astro`, `frame-src` in
+`astro.config.mjs` und `scripts/verify-release.mjs`) und in der Permissions-Policy in
 `public/_headers`.
 
 ## Content-Security-Policy
@@ -190,23 +191,48 @@ kein Fehler.
    `name`, `claim`, `description`, `meta.ogImageAlt`.
 2. `public/og-image.png` und `public/favicon.svg` durch echte Dateien ersetzen
    (aktuell generische Platzhalter).
-3. Frisch bauen und `dist/` auf Platzhalter prüfen:
+3. Release-Wächter laufen lassen (baut selbst neu und prüft dann `dist/`):
 
    ```
-   npm run build
-   grep -rE "TODO\(content\)|example\.invalid" dist
+   npm run verify:release
    ```
 
-   Erwartet nach vollständiger Befüllung: keine Treffer (Exit-Code 1 von `grep`).
-   Im jetzigen Platzhalterzustand (geprüft 2026-11-14 mit `grep -rlE …`) gibt es Treffer
-   in `index.html`, `impressum/index.html`, `datenschutz/index.html` und `404.html`,
-   ausschließlich `TODO(content)`. `example.invalid` kommt in `dist/` nicht mehr vor;
-   `robots.txt`, `sitemap-index.xml` und `sitemap-0.xml` haben keine Treffer.
+   Exit-Code 0 und „keine Befunde“ heißt versandfertig, Exit-Code 1 listet die Befunde
+   nach Art. Das Skript (`scripts/verify-release.mjs`, reines Node ohne Abhängigkeit)
+   meldet:
+   - Warnungen oder Fehler von `npm run build`;
+   - `TODO(content)` und `example.invalid` in jeder Textdatei von `dist/` (HTML, XML,
+     TXT, JSON-LD, JS, CSS, SVG, `_headers`), mit Datei und Ausschnitt;
+   - tote interne Verweise (`href`, `src`, `srcset`, `poster`, `og:image`/`og:url`,
+     `url()` in CSS) einschließlich fehlender Anker, und `mailto:` ohne gültige Adresse;
+   - fehlendes `og:image` oder `<link rel="icon">` je Seite, ein OG-Bild, das nicht
+     1200×630 groß ist, und die generischen Platzhalterdateien `og-image.png` und
+     `favicon.svg` aus `public/` (am Inhalt erkannt);
+   - Ressourcen, die vor jeder Interaktion von einem fremden Host laden (`<script src>`,
+     ladende `<link>`-Arten, `<img>`, `<iframe>`, Medien, CSS-`url()`). Nicht gemeldet
+     werden gewöhnliche Links `<a href>`, `data-*`-Attribute (die Embed-URL lädt erst
+     nach dem Klick) und der Inhalt von JSON-LD und CSP;
+   - Video-URLs in `src/data/projects.ts` und im gebauten `data-video-url` außerhalb der
+     Allowlist `src/data/videoHosts.json`;
+   - Sitemap- und `robots.txt`-Einträge, die nicht auf eine vorhandene eigene Seite zeigen
+     oder die Fehlerseite enthalten.
+
+   `npm run verify:release -- --no-build` prüft ein vorhandenes `dist/`, ohne neu zu
+   bauen. Im jetzigen Platzhalterzustand (geprüft 2026-11-15) meldet es die
+   `TODO(content)`-Platzhalter in `index.html`, `impressum/index.html`,
+   `datenschutz/index.html` und `404.html` sowie die beiden Platzhalterdateien; sonst
+   nichts.
 4. Audit-Schritte aus `docs/audit.md` wiederholen: Netzwerk nur eigene Domain vor
    Interaktion, keine Konsolenmeldungen, Kontrast beider Themes, kein horizontaler
    Scroll ab 360 px, Touch-Ziele, Lighthouse. Kontrast der Play-Buttons gegen die echten
    Poster-Frames neu ansehen.
-5. `npx astro check` und `npm run build` ohne Fehler/Warnungen.
+5. `npx astro check` ohne Fehler/Warnungen.
+6. YouTube-Videos einbettbar: Für jedes Video in `src/data/projects.ts` in YouTube Studio
+   prüfen: Sichtbarkeit „Öffentlich“ oder „Nicht gelistet“ (nicht „Privat“) und
+   „Einbetten zulassen“ an. Sonst zeigt der Player nach dem Klick auf das Poster nur eine
+   Fehlermeldung statt des Videos. Die Angabe „Speziell für Kinder“ muss zum Inhalt
+   passen (bei diesen drei Videos: nein); für Kinder-Videos schränkt YouTube den
+   eingebetteten Player ein. Danach auf der Live-Seite jedes Poster einmal anklicken.
 
 ## Allgemeine Empfehlungen zum Hoster
 

@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { site, resolveSite } from "./src/data/site.ts";
+import videoHosts from "./src/data/videoHosts.json" with { type: "json" };
 
 // Lightning CSS ships with Vite (Vite's own CSS minifier); resolve it from
 // there instead of adding a second copy as a direct dependency.
@@ -25,13 +26,14 @@ export default defineConfig({
   // build-time hashes of every inline script/style; no 'unsafe-inline' for
   // scripts. style attributes in the markup (focus points, film cells) need
   // style-src-attr 'unsafe-inline'; CSSOM writes from scripts are not
-  // affected by CSP. frame-src = the host allowlist of VideoEmbed.astro.
+  // affected by CSP. frame-src = the video host allowlist
+  // (src/data/videoHosts.json, shared with VideoEmbed.astro).
   // frame-ancestors cannot be set in <meta>: it is a header (public/_headers).
   security: {
     csp: {
       directives: [
         "default-src 'self'",
-        "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+        `frame-src ${videoHosts.map((host) => `https://${host}`).join(" ")}`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'none'",

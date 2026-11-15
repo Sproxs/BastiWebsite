@@ -1794,7 +1794,7 @@ stattfindende fehlt (gegen Netzwerk-Panel und `grep` nach Storage/externen Hosts
 **Gate:** Skript meldet im jetzigen Platzhalterzustand die erwarteten Befunde (Exit ≠ 0)
 und mit temporär gefüllten Testwerten 0 Befunde; Testwerte danach zurückgenommen.
 
-**Status:** offen
+**Status:** fertig — Abnahme bestanden (2026-11-15, 1. Prüfrunde), Commit siehe Git-Log ("Step 42")
 
 ## 43 — Versandfest VI: Inhaltsabfrage an Basti
 

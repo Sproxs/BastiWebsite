@@ -478,7 +478,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Reisefotos (Werkschau) | Ortsname für Foto 05–10 (Fotos geliefert 2026-11-14; 01–02 Rio sicher erkannt, 03 Rio und 04 Viña del Mar nur vermutet — von Basti bestätigen lassen) | Filmstreifen (zugänglicher Name je Bild; ab Schritt 31 Messwert-Zeile und Großansicht) |
 | Kontakt | ~~E-Mail-Adresse~~ — gesetzt: `Rothbas16@gmail.com` (von Basti geliefert 2026-11-15) | Kontakt-Sektion, Impressum, Datenschutz (übernehmen `contact.email`) |
 | Kontakt | Profil-Links (z. B. Instagram, Vimeo, LinkedIn) | Kontakt-Sektion |
-| Rechtliches | Impressum: Name und Wohnanschrift gesetzt (2026-11-15), keine Telefonnummer (Nutzerentscheidung). Offen: zweiter schneller, unmittelbarer Kontaktweg neben der E-Mail (EuGH C-298/07; muss kein Telefon sein) — Entscheidung des Nutzers | `src/data/legal.ts`, `impressum.astro` |
+| Rechtliches | ~~Impressumsangaben nach § 5 DDG und § 18 Abs. 2 MStV~~ — gesetzt 2026-11-15: Name und Wohnanschrift; keine Telefonnummer veröffentlicht, zweiter Kontaktweg als Satz „Telefonnummer auf Anfrage per E-Mail“ (Nutzerentscheidung, EuGH C-298/07) | `src/data/legal.ts`, `impressum.astro` |
 | Rechtliches | Datenschutzerklärung: Entwurf steht (2026-11-14, keine Rechtsberatung); offen ist nur die Freigabe durch Basti. E-Mail-Anbieter aus der Adresse abgeleitet: Gmail/Google Ireland; Aufsichtsbehörde aus der Anschrift: BayLDA (2026-11-15) | `src/data/legal.ts`, `datenschutz.astro` |
 | Meta | Meta-Description (ca. 150 Zeichen) | Meta-Tags, `site.description` |
 | Meta | Open-Graph-Bild | `public/`, Meta-Tags |

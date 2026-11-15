@@ -5,10 +5,11 @@
 // Netzwerk-Panel nachgewiesen sind (Schritt 41, docs/TASKS.md); Quellen der
 // Rechtsgrundlagen stehen in docs/progress.md.
 //
-// TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich
-// "Rechtliches". Noch fehlende Angaben stehen als sichtbare Platzhalter in
-// eckigen Klammern — nichts hier wird geraten, auch keine "realistisch
-// klingenden" Platzhalter (siehe CLAUDE.md "Nicht tun").
+// TODO(content): Freigabe der Datenschutzerklärung durch Basti steht aus —
+// siehe CLAUDE.md "Platzhalter-Register", Zeile "Rechtliches |
+// Datenschutzerklärung". Die Impressumsangaben sind gesetzt (2026-11-15); nichts
+// hier wird geraten, auch keine "realistisch klingenden" Werte (siehe
+// CLAUDE.md "Nicht tun").
 import { contact } from "./contact";
 
 /** Ein Abschnitt der Datenschutzerklärung: eine h2, Absätze, optional eine
@@ -66,19 +67,14 @@ export const legal: Legal = {
     {
       heading: "Kontakt",
       entries: [
-        // Keine Telefonnummer (Nutzerentscheidung 2026-11-15). § 5 Abs. 1
-        // Nr. 2 DDG verlangt die E-Mail-Adresse; nach EuGH C-298/07 braucht
-        // es daneben einen zweiten schnellen, unmittelbaren Kontaktweg, der
-        // kein Telefon sein muss. Dieser zweite Weg ist noch offen und steht
-        // deshalb als sichtbarer Platzhalter da (Platzhalter-Register
-        // "Rechtliches").
+        // § 5 Abs. 1 Nr. 2 DDG verlangt die E-Mail-Adresse. Nach EuGH
+        // C-298/07 braucht es daneben einen zweiten schnellen, unmittelbaren
+        // Kontaktweg, der kein Telefon sein muss; wer nach elektronischer
+        // Kontaktaufnahme einen nicht-elektronischen Weg erbittet, muss ihn
+        // bekommen. Lösung (Nutzerentscheidung 2026-11-15): keine Nummer
+        // veröffentlichen, sondern die Telefonnummer auf Anfrage per E-Mail.
         { label: "E-Mail", lines: [email] },
-        {
-          label: "Weiterer Kontaktweg",
-          lines: [
-            "TODO(content): [zweiter schneller Kontaktweg neben der E-Mail]",
-          ],
-        },
+        { label: "Telefon", lines: ["Telefonnummer auf Anfrage per E-Mail"] },
       ],
     },
     {

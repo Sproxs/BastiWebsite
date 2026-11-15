@@ -11,6 +11,8 @@
 //      (DSGVO-Regel in CLAUDE.md)
 //   7. Video-URLs außerhalb der Host-Allowlist (src/data/videoHosts.json)
 //   8. Sitemap und robots.txt zeigen nur auf existierende eigene Seiten
+//   9. TODO(content)-Werte in String-Literalen der Quelldaten (src/data/*.ts,
+//      *.json), auch wenn sie im Build nicht erscheinen; Kommentare zählen nicht
 //
 // Reines Node (keine Abhängigkeit). Aufruf: npm run verify:release
 // Option --no-build prüft ein vorhandenes dist/, ohne neu zu bauen.
@@ -639,10 +641,101 @@ function checkDist() {
   }
 }
 
+// ---------------------------------------------------------------- Quelldaten
+
+// Methodenaufrufe, deren Argument der Marker selbst ist (Prüfung auf einen
+// Platzhalter, kein Platzhalterwert), z. B. value.startsWith("TODO(content)").
+const MARKER_CHECK_RE = /\.(?:startsWith|endsWith|includes|indexOf)\(\s*$/;
+
+/**
+ * Liefert alle String-Literale einer TS-/JSON-Datei mit Zeilennummer. Kleiner
+ * Lexer statt Regex über Zeilen, damit Kommentare (// … und /* … *\/, auch
+ * JSDoc mit Beispielwerten in Anführungszeichen) nie als Wert zählen.
+ * Erkannt werden "…", '…' und `…` (Template-Literal als Ganzes, ohne
+ * Auswertung von ${…}); Escapes werden übersprungen. Regex-Literale kennt der
+ * Lexer nicht: src/data/ enthält keine (bei Bedarf hier ergänzen).
+ */
+function stringLiterals(source) {
+  const out = [];
+  let line = 1;
+  let i = 0;
+  while (i < source.length) {
+    const c = source[i];
+    const next = source[i + 1];
+    if (c === "\n") {
+      line++;
+      i++;
+    } else if (c === "/" && next === "/") {
+      while (i < source.length && source[i] !== "\n") i++;
+    } else if (c === "/" && next === "*") {
+      const end = source.indexOf("*/", i + 2);
+      const stop = end === -1 ? source.length : end + 2;
+      for (let k = i; k < stop; k++) if (source[k] === "\n") line++;
+      i = stop;
+    } else if (c === '"' || c === "'" || c === "`") {
+      const startLine = line;
+      const start = i;
+      let value = "";
+      i++;
+      while (i < source.length && source[i] !== c) {
+        if (source[i] === "\\") {
+          value += source[i + 1] ?? "";
+          if (source[i + 1] === "\n") line++;
+          i += 2;
+          continue;
+        }
+        if (source[i] === "\n") line++;
+        value += source[i];
+        i++;
+      }
+      i++;
+      out.push({
+        value,
+        line: startLine,
+        before: source.slice(Math.max(0, start - 40), start),
+      });
+    } else {
+      i++;
+    }
+  }
+  return out;
+}
+
+/**
+ * Platzhalter in den Quelldaten (src/data/*.ts, *.json): jedes String-Literal,
+ * dessen Wert mit TODO(content) beginnt. Fängt auch Werte, die im Build nicht
+ * erscheinen (z. B. Ortsnamen der Reisefotos, die FilmStrip als Platzhalter
+ * gar nicht rendert). Kommentare sind Verweise aufs Register, kein Befund.
+ * Gerenderte Platzhalter erscheinen zusätzlich unter "Platzhalter
+ * TODO(content)" (dist/); beide Kategorien zählen also teils dasselbe.
+ */
+function checkSourceData() {
+  const dataDir = join(ROOT, "src", "data");
+  if (!existsSync(dataDir)) return;
+  const files = walk(dataDir).filter((f) =>
+    [".ts", ".json"].includes(extname(f).toLowerCase()),
+  );
+  for (const file of files.sort()) {
+    const source = readFileSync(file, "utf8");
+    const name = relative(ROOT, file).split(sep).join("/");
+    for (const literal of stringLiterals(source)) {
+      if (!literal.value.startsWith("TODO(content)")) continue;
+      if (MARKER_CHECK_RE.test(literal.before)) continue;
+      const shown = literal.value.replace(/\s+/g, " ").trim();
+      report(
+        "Platzhalter in Quelldaten (src/data, gerendert oder nicht)",
+        `${name}:${literal.line}: „${shown}“`,
+      );
+    }
+  }
+}
+
 // ---------------------------------------------------------------- Ablauf
 
 const noBuild = process.argv.includes("--no-build");
 const built = noBuild ? true : build();
+
+checkSourceData();
 
 if (built) {
   if (!existsSync(DIST)) {

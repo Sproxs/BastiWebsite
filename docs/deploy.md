@@ -187,8 +187,9 @@ kein Fehler.
    Nutzerentscheidung 2026-11-14, keine gekaufte Domain); Sitemap, Canonical, `og:*`,
    JSON-LD und `robots.txt` nutzen diese Adresse. Nur bei einem Wechsel auf eine eigene
    Domain anpassen (siehe „Domain“ unten); ist der Wert kein gültiger https-Origin,
-   fällt `resolveSite` auf `https://example.invalid` zurück. Noch offen in `site.ts`:
-   `name`, `claim`, `description`, `meta.ogImageAlt`.
+   fällt `resolveSite` auf `https://example.invalid` zurück. Welche Felder in `site.ts`
+   und den übrigen `src/data`-Dateien noch Platzhalter sind, meldet der Release-Wächter
+   (Punkt 3); hier steht bewusst keine Ist-Liste, weil sie mit jedem Inhalt veraltet.
 2. `public/og-image.png` und `public/favicon.svg` durch echte Dateien ersetzen
    (aktuell generische Platzhalter).
 3. Release-Wächter laufen lassen (baut selbst neu und prüft dann `dist/`):
@@ -216,12 +217,44 @@ kein Fehler.
      Allowlist `src/data/videoHosts.json`;
    - Sitemap- und `robots.txt`-Einträge, die nicht auf eine vorhandene eigene Seite zeigen
      oder die Fehlerseite enthalten.
+   - unter „Platzhalter in Quelldaten (src/data, gerendert oder nicht)“ jedes String-Literal in
+     `src/data/*.ts` und `src/data/*.json`, dessen Wert mit `TODO(content)` beginnt, mit
+     Datei, Zeile und Wert, auch wenn es im Build nicht erscheint (z. B. die Ortsnamen der
+     Reisefotos, die der Filmstreifen als Platzhalter gar nicht rendert). Kommentare
+     (`// TODO(content): …`, auch JSDoc mit Beispielwerten) sind Verweise aufs Register
+     und kein Befund; ebenso der Marker als Argument einer Prüfung wie
+     `value.startsWith("TODO(content)")`. Ein Wert, der als Konstante mehrfach benutzt
+     wird, zählt einmal (an seiner Definition). Gerenderte Platzhalter stehen zusätzlich
+     unter „Platzhalter TODO(content)“ (aus `dist/`); beide Kategorien zählen also
+     teilweise dieselbe Lücke doppelt.
 
    `npm run verify:release -- --no-build` prüft ein vorhandenes `dist/`, ohne neu zu
-   bauen. Im jetzigen Platzhalterzustand (geprüft 2026-11-15) meldet es die
-   `TODO(content)`-Platzhalter in `index.html`, `impressum/index.html`,
-   `datenschutz/index.html` und `404.html` sowie die beiden Platzhalterdateien; sonst
-   nichts.
+   bauen. Den Exit-Code direkt lesen, nicht über eine Pipe (`… | tail` liefert den von
+   `tail`).
+
+   **Maßgeblich für den aktuellen Stand ist allein die Ausgabe des Wächters.** Diese
+   Datei nennt bewusst keine Befundzahl: Jeder eingepflegte Inhalt ändert sie. Solange
+   noch Platzhalter offen sind, erscheinen sie typischerweise in den Kategorien
+   „Platzhalter in Quelldaten“, „Platzhalter TODO(content)“ und „OG-Bild/Favicon“
+   (generische Platzhalterdateien); andere Kategorien deuten auf einen Fehler im Code.
+   Momentaufnahme nur zur Orientierung, Stand nach `07b4ff6` (2026-11-15): Exit 1, nur
+   diese drei Kategorien.
+
+   **Nicht vom Wächter erfasst** — bleibt auch bei 0 Befunden offen und ist vor dem
+   Go-live einzeln abzuhaken:
+   - Bastis Bestätigung der nur vermuteten Orte von Foto 03 und 04 (stehen schon als
+     echter Text in `src/data/gallery.ts`, daher kein Platzhalter);
+   - Bastis Freigabe von Impressum und Datenschutzerklärung (inkl. des Satzes
+     „Telefonnummer auf Anfrage per E-Mail“) und Aktualisierung des Stand-Datums
+     `legal.datenschutzStand`;
+   - Einverständnis der erkennbaren Personen auf Foto 05/06;
+   - Test auf echten Geräten (`docs/audit.md`, „Checkliste echtes Gerät“);
+   - Kontrast der Play-Buttons gegen die echten Poster-Frames (Punkt 4);
+   - YouTube-Einstellungen der Videos (Punkt 6);
+   - Cloudflare-Auftragsverarbeitungsvertrag (DPA) fürs Konto bestätigen und DPF-Liste
+     (Cloudflare, Google) prüfen;
+   - Cloudflare-Skripteinbindungen auf der Live-Seite aus (siehe „Muss aus bleiben“; der
+     Wächter prüft nur `dist/`).
 4. Audit-Schritte aus `docs/audit.md` wiederholen: Netzwerk nur eigene Domain vor
    Interaktion, keine Konsolenmeldungen, Kontrast beider Themes, kein horizontaler
    Scroll ab 360 px, Touch-Ziele, Lighthouse. Kontrast der Play-Buttons gegen die echten

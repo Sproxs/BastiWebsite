@@ -1861,3 +1861,68 @@ horizontaler Scroll, keine Konsolenfehler, Header bekommt keine zusätzliche Zei
 Interaktion nur Requests an die eigene Domain.
 
 **Status:** fertig — Abnahme bestanden (2026-11-15, 1. Prüfrunde), Commit siehe Git-Log „Step 45“
+
+## 46 — Hero im Querformat kompakt
+
+**Zweck:** Nutzerentscheidung 2026-11-15: Mit dem echten Namen und dem längeren Claim
+rutscht im Querformat der Mail-Kontakt im Hero unter die erste Bildschirmkante (gemessen
+in der Abnahme von `07b4ff6`: 844×390 Hero-Unterkante 448 px, 568×320 396 px).
+
+**Umfang:**
+1. Nur bei niedriger Bildschirmhöhe (Querformat am Telefon) wird der Hero so kompakt,
+   dass Name, Claim und Mail-Kontakt im ersten Bildschirm liegen — über Abstände,
+   Schriftgrößen-Tokens und Rahmenhöhe, nicht über Abschneiden von Text.
+2. Hochformat und Desktop bleiben pixelgleich (Vorher/Nachher-Messung).
+3. Nur Tokens; Bewegung (Hero-Motion) unverändert; `prefers-reduced-motion` unverändert.
+
+**Gate:** Build ohne Warnungen, `astro check`, `prettier --check src`; im Diff kein rohes
+Literal (px/rem/em/ms/s/Hex/unitless Design-Wert) außerhalb von `tokens.css` und dem
+begründeten `@media`-Breakpoint; Browser (Chromium, WebKit) bei 844×390, 740×360, 568×320:
+Mail-Kontakt vollständig im ersten Bildschirm, kein horizontaler Scroll, kein
+abgeschnittener Text; bei 360×800, 390×844, 1024×768, 1440×900: Hero unverändert gegenüber
+vorher (Vorher/Nachher-Messung der Boxen); Hero-Motion mit Bewegung unverändert (gleiche
+Animationen laut `getAnimations()`), mit `prefers-reduced-motion: reduce` keine laufende
+Animation im Hero (die bestehende scroll-gebundene Header-Animation `header-glass-lit` ist
+nicht Gegenstand); Konsole leer.
+
+**Status:** offen
+
+## 47 — Geplanter Rebuild für das Alter im Hero
+
+**Zweck:** Nutzerentscheidung 2026-11-15: Das Alter im Claim wird beim Build berechnet;
+die statische Seite soll sich am Geburtstag automatisch neu bauen, damit das Alter ohne
+manuellen Eingriff stimmt.
+
+**Umfang:**
+1. Cloudflare-Pages-Deploy-Hook (vom Nutzer im Cloudflare-Dashboard angelegt; die URL ist
+   ein Geheimnis und kommt nie ins Repo).
+2. GitHub-Actions-Workflow `.github/workflows/scheduled-rebuild.yml`: läuft nur einmal im
+   Jahr am Geburtstag (Nutzerentscheidung 2026-11-15, statt täglich) kurz nach Mitternacht
+   Europe/Berlin, plus ein zweiter Lauf am selben Tag als Absicherung (GitHub-Zeitpläne
+   können sich verzögern oder ausfallen), plus manueller Start; ruft den Hook per
+   `curl -X POST` aus einem Repository-Secret auf. Der Zeitplan steht in UTC; die
+   Umrechnung berücksichtigt, ob am Geburtstag Sommer- oder Winterzeit gilt, und muss zum
+   Geburtsdatum in `src/data/site.ts` passen; im
+   Workflow stehen nur Tag und Monat, nie das Geburtsjahr. Ein Kommentar im Workflow und
+   in `site.ts` verweist jeweils auf die andere Stelle.
+3. `docs/deploy.md`: Einrichtung (Hook anlegen, Secret setzen), Prüfung, Abschalten.
+
+**Grenzen:** Keine neue npm-Abhängigkeit; kein externer Dienst außer Cloudflare und
+GitHub; keine Laufzeitänderung an der Seite.
+
+**Gate:** Workflow-Syntax gültig (`gh workflow view` nach dem Push); beide Zeitplan-
+Einträge (UTC) ergeben in Europe/Berlin den Geburtstag laut `src/data/site.ts`, der erste
+kurz nach Mitternacht, der zweite später am selben Tag (per Skript aus `site.ts`
+nachgerechnet, ohne das Datum auszugeben); im Workflow steht kein Geburtsjahr; die Hook-URL
+steht nirgends im Repo (`git grep -E` über alle Dateien und `git log -p` mit dem Muster
+`deploy_hooks/[0-9a-f-]{20,}`, das nur auf eine echte Hook-ID passt, nicht auf diese
+Zeile), sie kommt nur aus dem Secret (`gh secret list` zeigt es); der Workflow
+nutzt keine fremden Actions (`uses:`) und ruft außer dem Cloudflare-Hook keinen Host auf;
+Kommentar
+im Workflow und in `site.ts` verweist jeweils auf die andere Stelle; `docs/deploy.md`
+beschreibt Einrichtung (Hook, Secret), Prüfung und Abschalten; `package.json` und
+`src/` unverändert außer dem Verweis-Kommentar in `site.ts` (`git diff --stat`); manueller
+Lauf (`gh workflow run`) löst einen Cloudflare-Build aus (neue Deployment-ID); Live-Seite
+danach unverändert erreichbar und `npm run build` liefert dasselbe `dist/` wie vorher.
+
+**Status:** offen

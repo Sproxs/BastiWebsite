@@ -18,7 +18,8 @@ kommt der Link in deine Bewerbung.
 - Bilder und Dateien (Foto, Logo) schickst du einfach mit, am besten als Datei und nicht
   über WhatsApp, weil WhatsApp Bilder verkleinert.
 
-Insgesamt sind es 26 Fragen. Zu manchen reicht ein Kreuz.
+Insgesamt sind es 26 Fragen. Sieben davon (1, 2, 13, 15, 16, 17, 18) sind schon erledigt
+und nur zur Info drin, du beantwortest also noch 19. Zu manchen reicht ein Kreuz.
 
 ---
 
@@ -27,37 +28,17 @@ Insgesamt sind es 26 Fragen. Zu manchen reicht ein Kreuz.
 Ganz oben auf der Seite stehen dein Name in sehr großer, fetter Schrift, darunter ein
 kurzer Satz (der „Claim“) und deine E-Mail-Adresse.
 
-### 1. Dein Name
+### 1. Dein Name — erledigt, keine Frage mehr
 
-Wie soll dein Name auf der Seite stehen? Das kann dein voller Name oder ein Künstlername
-sein.
+Zur Info, du musst hier nichts ausfüllen: Dein Name ist eingetragen. Er steht groß oben
+auf der Startseite, im Titel des Browser-Tabs, in der Fußzeile, in der Link-Vorschau, in
+den unsichtbaren Angaben für Suchmaschinen und im Impressum.
 
-- **Wo er erscheint:** groß ganz oben auf der Startseite, im Titel des Browser-Tabs, in der
-  Fußzeile („© Jahr Name“), in der Vorschau, wenn jemand den Link teilt, und in
-  unsichtbaren Angaben für Suchmaschinen.
-- **Format:** so geschrieben, wie er erscheinen soll (Groß- und Kleinschreibung,
-  Bindestriche, Akzente).
-- **Länge:** Auf einem schmalen Handy passen etwa 11 Buchstaben in eine Zeile, danach bricht
-  der Name in die nächste Zeile um. Ein einzelnes Wort mit mehr als etwa 11 Buchstaben wird
-  dort getrennt. Gut sind zwei, höchstens drei Wörter. Je kürzer, desto besser passt die
-  Seite auch auf ein quer gehaltenes Handy.
-- **Hinweis:** Im Impressum muss trotzdem dein echter Vor- und Nachname stehen (siehe
-  Frage 15). Ein Künstlername allein reicht dort nicht.
+### 2. Claim (ein Satz unter deinem Namen) — erledigt, keine Frage mehr
 
-**Antwort:**
-
-### 2. Claim (ein Satz unter deinem Namen)
-
-Ein kurzer Satz oder Halbsatz, der sagt, wer du bist oder was du willst. Er steht in
-dünner, großer Schrift unter deinem Namen.
-
-- **Länge:** höchstens etwa 35 Zeichen (mit Leerzeichen). Dann steht er auf einem großen
-  Bildschirm in einer Zeile und auf dem Handy in höchstens zwei Zeilen (dort passen etwa
-  20 Zeichen in eine Zeile).
-- **Ton:** ruhig und ehrlich. Du bewirbst dich als Einsteiger, du musst nichts aufblasen.
-- **Format:** kein Punkt am Ende nötig, keine Emojis, keine Anführungszeichen.
-
-**Antwort:**
+Zur Info, du musst hier nichts ausfüllen: Der Satz unter deinem Namen ist eingetragen. Er
+nennt dein Alter, woher du kommst und welche Ausbildung du suchst. Dein Alter rechnet die
+Seite selbst aus, dein Geburtsdatum steht nirgends auf der Seite.
 
 ### 3. Kurzbeschreibung für Google und Link-Vorschauen
 
@@ -214,18 +195,11 @@ Wer auf einem öffentlichen Foto erkennbar ist, sollte damit einverstanden sein.
 
 ## D. Kontakt
 
-### 13. E-Mail-Adresse
+### 13. E-Mail-Adresse — erledigt, keine Frage mehr
 
-An welche Adresse sollen Betriebe dir schreiben?
-
-- **Wo sie erscheint:** oben auf der Startseite neben dem roten Punkt, im Abschnitt
-  „Kontakt“, im Impressum und in der Datenschutzerklärung. Ein Klick darauf öffnet das
-  E-Mail-Programm.
-- **Hinweis:** Die Adresse ist öffentlich lesbar. Viele legen dafür eine eigene Adresse
-  an, die seriös klingt (Vor- und Nachname) und die man regelmäßig liest. Lange Adressen
-  sind kein Problem, sie brechen auf dem Handy nach dem „@“ um.
-
-**Antwort:**
+Zur Info, du musst hier nichts ausfüllen: Deine E-Mail-Adresse ist eingetragen. Sie steht
+oben auf der Startseite neben dem roten Punkt, im Abschnitt „Kontakt“, im Impressum und in
+der Datenschutzerklärung.
 
 ### 14. Profil-Links
 
@@ -251,77 +225,37 @@ eine **Datenschutzerklärung** (welche Daten beim Besuch anfallen). Von der
 Impressumspflicht ausgenommen sind nur Angebote, die ausschließlich persönlichen oder
 familiären Zwecken dienen (§ 18 Abs. 1 MStV). Eine Bewerbungsseite, die sich an Betriebe
 richtet, fällt nach überwiegender Ansicht nicht darunter. Sicherer ist es deshalb, das
-Impressum zu behalten. Beides ist als Entwurf schon fertig. Es fehlen deine Angaben und deine Freigabe.
+Impressum zu behalten. Beides ist als Entwurf schon fertig, deine Angaben (Name, Anschrift,
+E-Mail) sind eingetragen. Es fehlen noch ein paar Entscheidungen und deine Freigabe.
 
 > **Wichtig:** Die Texte sind ein sorgfältig erstellter Entwurf, aber **keine
 > Rechtsberatung**. Wenn du ganz sicher gehen willst, lass sie von jemandem prüfen, der
 > sich damit auskennt (z. B. eine Rechtsanwältin oder ein Rechtsanwalt).
 
-### 15. Name und Anschrift für das Impressum
+### 15. Name und Anschrift für das Impressum — erledigt, keine Frage mehr
 
-Gebraucht werden dein **Vor- und Nachname** (der echte, nicht ein Künstlername) und eine
-**Anschrift, unter der du Post bekommst**. Ein Postfach reicht nicht.
+Zur Info, du musst hier nichts ausfüllen: Im Impressum stehen dein Vor- und Nachname und
+deine Wohnanschrift, beides ist eingetragen. Die Anschrift ist damit öffentlich sichtbar.
 
-Du hast zwei Möglichkeiten:
+### 16. Zweiter Kontaktweg — entschieden, keine Frage mehr
 
-- **Deine Wohnanschrift.** Kostet nichts. Die Adresse ist dann für jeden öffentlich
-  sichtbar und über Suchmaschinen auffindbar.
-- **Eine c/o-Anschrift (Impressum-Service).** Ein Anbieter stellt dir gegen eine
-  monatliche Gebühr eine Anschrift zur Verfügung und leitet deine Post an dich weiter.
-  Deine Wohnadresse bleibt dann privat. Das gilt überwiegend als zulässig, ist aber nicht
-  ganz unumstritten. Wichtig ist: Du musst über diese Anschrift wirklich erreichbar sein,
-  die Post muss also zuverlässig und schnell bei dir ankommen.
+Zur Info, du musst hier nichts ausfüllen: Im Impressum steht neben deiner E-Mail-Adresse
+der Satz „Telefonnummer auf Anfrage per E-Mail“ (entschieden am 2026-11-15). Hintergrund:
+Nach dem Urteil EuGH C-298/07 gilt die E-Mail allein grundsätzlich nicht als ausreichend;
+ob „auf Anfrage“ genügt, ist nicht sicher geklärt. Bitte bei der Freigabe (Frage 23)
+mitprüfen. Wer nach der Nummer fragt, sollte sie dann zügig bekommen.
 
-Welche Möglichkeit du wählst, ist deine Entscheidung.
+### 17. Dein E-Mail-Anbieter — erledigt, keine Frage mehr
 
-- [ ] Wohnanschrift
-- [ ] c/o-Anschrift (Name des Anbieters und Anschrift unten eintragen)
+Zur Info, du musst hier nichts ausfüllen: Der Anbieter, über den deine E-Mails laufen, ist
+aus deiner Adresse abgeleitet und in der Datenschutzerklärung eingetragen. Läuft deine
+Adresse doch über einen anderen Dienst, schreib es bei Frage 23 dazu.
 
-**Vor- und Nachname:**
+### 18. Bundesland — erledigt, keine Frage mehr
 
-**Straße und Hausnummer:**
-
-**Postleitzahl und Ort:**
-
-### 16. Zweiter Kontaktweg (z. B. Telefonnummer)
-
-Nach einem Urteil des Europäischen Gerichtshofs (EuGH, Aktenzeichen C-298/07) reicht im
-Impressum eine E-Mail-Adresse allein grundsätzlich nicht. Daneben braucht es einen zweiten
-Weg, über den man dich schnell erreicht. Das muss nicht unbedingt ein Telefon sein, meist
-wird dafür aber eine Telefonnummer angegeben. Deine Seite hat kein Kontaktformular, also
-im Moment keinen zweiten Weg. Praktisch brauchst du deshalb eine Telefonnummer oder einen
-anderen schnellen Kontaktweg. Was genau ausreicht, können wir nicht sicher sagen. **Lass
-das im Zweifel rechtlich prüfen.** Was du angibst, ist öffentlich.
-
-Welche Möglichkeit gibst du an?
-
-- [ ] Diese Telefonnummer (mit Vorwahl):
-- [ ] Einen anderen schnellen Kontaktweg (welchen?):
-- [ ] Ich möchte das erst besprechen bzw. prüfen lassen.
-
-**Antwort:**
-
-### 17. Dein E-Mail-Anbieter
-
-Der Entwurf der Datenschutzerklärung nennt, über welchen Anbieter deine E-Mails laufen
-(z. B. der Dienst, bei dem die Adresse aus Frage 13 eingerichtet ist). So wissen Besucher,
-wer ihre Nachricht außer dir noch erhält.
-
-- **Format:** Name des Anbieters und sein Firmensitz (Stadt, Land). Beides steht meist im
-  Impressum des Anbieters.
-
-**Antwort:**
-
-### 18. Bundesland
-
-Die Datenschutzerklärung nennt die Datenschutz-Aufsichtsbehörde, die für dich als
-Verantwortlichen zuständig ist: die Behörde des Bundeslands, in dem du wohnst. (Besucher
-können sich außerdem auch bei anderen Aufsichtsbehörden beschweren.) Wir tragen sie dann
-ein.
-
-**In welchem Bundesland wohnst du?**
-
-**Antwort:**
+Zur Info, du musst hier nichts ausfüllen: Die für dich zuständige
+Datenschutz-Aufsichtsbehörde ist aus deiner Anschrift abgeleitet und in der
+Datenschutzerklärung eingetragen.
 
 ### 19. Zweiter Impressum-Abschnitt („§ 18 MStV“)
 
@@ -383,7 +317,7 @@ zu erklären. Abschalten wäre möglich, ist aber noch nicht getestet.
 
 ### 23. Freigabe von Impressum und Datenschutzerklärung
 
-Lies dir beide Seiten bitte einmal ganz durch, sobald deine Angaben eingetragen sind:
+Lies dir beide Seiten bitte einmal ganz durch (deine Angaben sind schon eingetragen):
 
 - Impressum: https://bastiwebsite.pages.dev/impressum/
 - Datenschutzerklärung: https://bastiwebsite.pages.dev/datenschutz/
@@ -478,24 +412,26 @@ Danke dir!
 ## Abgleich mit dem Platzhalter-Register (nur für die Umsetzung)
 
 > Dieser Abschnitt ist nicht für Basti, sondern für die Umsetzung. Vor dem Versand
-> entfernen. Quelle: `CLAUDE.md`, Abschnitt „Platzhalter-Register“ (Stand 2026-11-15,
-> nach Schritt 45).
+> entfernen. Quelle: `CLAUDE.md`, Abschnitt „Platzhalter-Register“ (Stand nach
+> `07b4ff6`, 2026-11-15: Schritt 45 und Inhaltspflege von Name, Anschrift, E-Mail, zweitem
+> Kontaktweg und Claim). Was im Code tatsächlich noch fehlt, meldet
+> `npm run verify:release`.
 
 | Bereich | Register-Eintrag | Frage(n) | Ziel im Code |
 |---|---|---|---|
-| Identität | Vollständiger Name / Künstlername | 1 (bürgerlicher Name: 15) | `site.name` |
-| Identität | Claim/Einzeiler für den Hero | 2 | `site.claim` |
-| Identität | ~~Domain~~ (gesetzt) | 4 (Bestätigung) | `site.domain` |
+| Identität | ~~Vollständiger Name~~ (gesetzt 2026-11-15) | 1 (erledigt) | `site.name` |
+| Identität | ~~Claim/Einzeiler für den Hero~~ (gesetzt 2026-11-15, Alter beim Build berechnet) | 2 (erledigt) | `site.claim` |
+| Identität | ~~Domain~~ (gesetzt 2026-11-14) | 4 (Bestätigung) | `site.domain` |
 | Design | ~~Akzentfarbe~~ (entschieden, „Sucher“) | keine (Gestaltungsentscheidung, nicht Inhalt) | — |
 | Über mich | ~~Biografietext~~ (entfallen, Schritt 45) | 5 (Bestätigung Aufbau) | — |
 | Über mich | ~~Profilbild~~ (entfallen, Schritt 45) | 5 (Bestätigung Aufbau) | — |
 | Projekte | Jahr je Projekt | 6 (dazu 7 Titel, 8 YouTube-Einstellungen) | `projects[].year` |
 | Timeline | ~~Stationen~~ (entfallen, Schritt 45) | 5 (Bestätigung Aufbau) | — |
-| Reisefotos | Ortsname Foto 05–10, Bestätigung 03/04 | 9, 10 (dazu 11 Alt-Texte, 12 Personen) | `gallery.photos[].place` / `.alt` |
-| Kontakt | E-Mail-Adresse | 13 | `contact.email` |
+| Reisefotos (Werkschau) | Ortsname Foto 05–10, Bestätigung 03/04 | 9, 10 (dazu 11 Alt-Texte, 12 Personen) | `gallery.photos[].place` / `.alt` |
+| Kontakt | ~~E-Mail-Adresse~~ (gesetzt 2026-11-15) | 13 (erledigt) | `contact.email` |
 | Kontakt | Profil-Links | 14 | `contact.links` |
-| Rechtliches | Impressumsangaben (Name, Anschrift Wohn-/c/o, zweiter schneller Kontaktweg nach EuGH C-298/07, Struktur ggf. anpassen) | 15, 16, 19 | `legal.ts` `name`/`street`/`city`, Telefon-Eintrag, § 18-Abschnitt |
-| Rechtliches | Datenschutzerklärung: Freigabe, E-Mail-Anbieter, Landesdatenschutzbehörde | 17, 18, 20, 21, 22, 23 | `legal.ts` (Kontakt per E-Mail, Beschwerderecht, Übermittlung USA); NEL ggf. `public/_headers` |
+| Rechtliches | ~~Impressumsangaben nach § 5 DDG und § 18 Abs. 2 MStV~~ (gesetzt 2026-11-15: Name und Wohnanschrift; keine Telefonnummer veröffentlicht, zweiter Kontaktweg als Satz „Telefonnummer auf Anfrage per E-Mail“) | 15 (erledigt), 16 (entschieden); offen dazu 19 (§ 18-Abschnitt, keine Register-Lücke) | `legal.ts` `name`/`street`/`city`, § 18-Abschnitt |
+| Rechtliches | Datenschutzerklärung: offen nur die Freigabe; E-Mail-Anbieter und Aufsichtsbehörde abgeleitet (2026-11-15) | 23 (dazu 20, 21, 22); 17 und 18 erledigt | `legal.ts` (Übermittlung USA); NEL ggf. `public/_headers` |
 | Meta | Meta-Description | 3 | `site.description` |
 | Meta | Open-Graph-Bild | 24 (inkl. Alt-Text) | `public/og-image.png`, `site.meta.ogImageAlt` |
 | Meta | Favicon | 25 | `public/favicon.svg`, `site.meta.favicon` |

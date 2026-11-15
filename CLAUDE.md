@@ -468,7 +468,7 @@ entspricht mindestens einem `TODO(content):` im Code.
 | Bereich | Fehlende Angabe | Betrifft |
 |---|---|---|
 | Identität | ~~Vollständiger Name~~ — gesetzt: „Sebastian Roth“ (von Basti geliefert 2026-11-15) | Hero, `Person`-Metadaten, Footer |
-| Identität | Claim/Einzeiler für den Hero | Hero |
+| Identität | ~~Claim/Einzeiler für den Hero~~ — gesetzt 2026-11-15: Alter (beim Build aus dem nicht veröffentlichten Geburtsdatum berechnet), Bad Tölz, Ausbildungswunsch (Nutzerentscheidung) | Hero |
 | Identität | ~~Domain~~ — gesetzt: `https://bastiwebsite.pages.dev` (keine gekaufte Domain, Nutzerentscheidung 2026-11-14) | Meta-Tags, Open-Graph-URLs, Sitemap-Basis |
 | Design | ~~Konkrete Akzentfarbe~~ — entschieden: Design-System „Sucher" (Aufnahme-Rot auf Kreideweiß/Monitor-Schwarz, 2026-10-31; ersetzt „Arbeitsindigo"), siehe `PRODUCT.md` und `src/styles/tokens.css` | `tokens.css` |
 | Über mich | ~~Biografietext~~ — entfallen: Sektion „Über mich" gestrichen (reine Projektschau, Nutzerentscheidung 2026-11-15, Schritt 45) | — |

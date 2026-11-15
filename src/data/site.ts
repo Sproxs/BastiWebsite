@@ -1,6 +1,6 @@
 // TODO(content): siehe CLAUDE.md "Platzhalter-Register", Bereich "Identität".
 // Nichts hier wurde erfunden: gesetzt sind nur gelieferte bzw. entschiedene
-// Werte (Name, Domain); alles Übrige ist ein markierter Platzhalter, bis der
+// Werte (Name, Claim, Domain); alles Übrige ist ein markierter Platzhalter, bis der
 // echte Inhalt feststeht.
 
 export interface SiteMeta {
@@ -27,9 +27,37 @@ export interface SiteIdentity {
   meta: SiteMeta;
 }
 
+/**
+ * Geburtsdatum (von Basti geliefert 2026-11-15). Wird NICHT veröffentlicht,
+ * nur das daraus berechnete Alter (Nutzerentscheidung 2026-11-15).
+ */
+const birthDate = { year: 2006, month: 4, day: 16 };
+
+/**
+ * Alter in vollen Jahren am Tag des Builds (Datum in Europe/Berlin). Die
+ * Seite ist statisch: nach dem Geburtstag stimmt das Alter erst mit dem
+ * nächsten Build/Deploy wieder.
+ */
+function ageAtBuild(): number {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const part = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const [year, month, day] = [part("year"), part("month"), part("day")];
+  const hadBirthday =
+    month > birthDate.month ||
+    (month === birthDate.month && day >= birthDate.day);
+  return year - birthDate.year - (hadBirthday ? 0 : 1);
+}
+
 export const site: SiteIdentity = {
   name: "Sebastian Roth",
-  claim: "TODO(content): Claim/Einzeiler für den Hero",
+  // Nutzerentscheidung 2026-11-15: kurz über Basti, Alter statt Geburtsdatum.
+  claim: `${ageAtBuild()}, aus Bad Tölz. Auf der Suche nach einer Ausbildung im Video- und Medienbereich.`,
   description: "TODO(content): Meta-Description (ca. 150 Zeichen)",
   domain: "https://bastiwebsite.pages.dev",
   meta: {
